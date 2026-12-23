@@ -1,9 +1,9 @@
 # ==============================================================================
-# PrepFly Production Blueprint for Render (render.yaml)
+# NextRound Production Blueprint for Render (render.yaml)
 # ==============================================================================
-# Infrastructure as Code (IaC) configuration for deploying PrepFly:
-#   1. prepfly-backend  : Python 3.11 / Flask WSGI API Service (Gunicorn)
-#   2. prepfly-frontend : React / Vite Single Page Application (Static CDN)
+# Infrastructure as Code (IaC) configuration for deploying NextRound:
+#   1. nextround-backend  : Python 3.11 / Flask WSGI API Service (Gunicorn)
+#   2. nextround-frontend : React / Vite Single Page Application (Static CDN)
 # ==============================================================================
 
 services:
@@ -82,6 +82,8 @@ services:
         sync: false
       - key: SMTP_PASSWORD
         sync: false
+      - key: SMTP_FROM
+        sync: false
 
       # Optional Distributed Rate Limiting & Cache (Redis / Upstash rediss:// TLS URL)
       - key: REDIS_URL
@@ -97,8 +99,6 @@ services:
   - type: web
     name: nextround-frontend
     runtime: static
-    region: oregon
-    plan: free
     rootDir: f_frontend
     buildCommand: npm install && npm run build
     staticPublishPath: ./dist
@@ -120,12 +120,9 @@ services:
         value: unsafe-none
 
     envVars:
-      # Automatically wire frontend to the backend service hostname
+      # Set to your live backend Render URL (e.g. https://nextround-backend.onrender.com)
       - key: VITE_BACKEND_URL
-        fromService:
-          type: web
-          name: nextround-backend
-          property: hostURL
+        sync: false
       - key: VITE_GOOGLE_CLIENT_ID
         sync: false
       - key: VITE_RAZORPAY_KEY_ID
