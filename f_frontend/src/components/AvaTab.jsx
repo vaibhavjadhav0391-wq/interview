@@ -1040,7 +1040,32 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
         })
       });
 
-      const startData = await startRes.json();
+      let startData = await startRes.json();
+      if (startRes.status === 404) {
+        // Stale or already-completed session — transparently start a fresh session
+        setActiveResumeJobId(null);
+        setActiveResumeJobToken(null);
+        const freshRes = await apiFetch("/start-interview", {
+          method: "POST",
+          body: JSON.stringify({
+            session_id: null,
+            category: chosenCategory,
+            role: chosenRole,
+            difficulty: difficulty || "Medium",
+            personality: selectedPersonality || "professional",
+            job_description: jobDescription || "",
+            consent: true,
+          })
+        });
+        if (freshRes.ok) {
+          startRes = freshRes;
+          startData = await freshRes.json();
+          if (startData.session_id) {
+            activeSessionId = startData.session_id;
+            setSessionId(startData.session_id);
+          }
+        }
+      }
       if (!startRes.ok) {
         clearInterval(interval);
         setSetupError({
@@ -2202,6 +2227,8 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
                   </div>
                 </div>
 
+                {!textOnlyMode && (
+                  <>
                 <h3 style={{ fontSize: "15px", fontWeight: 800, color: "#0f172a" }}>Things to know before starting</h3>
 
                 <div style={{ display: "flex", gap: "12px", alignItems: "flex-start" }}>
@@ -2235,6 +2262,8 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
                     <div style={{ fontSize: "11px", color: "#64748b", marginTop: "2px" }}>Chrome and Safari are preferred for the best experience.</div>
                   </div>
                 </div>
+                  </>
+                )}
 
                 {/* Interviewer Personality Selection */}
                 <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: "16px", padding: "16px", textAlign: "left" }}>
