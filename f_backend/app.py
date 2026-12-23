@@ -2462,7 +2462,7 @@ def upload_resume():
             "questions": [],
             "responses": [],
             "feedbacks": [],
-            "active": True,
+            "active": 1,
             "status": "created",
             "mode": "resume",
             "role": "Resume Based",
@@ -2578,7 +2578,7 @@ def create_session_no_resume():
         "questions": [],
         "responses": [],
         "feedbacks": [],
-        "active": True,
+        "active": 1,
         "status": "created",
         "mode": "job_description",
         "role": role,
@@ -2751,7 +2751,7 @@ def start_interview():
             "questions": [],
             "responses": [],
             "feedbacks": [],
-            "active": True,
+            "active": 1,
             "status": "created",
             "mode": data.get("mode") or "general",
             "role": save_role_init,
@@ -2939,7 +2939,7 @@ def next_question():
         if session.get("active") in (False, 0, "0", "false", "False") or sess_status == "abandoned":
             try:
                 supabase.table("sessions").update({
-                    "active": True,
+                    "active": 1,
                     "status": "in_progress",
                     "updated_at": datetime.utcnow().isoformat(),
                 }).eq("session_id", session_id).execute()
@@ -3814,7 +3814,7 @@ def end_interview():
     try:
         now_iso = datetime.utcnow().isoformat()
         supabase.table("sessions").update({
-            "active": False,
+            "active": 0,
             "status": "completed",
             "ended_at": session.get("ended_at") or now_iso,
             "updated_at": now_iso,

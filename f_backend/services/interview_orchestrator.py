@@ -211,7 +211,7 @@ class InterviewOrchestrator:
             reaction = AnswerAnalyzer.generate_conversational_response_for_intent(
                 intent, current_q, personality_key
             )
-            InterviewStateService.transition_state(supabase_client, session_id, STATE_COMPLETED, {"active": False})
+            InterviewStateService.transition_state(supabase_client, session_id, STATE_COMPLETED, {"active": 0})
             return {
                 "message": reaction["message"],
                 "done": True,

@@ -549,7 +549,8 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
   const [expandedTurn, setExpandedTurn] = useState(null);
 
   // Phase 6: Capture telemetry, error/retry states, transcript preview & evidence drawer
-  const [inputMode, setInputMode] = useState("speech"); // "speech" | "typed"
+  const [textOnlyMode, setTextOnlyMode] = useState(true);
+  const [inputMode, setInputMode] = useState("typed"); // "speech" | "typed"
   const [sttConfidence, setSttConfidence] = useState(null);
   const [confirmedEdit, setConfirmedEdit] = useState(false);
   const [reviewNotice, setReviewNotice] = useState("");
@@ -589,6 +590,19 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
 
   // Initialize and attach camera stream directly with robust device fallbacks
   const setupCamera = async (forceReacquire = false) => {
+    if (textOnlyMode) {
+      if (mediaStreamRef.current) {
+        try {
+          mediaStreamRef.current.getTracks().forEach(t => t.stop());
+        } catch (e) { }
+        mediaStreamRef.current = null;
+      }
+      setHasCameraStream(false);
+      setHasMicStream(false);
+      setCameraErrorMsg("");
+      setMicErrorMsg("");
+      return;
+    }
     try {
       if (forceReacquire && mediaStreamRef.current) {
         try {
@@ -779,7 +793,7 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
     if (step === "device_check" || step === "live_call") {
       setupCamera(step === "live_call");
     }
-  }, [step, cameraOn, micOn]);
+  }, [step, cameraOn, micOn, textOnlyMode]);
 
   // Elapsed Timer for Live Call
   useEffect(() => {
@@ -1051,7 +1065,9 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
 
       setTimeout(() => {
         setStep("live_call");
-        setupCamera(true);
+        if (!textOnlyMode) {
+          setupCamera(true);
+        }
         playAvaSpeech(startData.question);
       }, 900);
 
@@ -1074,6 +1090,14 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
     if (isEndingRef.current) {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       setIsAvaTalking(false);
+      return;
+    }
+    if (textOnlyMode) {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      setIsAvaTalking(false);
+      setIsSpeakingAnswer(false);
+      setInputMode("typed");
+      turnInputModeRef.current = "typed";
       return;
     }
     setIsAvaTalking(true);
@@ -1189,6 +1213,12 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
 
   // Voice Speech Recognition (Speaking Answer) with continuous recovery, telemetry & PrepFly VAD
   const startVoiceRecognition = () => {
+    if (textOnlyMode) {
+      setIsSpeakingAnswer(false);
+      setInputMode("typed");
+      turnInputModeRef.current = "typed";
+      return;
+    }
     isListeningDesiredRef.current = true;
     setIsSpeakingAnswer(true);
     setInputMode("speech");
@@ -2097,6 +2127,64 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
 
               {/* Right: Checklist */}
               <div style={{ background: "#f8fafc", border: "1px solid #e5e8f2", borderRadius: "20px", padding: "24px", display: "flex", flexDirection: "column", gap: "16px" }}>
+                {/* Interview Mode Selector: Text-Only vs Voice+Camera */}
+                <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: "14px", padding: "14px" }}>
+                  <div style={{ fontSize: "12px", fontWeight: 800, color: "#0f172a", marginBottom: "8px", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+                    Interview Mode
+                  </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTextOnlyMode(true);
+                        setInputMode("typed");
+                        turnInputModeRef.current = "typed";
+                        setCameraOn(false);
+                        setMicOn(false);
+                      }}
+                      style={{
+                        padding: "10px 8px",
+                        borderRadius: "10px",
+                        border: textOnlyMode ? "2px solid #6d28d9" : "1px solid #cbd5e1",
+                        background: textOnlyMode ? "#f5f3ff" : "#f8fafc",
+                        color: textOnlyMode ? "#5b21b6" : "#475569",
+                        fontWeight: 800,
+                        fontSize: "12px",
+                        cursor: "pointer"
+                      }}
+                    >
+                      Text Only (No Mic/Cam)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTextOnlyMode(false);
+                        setInputMode("speech");
+                        turnInputModeRef.current = "speech";
+                        setCameraOn(true);
+                        setMicOn(true);
+                      }}
+                      style={{
+                        padding: "10px 8px",
+                        borderRadius: "10px",
+                        border: !textOnlyMode ? "2px solid #6d28d9" : "1px solid #cbd5e1",
+                        background: !textOnlyMode ? "#f5f3ff" : "#f8fafc",
+                        color: !textOnlyMode ? "#5b21b6" : "#475569",
+                        fontWeight: 800,
+                        fontSize: "12px",
+                        cursor: "pointer"
+                      }}
+                    >
+                      Voice + Camera
+                    </button>
+                  </div>
+                  <div style={{ fontSize: "11px", color: "#64748b", marginTop: "6px" }}>
+                    {textOnlyMode
+                      ? "Questions appear as text and you type your answers. Camera & microphone stay OFF."
+                      : "Ava speaks questions aloud and listens to your voice via mic & camera."}
+                  </div>
+                </div>
+
                 <h3 style={{ fontSize: "15px", fontWeight: 800, color: "#0f172a" }}>Things to know before starting</h3>
 
                 <div style={{ display: "flex", gap: "12px", alignItems: "flex-start" }}>
@@ -2930,10 +3018,10 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
                   {/* Textarea with pencil icon in bottom-right */}
                   <div style={{ position: "relative", width: "100%" }}>
                     <textarea
-                      rows={2}
+                      rows={textOnlyMode ? 4 : 2}
                       placeholder={
-                        inputMode === "typed"
-                          ? "Type your response directly here..."
+                        textOnlyMode || inputMode === "typed"
+                          ? "Type your answer here and click Submit..."
                           : (isSpeakingAnswer
                               ? "Listening... Speak your answer now (words will appear here)..."
                               : "Voice mic paused. Click 'Resume Voice Mic' to speak, or switch to typing...")

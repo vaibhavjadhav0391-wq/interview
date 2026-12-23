@@ -968,7 +968,7 @@ def _create_session_from_resume_data(
         "questions": [],
         "responses": [],
         "feedbacks": [],
-        "active": True,
+        "active": 1,
         "status": "created",
         "mode": "resume",
         "role": "Resume Based",
