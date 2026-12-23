@@ -7559,21 +7559,8 @@ def admin_create_student():
             print("Create user login notice:", e)
             return jsonify({"error": f"Failed to create student login account: {e}"}), 500
 
-    # 2. Link student in `org_memberships` for strict tenant isolation
-    try:
-        mem_existing = supabase.table("org_memberships").select("id").eq("organization_id", org_id).eq("user_id", user_id).execute()
-        if not (mem_existing and mem_existing.data):
-            supabase.table("org_memberships").insert({
-                "id": f"mem_{uuid.uuid4().hex[:10]}",
-                "organization_id": org_id,
-                "user_id": user_id,
-                "role": "student",
-                "status": "active",
-                "joined_at": now_iso,
-                "updated_at": now_iso,
-            }).execute()
-    except Exception as e:
-        print("Create org_membership notice:", e)
+    # 2. Link student in `org_memberships` for strict tenant isolation (UUID-safe)
+    link_student_to_college(user_id, org_id, supabase, roll_number=roll, department=dept)
 
     # 3. Create roster record in `students` with honest 0 default scores (no fake 8/80)
     student_id = f"std_{uuid.uuid4().hex[:8]}"

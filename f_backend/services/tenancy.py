@@ -243,22 +243,27 @@ def link_student_to_college(user_id: str, org_id: str, db_client, roll_number: s
     except Exception as err:
         logger.debug("Failed to archive prior memberships: %s", err)
 
-    # 2. Upsert active membership for target organization
-    mem_id = f"mem_{user_id}_{org_id}"[:36]
+    # 2. Update existing membership or insert a new one with a valid UUID
+    import uuid
+    payload = {
+        "organization_id": org_id,
+        "user_id": user_id,
+        "role": "student",
+        "status": "active",
+        "roll_number": roll_number,
+        "department": department or "General",
+        "joined_at": now_iso,
+        "updated_at": now_iso
+    }
     try:
-        db_client.table("org_memberships").upsert({
-            "id": mem_id,
-            "organization_id": org_id,
-            "user_id": user_id,
-            "role": "student",
-            "status": "active",
-            "roll_number": roll_number,
-            "department": department or "General",
-            "joined_at": now_iso,
-            "updated_at": now_iso
-        }).execute()
+        existing = db_client.table("org_memberships").select("id").eq("organization_id", org_id).eq("user_id", user_id).execute()
+        if existing and existing.data:
+            db_client.table("org_memberships").update(payload).eq("organization_id", org_id).eq("user_id", user_id).execute()
+        else:
+            payload["id"] = str(uuid.uuid4())
+            db_client.table("org_memberships").insert(payload).execute()
     except Exception as err:
-        logger.debug("Failed to upsert org_membership: %s", err)
+        logger.warning("Failed to save org_membership: %s", err)
         return False
 
     # 3. Update users table organization_id
