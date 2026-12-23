@@ -7289,35 +7289,8 @@ def admin_dashboard_stats():
             "subscription_status": "EXPIRED"
         }), 403
     
-    # Query students belonging strictly to this organization
-    students = []
-    try:
-        res = supabase.table("students").select("*").eq("organization_id", org_id).execute()
-        if res and res.data:
-            students = res.data
-    except Exception as e:
-        print("Admin dashboard students notice:", e)
-
-    # If legacy students table is empty, query org_memberships
-    if not students:
-        try:
-            m_res = supabase.table("org_memberships").select("*").eq("organization_id", org_id).eq("status", "active").execute()
-            if m_res and m_res.data:
-                u_ids = [m.get("user_id") for m in m_res.data if m.get("user_id")]
-                for uid in u_ids:
-                    u_row = supabase.table("users").select("id, name, email").eq("id", uid).execute()
-                    if u_row and u_row.data:
-                        u = u_row.data[0]
-                        students.append({
-                            "id": u.get("id"),
-                            "name": u.get("name") or "Student",
-                            "email": u.get("email"),
-                            "status": "Active",
-                            "interview_score": 0.0,
-                            "coding_score": 0.0
-                        })
-        except Exception as e:
-            print("Admin dashboard memberships notice:", e)
+    # Query students belonging strictly to this organization (students + active join-code members)
+    students = _get_org_roster(org_id)
 
     total_students = len(students)
     active_students = len([s for s in students if s.get("status") in ("Active", "active")])
@@ -7432,6 +7405,68 @@ def admin_dashboard_stats():
     return jsonify(stats), 200
 
 
+def _get_org_roster(org_id):
+    """Returns deduplicated students belonging to org_id from both `students` and active `org_memberships`."""
+    students = []
+    seen_emails = set()
+    seen_ids = set()
+
+    try:
+        res = supabase.table("students").select("*").eq("organization_id", org_id).execute()
+        if res and res.data:
+            for s in res.data:
+                students.append(s)
+                if s.get("id"):
+                    seen_ids.add(str(s["id"]))
+                if s.get("email"):
+                    seen_emails.add(str(s["email"]).strip().lower())
+    except Exception as e:
+        print("Admin roster students notice:", e)
+
+    try:
+        m_res = supabase.table("org_memberships").select("*").eq("organization_id", org_id).eq("status", "active").execute()
+        if m_res and m_res.data:
+            for m in m_res.data:
+                uid = m.get("user_id")
+                if not uid or str(uid) in seen_ids:
+                    continue
+                try:
+                    u_res = supabase.table("users").select("id, name, email, phone").eq("id", uid).execute()
+                    if not (u_res and u_res.data):
+                        continue
+                    u = u_res.data[0]
+                    email_norm = str(u.get("email") or "").strip().lower()
+                    if email_norm and email_norm in seen_emails:
+                        continue
+                    students.append({
+                        "id": u.get("id"),
+                        "organization_id": org_id,
+                        "name": u.get("name") or "Student",
+                        "roll_number": m.get("roll_number") or "Not assigned",
+                        "department": m.get("department") or "General",
+                        "semester": "-",
+                        "year": "-",
+                        "email": u.get("email") or "",
+                        "phone": u.get("phone") or "",
+                        "interview_score": 0.0,
+                        "coding_score": 0.0,
+                        "overall_score": 0.0,
+                        "subscription": "FREE",
+                        "status": "Active",
+                        "source": "join_code",
+                        "created_at": m.get("joined_at") or "",
+                    })
+                    seen_ids.add(str(uid))
+                    if email_norm:
+                        seen_emails.add(email_norm)
+                except Exception:
+                    continue
+    except Exception as e:
+        print("Admin roster memberships notice:", e)
+
+    return students
+
+
 @app.route("/api/admin/students", methods=["GET"])
 @app.route("/admin/students", methods=["GET"])
 @require_org_admin
@@ -7442,13 +7477,7 @@ def admin_get_students():
     status = request.args.get("status")
     query = request.args.get("query", "").lower()
 
-    students = []
-    try:
-        res = supabase.table("students").select("*").eq("organization_id", org_id).execute()
-        if res and res.data:
-            students = res.data
-    except Exception as e:
-        print("Admin get students notice:", e)
+    students = _get_org_roster(org_id)
 
     # Filter strictly by Org & Query
     filtered = []
