@@ -1720,51 +1720,104 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
     const recStr = canShowScore && (reportData.recommendation || reportData.hiring_recommendation)
       ? (reportData.recommendation || reportData.hiring_recommendation)
       : reportData.status_reason || statusInfo.badge;
-    const dimsHtml = (reportData.dimensions || reportData.section_grades || []).map((d) => {
-      const val = d.score !== null && d.score !== undefined ? `${d.score}/100 (${d.grade || ""})` : "Not Evaluated";
-      return `<div class="dim-row"><span>${d.name}</span><span>${val}</span></div>`;
+    const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const numericScore = canShowScore && reportData.overall_score_100 !== null && reportData.overall_score_100 !== undefined
+      ? Number(reportData.overall_score_100)
+      : null;
+    const simpleLabel = numericScore === null
+      ? "In Progress"
+      : numericScore >= 70
+      ? "Great Job! Ready for the Next Round"
+      : numericScore >= 40
+      ? "Good Start — Keep Practicing"
+      : "Needs More Detailed Answers";
+    const accentColor = numericScore === null ? "#475569" : numericScore >= 70 ? "#059669" : numericScore >= 40 ? "#d97706" : "#dc2626";
+    const accentBg = numericScore === null ? "#f1f5f9" : numericScore >= 70 ? "#ecfdf5" : numericScore >= 40 ? "#fffbeb" : "#fef2f2";
+    const wordsCount = (reportData.speech_metrics || {}).total_words ?? 0;
+
+    const dimsRowsHtml = (reportData.dimensions || reportData.section_grades || []).map((d) => {
+      const scored = d.score !== null && d.score !== undefined;
+      const pct = scored ? Math.max(0, Math.min(100, Number(d.score))) : 0;
+      const barCol = pct >= 70 ? "#059669" : pct >= 40 ? "#d97706" : "#dc2626";
+      return `<tr>
+        <td style="font-weight:600;color:#0f172a">${esc(d.name)}</td>
+        <td style="width:40%">${scored ? `<div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${barCol}"></div></div>` : `<span style="color:#94a3b8;font-size:12px">—</span>`}</td>
+        <td style="text-align:right;font-weight:700;color:${scored ? barCol : "#64748b"}">${scored ? `${pct} / 100 (${esc(d.grade || "")})` : "Not tested"}</td>
+      </tr>`;
     }).join("");
+
     const reviewsHtml = (reportData.question_reviews || []).map((q, i) =>
       `<div class="qa-card">
-        <div style="color:#a78bfa;font-weight:800;margin-bottom:4px">Q${q.question_number || i + 1}: ${q.question || ""}${q.is_small_talk ? " (Small Talk · Excluded from scoring)" : ""}</div>
-        <div style="color:#00c4a7;font-weight:700">${q.score_100 !== null && q.score_100 !== undefined ? `Score: ${q.score_100}/100` : `Status: ${q.evaluation_status || q.turn_status}`}</div>
-        <div style="margin-top:8px;font-style:italic">"${q.candidate_answer || ""}"</div>
-        ${q.improved_answer ? `<div style="margin-top:8px;color:#cbd5e1"><strong>Model Benchmark:</strong> ${q.improved_answer}</div>` : ""}
+        <div class="qa-top">
+          <span class="qa-num">Question ${q.question_number || i + 1}</span>
+          <span class="qa-score">${q.score_100 !== null && q.score_100 !== undefined ? `Score: ${q.score_100}/100` : esc(q.evaluation_status || q.turn_status || "Recorded")}</span>
+        </div>
+        <div class="qa-q">${esc(q.question || "")}</div>
+        <div class="qa-a"><strong>Your Answer:</strong> ${esc(q.candidate_answer || "No answer recorded.")}</div>
+        ${q.improved_answer ? `<div class="qa-tip"><strong>Suggested Better Answer:</strong> ${esc(q.improved_answer)}</div>` : ""}
       </div>`
     ).join("");
 
     const html = `<!DOCTYPE html><html><head>
-    <meta charset="UTF-8"/><title>NextRound Interview Report - ${candidateDisplay}</title>
+    <meta charset="UTF-8"/><title>NextRound Report - ${esc(candidateDisplay)}</title>
     <style>
-      @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap');
-      *{box-sizing:border-box;margin:0;padding:0}body{font-family:'Plus Jakarta Sans',sans-serif;background:#070b14;color:#f0f4fd;padding:40px;line-height:1.6}
-      .hdr{display:flex;justify-content:space-between;padding-bottom:20px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:28px}
-      .brand{font-size:24px;font-weight:900;background:linear-gradient(135deg,#00c4a7,#7c3aed);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-      .hero{background:rgba(12,18,32,0.9);border:1px solid ${statusInfo.border};border-radius:20px;padding:28px;margin-bottom:28px;display:flex;gap:24px;align-items:center}
-      .grade-circle{min-width:84px;height:84px;padding:0 14px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;border:2px solid ${statusInfo.color};background:${statusInfo.bg};color:${statusInfo.color}}
-      .score-val{font-size:28px;font-weight:900;color:#00c4a7;margin-top:2px}
-      .sec-title{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#00c4a7;margin:24px 0 12px;border-left:3px solid #00c4a7;padding-left:10px}
-      .dim-row{display:flex;justify-content:space-between;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px}
-      .qa-card{background:rgba(12,18,32,0.6);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:20px;margin-bottom:16px}
-      .rpt-box{background:rgba(12,18,32,0.6);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:24px;font-size:14px;color:#e2e8f0;white-space:pre-wrap;line-height:1.7}
-      .ftr{margin-top:40px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.08);font-size:11px;color:#64748b;text-align:center}
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+      *{box-sizing:border-box;margin:0;padding:0}
+      body{font-family:'Inter',Arial,sans-serif;background:#ffffff;color:#0f172a;padding:36px 40px;line-height:1.55;max-width:860px;margin:0 auto}
+      .hdr{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #09182D;padding-bottom:18px;margin-bottom:24px}
+      .brand{font-size:26px;font-weight:800;color:#09182D;letter-spacing:-0.5px}.brand span{color:#00A3D9}
+      .sub{font-size:12px;color:#64748b;margin-top:2px}
+      .meta{font-size:12.5px;color:#334155;text-align:right;line-height:1.7}
+      .hero{display:grid;grid-template-columns:160px 1fr;gap:20px;background:${accentBg};border:1.5px solid ${accentColor}44;border-radius:14px;padding:22px;margin-bottom:22px;align-items:center}
+      .score-box{background:#ffffff;border:2px solid ${accentColor};border-radius:12px;padding:16px 10px;text-align:center}
+      .score-num{font-size:32px;font-weight:800;color:${accentColor};line-height:1}
+      .score-sub{font-size:11px;font-weight:700;color:#64748b;margin-top:4px;text-transform:uppercase}
+      .hero-title{font-size:18px;font-weight:800;color:#0f172a}
+      .hero-desc{font-size:13px;color:#475569;margin-top:6px}
+      .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+      .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px}
+      .stat-lbl{font-size:10.5px;font-weight:700;color:#64748b;text-transform:uppercase}
+      .stat-val{font-size:16px;font-weight:800;color:#0f172a;margin-top:3px}
+      .sec{font-size:13px;font-weight:800;color:#09182D;text-transform:uppercase;letter-spacing:.6px;border-left:4px solid #00A3D9;padding-left:10px;margin:24px 0 12px}
+      table{width:100%;border-collapse:collapse;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden}
+      td{padding:10px 14px;border-bottom:1px solid #f1f5f9;font-size:13px}
+      tr:last-child td{border-bottom:none}
+      .bar-bg{height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+      .bar-fill{height:100%;border-radius:999px}
+      .summary-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px;font-size:13.5px;color:#334155}
+      .qa-card{border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;margin-bottom:12px;page-break-inside:avoid}
+      .qa-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+      .qa-num{font-size:11px;font-weight:800;color:#00A3D9;text-transform:uppercase}
+      .qa-score{font-size:11.5px;font-weight:700;background:#f1f5f9;color:#0f172a;padding:2px 8px;border-radius:999px}
+      .qa-q{font-size:13.5px;font-weight:700;color:#0f172a;margin-bottom:6px}
+      .qa-a{font-size:12.5px;color:#334155;margin-bottom:6px}
+      .qa-tip{font-size:12px;color:#065f46;background:#ecfdf5;border-left:3px solid #059669;padding:8px 10px;border-radius:6px}
+      .ftr{margin-top:32px;padding-top:12px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;text-align:center}
+      @media print{body{padding:18px 20px}.qa-card,.hero,.stats{break-inside:avoid}}
     </style></head><body>
-    <div class="hdr"><div class="brand">NextRound Interview Report</div><div>Candidate: ${candidateDisplay}<br/>Role: ${hdr.role || "Software Engineer"} (${hdr.level || "Mid"})<br/>Status: ${statusInfo.badge}<br/>Generated: ${new Date().toLocaleString()}</div></div>
+    <div class="hdr">
+      <div><div class="brand">Next<span>Round</span></div><div class="sub">AI Interview Performance Report</div></div>
+      <div class="meta"><strong>${esc(candidateDisplay)}</strong><br/>${esc(hdr.role || "AI Mock Interview")} (${esc(hdr.level || "Mid")})<br/>${new Date().toLocaleDateString()}</div>
+    </div>
     <div class="hero">
-      <div class="grade-circle">${gradeStr}</div>
+      <div class="score-box"><div class="score-num">${numericScore !== null ? numericScore : "—"}</div><div class="score-sub">Out of 100 · ${esc(gradeStr)}</div></div>
       <div>
-        <div style="font-size:12px;color:#94a3b8;text-transform:uppercase;font-weight:700">${statusInfo.badge}</div>
-        <div class="score-val">${scoreStr}</div>
-        <div style="font-size:12px;color:#cbd5e1;margin-top:4px">${recStr}</div>
+        <div class="hero-title">${simpleLabel}</div>
+        <div class="hero-desc">${esc(recStr)}</div>
       </div>
     </div>
-    <div class="sec-title">Summary</div>
-    <div class="rpt-box">${(reportData.narrative && reportData.narrative.text) || reportData.report || reportData.status_reason || ""}</div>
-    <div class="sec-title">10 Dimensions</div>
-    ${dimsHtml}
-    <div class="sec-title">Question-by-Question Review</div>
-    ${reviewsHtml}
-    <div class="ftr">Evidence-Grounded Report generated from persisted interview turns (Formula ${reportData.formula_version || "v1"})</div>
+    <div class="stats">
+      <div class="stat"><div class="stat-lbl">Questions</div><div class="stat-val">${(reportData.question_reviews || []).length}</div></div>
+      <div class="stat"><div class="stat-lbl">Words Written</div><div class="stat-val">${wordsCount}</div></div>
+      <div class="stat"><div class="stat-lbl">Quick Tip</div><div class="stat-val" style="font-size:12px;font-weight:600;color:#475569">Use real project examples</div></div>
+    </div>
+    <div class="sec">Summary</div>
+    <div class="summary-box">${esc((reportData.narrative && reportData.narrative.text) || reportData.report || reportData.status_reason || "Complete more questions to get a full summary.")}</div>
+    <div class="sec">Skill Breakdown</div>
+    <table>${dimsRowsHtml}</table>
+    <div class="sec">Question-by-Question Review</div>
+    ${reviewsHtml || '<div class="summary-box">No question reviews recorded yet.</div>'}
+    <div class="ftr">Generated by NextRound &middot; ${new Date().toLocaleString()} &middot; Print &rarr; Save as PDF</div>
     </body></html>`;
     const win = window.open("", "_blank");
     if (win) {

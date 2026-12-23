@@ -702,14 +702,25 @@ def send_interview_report_email_http(to_email: str, report_payload: Dict[str, An
     summary_txt = (report_payload.get("narrative") or {}).get("text") or report_payload.get("status_reason", "")
 
     html_body = (
-        f"<h2>PrepFly Interview Report — {c_name}</h2>"
+        f"<h2>NextRound Interview Report — {c_name}</h2>"
         f"<p><strong>Status:</strong> {status} | <strong>Score:</strong> {score_str} | <strong>Grade:</strong> {grade}</p>"
         f"<p>{summary_txt}</p>"
     )
-    subject = f"PrepFly Interview Report ({status}) — {header.get('role', 'Interview')}"
+    subject = f"NextRound Interview Report ({status}) — {header.get('role', 'Interview')}"
 
     import urllib.request
     import urllib.error
+
+    brevo_key = os.getenv("BREVO_API_KEY", "").strip()
+    if brevo_key:
+        try:
+            from services.email_service import _send_via_brevo
+            ok, detail = _send_via_brevo(to_email, subject, html_body, brevo_key, is_html=True)
+            if ok:
+                return {"ok": True, "provider": "brevo_api", "detail": detail}
+            return {"ok": False, "provider": "brevo_api", "error": detail}
+        except Exception as err:
+            return {"ok": False, "provider": "brevo_api", "error": str(err)}
 
     resend_key = os.getenv("RESEND_API_KEY", "").strip()
     if resend_key and not resend_key.startswith("re_prepfly_rotated"):
@@ -758,6 +769,6 @@ def send_interview_report_email_http(to_email: str, report_payload: Dict[str, An
     return {
         "ok": False,
         "provider": "none",
-        "error": "No HTTP email provider configured (RESEND_API_KEY or SENDGRID_API_KEY required; SMTP is disabled).",
+        "error": "No HTTP email provider configured (BREVO_API_KEY, RESEND_API_KEY, or SENDGRID_API_KEY required; SMTP is disabled).",
     }
 

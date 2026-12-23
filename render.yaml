@@ -32,6 +32,8 @@ services:
         value: 10000
       - key: ALLOW_SQLITE_FALLBACK
         value: "false"
+      - key: ENABLE_REMOTE_SANDBOX_API
+        value: "true"
 
       # Cryptographic Security (Render automatically generates a secure 256-bit key)
       - key: JWT_SECRET_KEY

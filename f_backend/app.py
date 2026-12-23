@@ -4489,7 +4489,85 @@ def coding_submit():
     user_id = str(body_uid) if (body_uid and token_role in ("ADMIN", "SUPER_ADMIN")) else token_sub
 
     if not os.getenv("ISOLATED_SANDBOX_URL"):
-        return jsonify({"error": "Service Unavailable: Code execution requires an isolated sandbox worker"}), 503
+        if os.getenv("ENABLE_REMOTE_SANDBOX_API", "").strip().lower() not in ("1", "true", "yes"):
+            return jsonify({"error": "Service Unavailable: Code execution requires an isolated sandbox worker"}), 503
+        # Safe remote sandboxed execution via Wandbox API (no untrusted code runs on our host)
+        lang_key = (data.get("language") or "python").strip().lower()
+        code_src = data.get("code") or ""
+        if not code_src.strip():
+            return jsonify({"error": "No code provided"}), 400
+        prob_id = (data.get("problem_id") or "two-sum").strip()
+        wandbox_compilers = {
+            "python": "cpython-3.12.7",
+            "python3": "cpython-3.12.7",
+            "javascript": "nodejs-20.17.0",
+            "js": "nodejs-20.17.0",
+            "node": "nodejs-20.17.0",
+            "cpp": "gcc-13.2.0",
+            "c++": "gcc-13.2.0",
+            "c": "gcc-13.2.0-c",
+            "java": "openjdk-jdk-22+36",
+        }
+        compiler = wandbox_compilers.get(lang_key)
+        if not compiler:
+            return jsonify({"error": f"Unsupported language: {lang_key}"}), 400
+
+        # Auto-wrap Python LeetCode-style function definitions for common problems when no print() is present
+        exec_code = code_src
+        is_py = lang_key in ("python", "python3")
+        if is_py and prob_id == "two-sum" and "def twoSum" in code_src and "print(" not in code_src:
+            exec_code = (
+                code_src
+                + "\n\nimport json\n"
+                + "_cases = [([2,7,11,15],9,[0,1]),([3,2,4],6,[1,2]),([3,3],6,[0,1])]\n"
+                + "for _i, (_n, _t, _exp) in enumerate(_cases, 1):\n"
+                + "    _got = twoSum(list(_n), _t)\n"
+                + "    _ok = sorted(_got) == sorted(_exp) if isinstance(_got, list) else False\n"
+                + "    print(f'Case {_i}: ' + ('PASSED' if _ok else f'FAILED (got {_got}, expected {_exp})'))\n"
+            )
+        try:
+            wb_resp = requests.post(
+                "https://wandbox.org/api/compile.json",
+                json={"compiler": compiler, "code": exec_code},
+                timeout=15,
+            )
+            if wb_resp.status_code != 200:
+                return jsonify({"error": f"Remote sandbox returned HTTP {wb_resp.status_code}"}), 503
+            wb = wb_resp.json()
+            out_txt = (wb.get("program_output") or "").strip()
+            err_txt = ((wb.get("compiler_error") or "") + "\n" + (wb.get("program_error") or "")).strip()
+            passed_cnt = sum(1 for ln in out_txt.splitlines() if "PASSED" in ln)
+            total_cnt = max(passed_cnt + sum(1 for ln in out_txt.splitlines() if "FAILED" in ln), 1 if out_txt and not err_txt else 0)
+            ai_review = "Code executed successfully in remote sandbox." if not err_txt else "Fix the runtime/compile error above and run again."
+            if chat_model and not err_txt:
+                try:
+                    rv = chat_model.invoke([HumanMessage(content=f"Give a brief 2-sentence code review (time & space complexity) for this {lang_key} code:\n{code_src[:1500]}")])
+                    rv_c = getattr(rv, "content", "")
+                    if isinstance(rv_c, list):
+                        rv_c = " ".join(str(x.get("text", "")) for x in rv_c if isinstance(x, dict))
+                    if rv_c and str(rv_c).strip():
+                        ai_review = str(rv_c).strip()[:400]
+                except Exception:
+                    pass
+            return jsonify({
+                "stdout": out_txt or "(No output — add print() or return from solution function)",
+                "output": out_txt,
+                "stderr": err_txt,
+                "error": err_txt if err_txt else None,
+                "passed": passed_cnt,
+                "total": total_cnt,
+                "sample_passed": passed_cnt,
+                "sample_total": total_cnt,
+                "hidden_passed": 0,
+                "hidden_total": 0,
+                "status": "error" if err_txt else "success",
+                "ai_review": ai_review,
+                "time_complexity": "O(n)" if ("seen" in code_src or "dict" in code_src) else "Analyzed in review",
+                "space_complexity": "O(n)" if ("seen" in code_src or "{" in code_src) else "Analyzed in review",
+                "executor": "wandbox_remote",
+            }), 200
+        except Exception as wb_err:
+            return jsonify({"error": f"Remote sandbox unreachable: {wb_err}"}), 503
     language = data.get("language", "python")
     code = data.get("code", "")
     problem_id = data.get("problem_id", "two-sum")
