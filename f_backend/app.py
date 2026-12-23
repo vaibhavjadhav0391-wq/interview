@@ -7468,7 +7468,7 @@ def admin_dashboard_stats():
     return jsonify(stats), 200
 
 
-def _get_org_roster(org_id):
+def _get_org_roster(org_id, include_archived=False):
     """Returns deduplicated students belonging to org_id from both `students` and active `org_memberships`."""
     students = []
     seen_emails = set()
@@ -7478,6 +7478,8 @@ def _get_org_roster(org_id):
         res = supabase.table("students").select("*").eq("organization_id", org_id).execute()
         if res and res.data:
             for s in res.data:
+                if not include_archived and str(s.get("status") or "").lower() == "archived":
+                    continue
                 students.append(s)
                 if s.get("id"):
                     seen_ids.add(str(s["id"]))
@@ -7540,7 +7542,7 @@ def admin_get_students():
     status = request.args.get("status")
     query = request.args.get("query", "").lower()
 
-    students = _get_org_roster(org_id)
+    students = _get_org_roster(org_id, include_archived=(str(status or "").lower() == "archived"))
 
     # Filter strictly by Org & Query
     filtered = []
@@ -7775,8 +7777,32 @@ def admin_manage_student(student_id):
         return jsonify({"student": student_row}), 200
 
     if request.method == "DELETE":
-        unlink_student_from_college(student_id, org_id, supabase)
-        return jsonify({"message": "Student successfully unlinked and roster status archived"}), 200
+        # 1. Remove row permanently from `students` roster table (if present)
+        try:
+            supabase.table("students").delete().eq("id", student_id).eq("organization_id", org_id).execute()
+        except Exception as e:
+            print("Delete student row notice:", e)
+
+        # 2. Unlink `org_memberships` & clear `users.organization_id` for both std_... and user UUID ids
+        linked_user_id = student_id
+        if student_row and student_row.get("email"):
+            try:
+                u_lookup = supabase.table("users").select("id").eq("email", str(student_row["email"]).strip().lower()).execute()
+                if u_lookup and u_lookup.data:
+                    linked_user_id = u_lookup.data[0].get("id") or student_id
+            except Exception:
+                pass
+        try:
+            now_iso = datetime.now(timezone.utc).isoformat()
+            supabase.table("org_memberships").update({
+                "status": "archived",
+                "updated_at": now_iso
+            }).eq("organization_id", org_id).eq("user_id", linked_user_id).execute()
+            supabase.table("users").update({"organization_id": None}).eq("id", linked_user_id).eq("organization_id", org_id).execute()
+        except Exception as e:
+            print("Unlink deleted student notice:", e)
+
+        return jsonify({"message": "Student deleted from organization roster"}), 200
 
     ALLOWED_STUDENT = {"name", "department", "semester", "status", "phone", "email", "year", "gender"}
     data = {k: v for k, v in (request.get_json() or {}).items() if k in ALLOWED_STUDENT}
