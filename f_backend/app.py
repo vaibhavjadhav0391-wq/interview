@@ -7378,6 +7378,8 @@ def admin_dashboard_stats():
         if sess_res and sess_res.data: ai_interviews_cnt = len(sess_res.data)
     except Exception:
         ai_interviews_cnt = 0
+    student_interviews_cnt = sum(int(s.get("interviews_completed") or 0) for s in students)
+    total_interviews_cnt = ai_interviews_cnt + student_interviews_cnt
 
     coding_tests_cnt = 0
     try:
@@ -7433,6 +7435,18 @@ def admin_dashboard_stats():
     }
 
     recent_activities = []
+    # Include real recent mock interviews completed by students in this organization
+    interview_events = [s for s in students if s.get("last_interview_at")]
+    interview_events.sort(key=lambda x: str(x.get("last_interview_at") or ""), reverse=True)
+    for idx, s in enumerate(interview_events[:5]):
+        sc_10 = float(s.get("interview_score") or 0.0)
+        role_lbl = s.get("last_interview_role") or "Mock Interview"
+        recent_activities.append({
+            "id": f"act_iv_{idx}",
+            "title": f"{s.get('name') or 'Student'} completed {role_lbl} — {sc_10}/10",
+            "time": str(s.get("last_interview_at") or "")[:10],
+            "type": "Interview"
+        })
     if students:
         recent_activities.append({
             "id": "act_1",
@@ -7440,10 +7454,10 @@ def admin_dashboard_stats():
             "time": "Updated now",
             "type": "Roster"
         })
-    if ai_interviews_cnt > 0:
+    if total_interviews_cnt > 0:
         recent_activities.append({
             "id": "act_2",
-            "title": f"AI Interview pipeline: {ai_interviews_cnt} scheduled sessions",
+            "title": f"AI Interview activity: {total_interviews_cnt} total sessions",
             "time": "Active",
             "type": "Assessment"
         })
@@ -7462,11 +7476,11 @@ def admin_dashboard_stats():
         "total_students": total_students,
         "active_students": active_students,
         "premium_students": premium_students,
-        "ai_interviews_conducted": ai_interviews_cnt,
+        "ai_interviews_conducted": total_interviews_cnt,
         "coding_tests_completed": coding_tests_cnt,
         "avg_interview_score": avg_interview,
         "avg_coding_score": avg_coding,
-        "total_reports_generated": ai_interviews_cnt,
+        "total_reports_generated": total_interviews_cnt,
         "storage_used_mb": storage_used_mb,
         "storage_total_gb": storage_total_gb,
         "storage_pct": storage_pct,
@@ -7541,6 +7555,55 @@ def _get_org_roster(org_id, include_archived=False):
                     continue
     except Exception as e:
         print("Admin roster memberships notice:", e)
+
+    # Enrich every student with REAL interview activity & latest score from `sessions`
+    if students:
+        email_to_uid = {}
+        try:
+            u_all = supabase.table("users").select("id, email").execute()
+            for u in (u_all.data if u_all and u_all.data else []):
+                em = str(u.get("email") or "").strip().lower()
+                if em and u.get("id"):
+                    email_to_uid[em] = str(u["id"])
+        except Exception:
+            pass
+
+        student_uids = set()
+        for s in students:
+            sid = str(s.get("id") or "")
+            em = str(s.get("email") or "").strip().lower()
+            mapped_uid = email_to_uid.get(em) or (sid if not sid.startswith("std_") else None)
+            if mapped_uid:
+                student_uids.add(mapped_uid)
+                s["_linked_user_id"] = mapped_uid
+
+        sessions_by_uid = {}
+        if student_uids:
+            try:
+                sess_res = supabase.table("sessions").select("session_id, user_id, role, final_score, status, created_at, updated_at").execute()
+                for sess in (sess_res.data if sess_res and sess_res.data else []):
+                    uid = str(sess.get("user_id") or "")
+                    if uid in student_uids:
+                        sessions_by_uid.setdefault(uid, []).append(sess)
+            except Exception as e:
+                print("Admin roster sessions enrichment notice:", e)
+
+        for s in students:
+            uid = s.pop("_linked_user_id", None)
+            s_sessions = sessions_by_uid.get(uid, []) if uid else []
+            s["interviews_completed"] = len([x for x in s_sessions if x.get("status") == "completed" or x.get("final_score") is not None])
+            if s_sessions:
+                s_sessions.sort(key=lambda x: str(x.get("updated_at") or x.get("created_at") or ""), reverse=True)
+                latest = s_sessions[0]
+                s["last_interview_at"] = latest.get("updated_at") or latest.get("created_at") or ""
+                s["last_interview_role"] = latest.get("role") or "AI Mock Interview"
+                raw_fs = latest.get("final_score")
+                if raw_fs is not None:
+                    fs_val = float(raw_fs)
+                    # Normalize 0-100 scale to 0-10 for Admin table display
+                    score_10 = round(fs_val / 10.0, 1) if fs_val > 10 else round(fs_val, 1)
+                    s["interview_score"] = score_10
+                    s["overall_score"] = score_10
 
     return students
 
@@ -8843,29 +8906,23 @@ def superadmin_manage_question(q_id):
 def admin_reports():
     org_id = get_admin_org_id()
 
-    students = []
-    try:
-        res = supabase.table("students").select("*").eq("organization_id", org_id).execute()
-        if res and res.data:
-            students = res.data
-    except Exception as e:
-        print("Admin reports notice:", e)
+    students = _get_org_roster(org_id)
 
-    # Compute Candidate-by-Candidate Placement Matrix
+    # Compute Candidate-by-Candidate Placement Matrix (real scores only — no fake 8/80)
     student_matrix = []
     for s in students:
-        s_iv = float(s.get("interview_score") or 8.0)
-        s_code = float(s.get("coding_score") or 80.0)
-        
-        # Calculate sub-metric breakdown deterministically
-        r_score = min(100, max(50, int(s_iv * 9.5)))
-        dsa_score = min(100, max(45, int(s_code * 0.95)))
-        tech_score = min(100, max(40, int(s_iv * 9.8)))
-        hr_score = min(100, max(55, int(s_iv * 10.2)))
+        s_iv = float(s.get("interview_score") or 0.0)
+        s_code = float(s.get("coding_score") or 0.0)
+        has_scores = (s_iv > 0 or s_code > 0 or int(s.get("interviews_completed") or 0) > 0)
+
+        r_score = min(100, int(s_iv * 9.5)) if s_iv > 0 else 0
+        dsa_score = min(100, int(s_code * 0.95)) if s_code > 0 else 0
+        tech_score = min(100, int(s_iv * 9.8)) if s_iv > 0 else 0
+        hr_score = min(100, int(s_iv * 10.0)) if s_iv > 0 else 0
         coding_score = int(s_code)
-        
-        overall = round((r_score*0.15 + dsa_score*0.25 + tech_score*0.25 + hr_score*0.15 + coding_score*0.20), 1)
-        status = "Ready" if overall >= 78 else "Needs Improvement" if overall >= 60 else "High Risk"
+
+        overall = round((r_score*0.15 + dsa_score*0.25 + tech_score*0.25 + hr_score*0.15 + coding_score*0.20), 1) if has_scores else 0.0
+        status = "Not Started" if not has_scores else ("Ready" if overall >= 75 else "Needs Improvement" if overall >= 50 else "High Risk")
 
         student_matrix.append({
             "id": s.get("id"),
@@ -9265,33 +9322,15 @@ Candidate demonstrates top-tier problem solving skills, clean code writing, and 
 def admin_analytics():
     org_id = get_admin_org_id()
 
-    students = []
-    try:
-        res = supabase.table("students").select("*").eq("organization_id", org_id).execute()
-        if res and res.data:
-            students = res.data
-    except Exception as e:
-        print("Admin analytics notice:", e)
-
-    if not students:
-        students = [
-            {"name": "Ananya Patel", "department": "Computer Science", "interview_score": 9.4, "coding_score": 93.8, "overall_score": 9.4},
-            {"name": "Aarav Sharma", "department": "Computer Science", "interview_score": 9.0, "coding_score": 88.0, "overall_score": 9.0},
-            {"name": "Sneha Reddy", "department": "Information Tech", "interview_score": 8.8, "coding_score": 88.0, "overall_score": 8.8},
-            {"name": "Rohan Verma", "department": "Electronics", "interview_score": 7.8, "coding_score": 81.0, "overall_score": 7.8},
-            {"name": "Vikram Malhotra", "department": "Mechanical", "interview_score": 7.2, "coding_score": 70.0, "overall_score": 7.2},
-            {"name": "Priya Singh", "department": "Information Tech", "interview_score": 8.6, "coding_score": 84.0, "overall_score": 8.6},
-            {"name": "Kavya Gupta", "department": "Electronics", "interview_score": 8.1, "coding_score": 79.0, "overall_score": 8.1},
-            {"name": "Rahul Mehta", "department": "Mechanical", "interview_score": 7.0, "coding_score": 68.0, "overall_score": 7.0}
-        ]
+    students = _get_org_roster(org_id)
 
     dept_map = {}
     for s in students:
-        dept = s.get("department") or "Computer Science"
+        dept = s.get("department") or "General"
         if dept not in dept_map:
             dept_map[dept] = {"scores_interview": [], "scores_coding": []}
-        dept_map[dept]["scores_interview"].append(float(s.get("interview_score") or 8.0))
-        dept_map[dept]["scores_coding"].append(float(s.get("coding_score") or 80.0))
+        dept_map[dept]["scores_interview"].append(float(s.get("interview_score") or 0.0))
+        dept_map[dept]["scores_coding"].append(float(s.get("coding_score") or 0.0))
 
     departments_list = []
     for d_name, d_val in dept_map.items():

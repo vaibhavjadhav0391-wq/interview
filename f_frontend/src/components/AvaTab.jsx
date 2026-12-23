@@ -3532,10 +3532,34 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
                 )}
               </div>
 
+              {/* SIMPLE STUDENT-FRIENDLY SUMMARY */}
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "12px", marginBottom: "20px", textAlign: "left" }}>
+                <div style={{ background: overall100 >= 70 ? "#ecfdf5" : overall100 >= 40 ? "#fffbeb" : "#fef2f2", border: `1px solid ${overall100 >= 70 ? "#6ee7b7" : overall100 >= 40 ? "#fcd34d" : "#fca5a5"}`, borderRadius: "14px", padding: "14px 16px" }}>
+                  <div style={{ fontSize: "11px", fontWeight: 700, color: "#475569", textTransform: "uppercase" }}>Your Result</div>
+                  <div style={{ fontSize: "20px", fontWeight: 900, color: "#0f172a", marginTop: "4px" }}>
+                    {canShowScore ? `${overall100} / 100` : "In Progress"}
+                  </div>
+                  <div style={{ fontSize: "12px", fontWeight: 600, color: overall100 >= 70 ? "#047857" : overall100 >= 40 ? "#b45309" : "#b91c1c", marginTop: "2px" }}>
+                    {!canShowScore ? "Finish a few more questions" : overall100 >= 70 ? "Great job! Keep it up" : overall100 >= 40 ? "Good start — keep practicing" : "Needs more detailed answers"}
+                  </div>
+                </div>
+                <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "14px", padding: "14px 16px" }}>
+                  <div style={{ fontSize: "11px", fontWeight: 700, color: "#475569", textTransform: "uppercase" }}>Words Written</div>
+                  <div style={{ fontSize: "20px", fontWeight: 900, color: "#0f172a", marginTop: "4px" }}>{sm.total_words ?? 0}</div>
+                  <div style={{ fontSize: "12px", color: "#64748b", marginTop: "2px" }}>Text-based interview answers</div>
+                </div>
+                <div style={{ background: "#f5f3ff", border: "1px solid #ddd6fe", borderRadius: "14px", padding: "14px 16px" }}>
+                  <div style={{ fontSize: "11px", fontWeight: 700, color: "#5b21b6", textTransform: "uppercase" }}>Quick Tip</div>
+                  <div style={{ fontSize: "12.5px", color: "#334155", marginTop: "4px", lineHeight: "1.45" }}>
+                    Share real examples from your own projects (what you built, tools used, and results) to boost your score.
+                  </div>
+                </div>
+              </div>
+
               {/* SECTION GRADES (10 DIMENSIONS) */}
               <div style={{ background: "#f8fafc", border: "1px solid #e5e8f2", borderRadius: "18px", padding: "20px", marginBottom: "24px", textAlign: "left" }}>
-                <h4 style={{ fontSize: "14px", fontWeight: 800, color: "#0f172a", marginBottom: "4px" }}>Section Grades Breakdown (10 Dimensions)</h4>
-                <p style={{ fontSize: "11.5px", color: "#64748b", marginBottom: "14px" }}>Click any dimension card to open the Evidence Drawer (turn citations, quoted snippets, prompt version, formula inputs).</p>
+                <h4 style={{ fontSize: "14px", fontWeight: 800, color: "#0f172a", marginBottom: "4px" }}>Skill Breakdown</h4>
+                <p style={{ fontSize: "11.5px", color: "#64748b", marginBottom: "14px" }}>Click any skill card below to see feedback on your answers.</p>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "10px" }}>
                   {dims.map((sec, idx) => {
                     const isNotAssessed = sec.score === null || sec.score === undefined || sec.status === "Not evaluated";
@@ -3568,11 +3592,11 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
                 </div>
               </div>
 
-              {/* NOT ASSESSED YET LIST */}
+              {/* NOT ASSESSED YET LIST (Hidden in plain report if empty / simplified) */}
               {unassessed.length > 0 && (
-                <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "16px", padding: "16px 20px", marginBottom: "24px", textAlign: "left" }}>
-                  <div style={{ fontSize: "12px", fontWeight: 800, color: "#475569", textTransform: "uppercase", marginBottom: "8px" }}>
-                    Not Assessed Yet ({unassessed.length} dimension{unassessed.length === 1 ? "" : "s"} — never counted as weaknesses or zero)
+                <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "14px", padding: "12px 16px", marginBottom: "20px", textAlign: "left" }}>
+                  <div style={{ fontSize: "11.5px", fontWeight: 700, color: "#64748b", marginBottom: "6px" }}>
+                    Not tested in this round (does not lower your score):
                   </div>
                   <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
                     {unassessed.map((dName, i) => (
@@ -3584,7 +3608,8 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
                 </div>
               )}
 
-              {/* SPEECH & COMMUNICATION TELEMETRY DASHBOARD */}
+              {/* SPEECH & COMMUNICATION TELEMETRY DASHBOARD (Only shown when real speech was recorded) */}
+              {!isWpmNull && (
               <div style={{ background: "#f8fafc", border: "1px solid #ddd6fe", borderRadius: "18px", padding: "20px", marginBottom: "24px", textAlign: "left" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px", flexWrap: "wrap", gap: "8px" }}>
                   <div>
@@ -3646,6 +3671,7 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
                   </ul>
                 )}
               </div>
+              )}
 
               {/* TOP STRENGTHS & WEAKNESSES (CITED QUOTES ONLY) */}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px", marginBottom: "24px", textAlign: "left" }}>
