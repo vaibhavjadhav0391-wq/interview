@@ -239,7 +239,7 @@ export default function Students({ organization }) {
             {createdCreds.password ? (
               <> &nbsp;|&nbsp; Password: <code>{createdCreds.password}</code> <span style={{ fontSize: "11.5px", color: "#047857" }}>{createdCreds.emailed ? "(Welcome email with login steps sent!)" : "(share with student to sign in on /)"}</span></>
             ) : (
-              <> &nbsp;|&nbsp; Linked to existing NextRound account.</>
+              <> &nbsp;|&nbsp; Linked to existing NextRound account.{createdCreds.emailed ? " (Welcome email sent!)" : ""}</>
             )}
           </div>
           <button className="btn btn-ghost btn-xs" onClick={() => setCreatedCreds(null)} style={{ color: "#065f46", fontWeight: 700 }}>

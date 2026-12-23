@@ -802,7 +802,7 @@ def send_login_confirmation_email(email, name, login_time):
     return send_email(email, subject, html)
 
 
-def send_student_welcome_email(email: str, name: str, password: str, org_name: str = "NextRound", roll_number: str = "", department: str = ""):
+def send_student_welcome_email(email: str, name: str, password: str = "", org_name: str = "NextRound", roll_number: str = "", department: str = ""):
     import html as _html
     login_url = (os.getenv("FRONTEND_URL") or "https://nextround-frontend.onrender.com").strip().rstrip("/")
     safe_name = _html.escape(str(name or "Student"))
@@ -819,7 +819,19 @@ def send_student_welcome_email(email: str, name: str, password: str, org_name: s
     if safe_dept:
         extra_rows += f'<div style="margin-top:8px"><span style="color:#00E5FF;font-weight:700">Department:</span> <span style="color:#e8edf8">{safe_dept}</span></div>'
 
-    subject = f"Welcome to NextRound – Your Login Credentials ({org_name})"
+    if safe_password:
+        intro_text = f"Your student account has been created by <strong>{safe_org}</strong>. You can now log in directly using the credentials below:"
+        password_row = f'<div style="margin-top:8px"><span style="color:#00E5FF;font-weight:700">Password:</span> <span class="cred">{safe_password}</span></div>'
+        password_step = f'<li>Enter your <strong>Password</strong>: <code>{safe_password}</code></li>'
+        after_step = '<li><em>Recommended:</em> After logging in, open <strong>Profile</strong> and change your password to something personal.</li>'
+        subject = f"Welcome to NextRound – Your Login Credentials ({org_name})"
+    else:
+        intro_text = f"Your existing NextRound account has been added to <strong>{safe_org}</strong>. You can sign in right away using your existing password or Google Sign-In:"
+        password_row = '<div style="margin-top:8px"><span style="color:#00E5FF;font-weight:700">Password:</span> <span style="color:#e8edf8">Use your existing password or Continue with Google</span></div>'
+        password_step = '<li>Sign in with your <strong>existing password</strong> or click <strong>Continue with Google</strong>.</li>'
+        after_step = '<li>Check <strong>Profile &rarr; My College Affiliation</strong> to confirm your college link.</li>'
+        subject = f"You've been added to {org_name} on NextRound"
+
     body = f"""<!DOCTYPE html><html><head><style>
         body{{font-family:Arial,sans-serif;background:#080c14;color:#e8edf8;padding:20px;margin:0}}
         .c{{max-width:600px;margin:0 auto;background:#0f1628;padding:36px;border-radius:20px;border:1px solid rgba(255,255,255,.08)}}
@@ -837,11 +849,11 @@ def send_student_welcome_email(email: str, name: str, password: str, org_name: s
         <div class="sub">AI Interview &amp; Placement Preparation Platform</div>
         <p style="font-size:15px">Hello <strong>{safe_name}</strong>,</p>
         <p style="color:#cbd5e1;font-size:14px;line-height:1.6">
-            Your student account has been created by <strong>{safe_org}</strong>. You can now log in directly using the credentials below:
+            {intro_text}
         </p>
         <div class="box">
             <div><span style="color:#00E5FF;font-weight:700">Login ID (Email):</span> <span class="cred">{safe_email}</span></div>
-            <div style="margin-top:8px"><span style="color:#00E5FF;font-weight:700">Password:</span> <span class="cred">{safe_password}</span></div>
+            {password_row}
             {extra_rows}
         </div>
         <div class="steps">
@@ -849,9 +861,9 @@ def send_student_welcome_email(email: str, name: str, password: str, org_name: s
             <ol style="margin:8px 0 0 18px;padding:0">
                 <li>Click the <strong>Sign in to NextRound</strong> button below (or open <code>{safe_url}</code>).</li>
                 <li>Enter your <strong>Login ID (Email)</strong>: <code>{safe_email}</code></li>
-                <li>Enter your <strong>Password</strong>: <code>{safe_password}</code></li>
+                {password_step}
                 <li>Click <strong>Sign in</strong> to access your Dashboard, AI Interviews, Resume Check &amp; Coding Practice.</li>
-                <li><em>Recommended:</em> After logging in, open <strong>Profile</strong> and change your password to something personal.</li>
+                {after_step}
             </ol>
         </div>
         <div style="text-align:center;margin:24px 0">
@@ -7688,28 +7700,27 @@ def admin_create_student():
     except Exception as e:
         print("Insert student notice:", e)
 
-    # 4. Automatically send welcome email with Login ID, Password & step-by-step instructions
+    # 4. Automatically send welcome email for both NEW and EXISTING students
     welcome_email_sent = False
-    if temp_password:
-        org_name = "NextRound"
-        try:
-            org_res = supabase.table("organization").select("name").eq("id", org_id).execute()
-            if org_res and org_res.data and org_res.data[0].get("name"):
-                org_name = org_res.data[0]["name"]
-        except Exception:
-            pass
-        try:
-            send_student_welcome_email(
-                email=email,
-                name=name,
-                password=temp_password,
-                org_name=org_name,
-                roll_number=roll,
-                department=dept,
-            )
-            welcome_email_sent = True
-        except Exception as e:
-            print("Welcome email dispatch notice:", e)
+    org_name = "NextRound"
+    try:
+        org_res = supabase.table("organization").select("name").eq("id", org_id).execute()
+        if org_res and org_res.data and org_res.data[0].get("name"):
+            org_name = org_res.data[0]["name"]
+    except Exception:
+        pass
+    try:
+        send_student_welcome_email(
+            email=email,
+            name=name,
+            password=temp_password or "",
+            org_name=org_name,
+            roll_number=roll,
+            department=dept,
+        )
+        welcome_email_sent = True
+    except Exception as e:
+        print("Welcome email dispatch notice:", e)
 
     resp = {
         "message": "Student created successfully and login credentials emailed" if welcome_email_sent else "Student created successfully and login account is ready",
