@@ -602,6 +602,15 @@ export default function Login() {
               Don't have an account?{" "}
               <button type="button" onClick={() => goTo("signup")}>Sign up</button>
             </div>
+
+            <div className="portal-links">
+              <button type="button" className="portal-pill" onClick={() => navigate("/admin/login")}>
+                Admin Login
+              </button>
+              <button type="button" className="portal-pill portal-pill-super" onClick={() => navigate("/superadmin/login")}>
+                Super Admin
+              </button>
+            </div>
           </form>
         )}
 
