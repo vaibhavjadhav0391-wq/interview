@@ -393,8 +393,8 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
   const isStartingRef = useRef(false);
 
   // Device check toggles & webcam stream
-  const [cameraOn, setCameraOn] = useState(true);
-  const [micOn, setMicOn] = useState(true);
+  const [cameraOn, setCameraOn] = useState(false);
+  const [micOn, setMicOn] = useState(false);
   const [hasCameraStream, setHasCameraStream] = useState(false);
   const [cameraErrorMsg, setCameraErrorMsg] = useState("");
   const [hasMicStream, setHasMicStream] = useState(false);
@@ -2012,7 +2012,11 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
           <div style={{ maxWidth: "960px", margin: "10px auto", background: "#ffffff", border: "1px solid #e5e8f2", borderRadius: "22px", padding: "30px" }}>
             <div style={{ textAlign: "center", marginBottom: "24px" }}>
               <h2 style={{ fontSize: "24px", fontWeight: 800, color: "#0f172a" }}>{selectedType?.name || (setupMode === "non_resume" ? roleTitle : "AI Mock")} Interview</h2>
-              <p style={{ fontSize: "13px", color: "#64748b", marginTop: "4px" }}>Enable and test your camera and microphone before joining.</p>
+              <p style={{ fontSize: "13px", color: "#64748b", marginTop: "4px" }}>
+                {textOnlyMode
+                  ? "Questions appear as text and you type your answers — no camera or mic needed."
+                  : "Enable and test your camera and microphone before joining."}
+              </p>
             </div>
 
             {setupError && (
@@ -2029,7 +2033,19 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
             )}
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "28px", marginBottom: "32px" }}>
-              {/* Left: Camera Preview */}
+              {/* Left: Text-Only Ready Card OR Camera Preview */}
+              {textOnlyMode ? (
+                <div style={{ background: "linear-gradient(145deg, #0b1120 0%, #16213e 100%)", border: "1.5px solid rgba(0,229,255,0.35)", borderRadius: "20px", height: "320px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "28px", textAlign: "center", color: "#ffffff" }}>
+                  <img src="/nextround-icon.svg" alt="NextRound" style={{ width: "64px", height: "64px", borderRadius: "16px", marginBottom: "16px", boxShadow: "0 8px 24px rgba(0,229,255,0.28)" }} />
+                  <div style={{ fontSize: "18px", fontWeight: 800, marginBottom: "8px", color: "#ffffff" }}>Text-Only Interview Ready</div>
+                  <div style={{ fontSize: "13px", color: "#cbd5e1", maxWidth: "280px", lineHeight: "1.6", marginBottom: "18px" }}>
+                    Camera and microphone stay completely <strong>OFF</strong>. Ava will show questions as text and you can type your answers comfortably.
+                  </div>
+                  <span style={{ background: "rgba(0,229,255,0.14)", border: "1px solid rgba(0,229,255,0.4)", color: "#00E5FF", fontSize: "11.5px", fontWeight: 700, padding: "6px 14px", borderRadius: "999px" }}>
+                    No Mic · No Camera Required
+                  </span>
+                </div>
+              ) : (
               <div style={{ background: "#000", border: "1px solid rgba(0,196,167,0.3)", borderRadius: "20px", overflow: "hidden", position: "relative", height: "320px", display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <video
                   ref={videoRefDevice}
@@ -2124,6 +2140,7 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
                   </button>
                 </div>
               </div>
+              )}
 
               {/* Right: Checklist */}
               <div style={{ background: "#f8fafc", border: "1px solid #e5e8f2", borderRadius: "20px", padding: "24px", display: "flex", flexDirection: "column", gap: "16px" }}>
