@@ -1002,9 +1002,9 @@ def log_authentication(email, method, success, ip_address=None, actor_id=None):
         student_user = None
 
         # Check Super Admin
-        if email in ["saxenaanushka9645@gmail.com", "superadmin@prepfly.io", "owner@prepfly.io", "superadmin@interviewai.io", "owner@interviewai.io"]:
+        if email in ["interviewportal2026@gmail.com", "superadmin@nextround.io"]:
             actor_type = "Super Admin"
-            name = "Anushka (Super Admin)" if email == "saxenaanushka9645@gmail.com" else "Super Admin"
+            name = "Vaibhav (Super Admin)" if email == "interviewportal2026@gmail.com" else "Super Admin"
             org_id = "GLOBAL"
             org_name = "NextRound Global Platform"
         else:
@@ -1159,11 +1159,8 @@ def check_and_upgrade(user, supplied):
     return ok
 
 SUPER_ADMIN_EMAILS = {
-    "saxenaanushka9645@gmail.com",
-    "superadmin@prepfly.io",
-    "owner@prepfly.io",
-    "superadmin@interviewai.io",
-    "owner@interviewai.io"
+    "interviewportal2026@gmail.com",
+    "superadmin@nextround.io"
 }
 
 def user_response(user: dict) -> dict:

@@ -49,11 +49,8 @@ def build_tenant_context(user_payload: Dict[str, Any], db_client=None) -> Option
     email = str(user_payload.get("email") or "").strip().lower()
     
     super_admin_emails = {
-        "saxenaanushka9645@gmail.com",
-        "superadmin@prepfly.io",
-        "owner@prepfly.io",
-        "superadmin@interviewai.io",
-        "owner@interviewai.io"
+        "interviewportal2026@gmail.com",
+        "superadmin@nextround.io"
     }
 
     is_super_admin = role in ("SUPER_ADMIN", "SUPERADMIN", "SUPER ADMIN") or email in super_admin_emails

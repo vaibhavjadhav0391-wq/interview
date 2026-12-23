@@ -1,7 +1,7 @@
 /**
- * Canonical Backend URL resolver across all PrepFly frontend API clients and components.
+ * Canonical Backend URL resolver across all NextRound frontend API clients and components.
  * Uses explicit VITE_BACKEND_URL when configured, localhost:5000 in local browser sessions,
- * and https://prepfly-1.onrender.com as the production fallback.
+ * and https://nextround-backend-9tgj.onrender.com as the production fallback.
  */
 export function resolveBackendUrl() {
   const configured = (import.meta?.env?.VITE_BACKEND_URL || "").trim();
@@ -14,7 +14,7 @@ export function resolveBackendUrl() {
       return "http://localhost:5000";
     }
   }
-  return "https://prepfly-1.onrender.com";
+  return "https://nextround-backend-9tgj.onrender.com";
 }
 
 export const BACKEND_URL = resolveBackendUrl();
