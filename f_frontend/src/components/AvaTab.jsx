@@ -2474,17 +2474,21 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
               </div>
             </div>
 
-            {/* SPLIT CONTAINER: CANDIDATE VIDEO (LEFT/TOP 60%) & AVA INTERVIEWER CONSOLE (RIGHT/BOTTOM 40%) - 60:40 (me:ai) */}
+            {/* SPLIT CONTAINER: FULL-WIDTH AVA CONSOLE (TEXT-ONLY) OR 60:40 VIDEO + AVA */}
             <div style={{
               display: "grid",
-              gridTemplateColumns: isMobile ? "1fr" : "6fr 4fr",
+              gridTemplateColumns: (isMobile || textOnlyMode) ? "1fr" : "6fr 4fr",
+              maxWidth: textOnlyMode ? "860px" : "none",
+              width: "100%",
+              margin: textOnlyMode ? "0 auto" : "0",
               gap: isMobile ? "12px" : "16px",
               flex: 1,
               minHeight: 0,
               overflowY: isMobile ? "auto" : "visible"
             }}>
 
-              {/* LEFT COLUMN: CANDIDATE LIVE WEBCAM VIDEO */}
+              {/* LEFT COLUMN: CANDIDATE LIVE WEBCAM VIDEO (Hidden in Text-Only Mode) */}
+              {!textOnlyMode && (
               <div style={{
                 background: "#000",
                 border: isSunrise ? "1.5px solid rgba(249, 115, 22, 0.5)" : "1.5px solid rgba(0, 212, 255, 0.45)",
@@ -2670,6 +2674,7 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
                   </button>
                 </div>
               </div>
+              )}
 
               {/* RIGHT COLUMN: AI INTERVIEWER CONSOLE */}
               <div style={{
@@ -2705,27 +2710,41 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
                       <span style={{ opacity: 0.8, fontSize: "11px" }}>ⓘ</span>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => setIsHandsFree(!isHandsFree)}
-                      style={{
-                        background: isHandsFree ? (isSunrise ? "rgba(16, 185, 129, 0.15)" : "rgba(16, 185, 129, 0.15)") : (isSunrise ? "rgba(0,0,0,0.05)" : "rgba(255,255,255,0.06)"),
-                        border: isHandsFree ? "1px solid rgba(16, 185, 129, 0.4)" : (isSunrise ? "1px solid rgba(0,0,0,0.12)" : "1px solid rgba(255,255,255,0.12)"),
-                        color: isHandsFree ? "#10b981" : (isSunrise ? "#78716c" : "#94a3b8"),
+                    {!textOnlyMode ? (
+                      <button
+                        type="button"
+                        onClick={() => setIsHandsFree(!isHandsFree)}
+                        style={{
+                          background: isHandsFree ? (isSunrise ? "rgba(16, 185, 129, 0.15)" : "rgba(16, 185, 129, 0.15)") : (isSunrise ? "rgba(0,0,0,0.05)" : "rgba(255,255,255,0.06)"),
+                          border: isHandsFree ? "1px solid rgba(16, 185, 129, 0.4)" : (isSunrise ? "1px solid rgba(0,0,0,0.12)" : "1px solid rgba(255,255,255,0.12)"),
+                          color: isHandsFree ? "#10b981" : (isSunrise ? "#78716c" : "#94a3b8"),
+                          padding: "4px 12px",
+                          borderRadius: "16px",
+                          fontSize: "11px",
+                          fontWeight: 700,
+                          cursor: "pointer",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "6px"
+                        }}
+                        title="Hands-free Voice: Automatically captures and submits when you pause speaking"
+                      >
+                        <span>ıı|ı</span>
+                        <span>{isHandsFree ? "Hands-Free (VAD): ON" : "Hands-Free: OFF"}</span>
+                      </button>
+                    ) : (
+                      <span style={{
+                        background: isSunrise ? "rgba(109, 40, 217, 0.12)" : "rgba(0, 229, 255, 0.12)",
+                        border: isSunrise ? "1px solid rgba(109, 40, 217, 0.3)" : "1px solid rgba(0, 229, 255, 0.35)",
+                        color: isSunrise ? "#5b21b6" : "#00E5FF",
                         padding: "4px 12px",
                         borderRadius: "16px",
                         fontSize: "11px",
-                        fontWeight: 700,
-                        cursor: "pointer",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "6px"
-                      }}
-                      title="Hands-free Voice: Automatically captures and submits when you pause speaking"
-                    >
-                      <span>ıı|ı</span>
-                      <span>{isHandsFree ? "Hands-Free (VAD): ON" : "Hands-Free: OFF"}</span>
-                    </button>
+                        fontWeight: 700
+                      }}>
+                        Text Only · No Mic / Camera
+                      </span>
+                    )}
                   </div>
 
                   <span style={{
@@ -3059,8 +3078,9 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
                     </div>
                   </div>
 
-                  {/* Bottom Action Row: Resume Voice Mic, Reconnect Mic, Submit Answer */}
-                  <div style={{ display: "grid", gridTemplateColumns: "1.15fr 0.85fr 1.25fr", gap: "10px", alignItems: "center", marginTop: "2px" }}>
+                  {/* Bottom Action Row: Full-width Submit in Text-Only Mode, or Mic controls + Submit */}
+                  <div style={{ display: "grid", gridTemplateColumns: textOnlyMode ? "1fr" : "1.15fr 0.85fr 1.25fr", gap: "10px", alignItems: "center", marginTop: "2px" }}>
+                    {!textOnlyMode && (
                     <button
                       type="button"
                       onClick={isSpeakingAnswer ? stopVoiceRecognition : startVoiceRecognition}
@@ -3089,7 +3109,9 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
                       <span>🎤</span>
                       <span>{isSpeakingAnswer ? "Pause Voice Mic" : "Resume Voice Mic"}</span>
                     </button>
+                    )}
 
+                    {!textOnlyMode && (
                     <button
                       type="button"
                       onClick={() => {
@@ -3118,6 +3140,7 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
                       <span>🔄</span>
                       <span>Reconnect Mic</span>
                     </button>
+                    )}
 
                     <button
                       type="button"
