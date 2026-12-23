@@ -24,7 +24,7 @@ export default function AddStudent() {
     try {
       const res = await createAdminStudent(form);
       if (res?.initial_password) {
-        setSuccess(`Student onboarded! Login Email: ${res.login_email} | Initial Password: ${res.initial_password}`);
+        setSuccess(`Student onboarded! Login Email: ${res.login_email} | Password: ${res.initial_password}${res.welcome_email_sent ? " (Welcome email sent!)" : ""}`);
       } else {
         setSuccess(`Student onboarded & linked to existing account (${res?.login_email || form.email})!`);
       }
@@ -77,7 +77,7 @@ export default function AddStudent() {
 
           <div>
             <label style={{ display: "block", color: "var(--text2)", marginBottom: "4px", fontWeight: 700 }}>INITIAL PASSWORD</label>
-            <input type="password" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} placeholder="Leave blank to auto-generate" style={{ width: "100%", background: "#ffffff", border: "1px solid #cbd5e1", borderRadius: "8px", padding: "10px 14px", color: "#0f172a" }} />
+            <input type="password" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} placeholder="Default: pass@tech (emailed automatically)" style={{ width: "100%", background: "#ffffff", border: "1px solid #cbd5e1", borderRadius: "8px", padding: "10px 14px", color: "#0f172a" }} />
           </div>
 
           <div>

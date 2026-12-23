@@ -801,6 +801,69 @@ def send_login_confirmation_email(email, name, login_time):
     return send_email(email, subject, html)
 
 
+def send_student_welcome_email(email: str, name: str, password: str, org_name: str = "NextRound", roll_number: str = "", department: str = ""):
+    import html as _html
+    login_url = (os.getenv("FRONTEND_URL") or "https://nextround-frontend.onrender.com").strip().rstrip("/")
+    safe_name = _html.escape(str(name or "Student"))
+    safe_email = _html.escape(str(email or ""))
+    safe_password = _html.escape(str(password or ""))
+    safe_org = _html.escape(str(org_name or "NextRound"))
+    safe_roll = _html.escape(str(roll_number or ""))
+    safe_dept = _html.escape(str(department or ""))
+    safe_url = _html.escape(login_url)
+
+    extra_rows = ""
+    if safe_roll:
+        extra_rows += f'<div style="margin-top:8px"><span style="color:#00E5FF;font-weight:700">Roll Number:</span> <span style="color:#e8edf8">{safe_roll}</span></div>'
+    if safe_dept:
+        extra_rows += f'<div style="margin-top:8px"><span style="color:#00E5FF;font-weight:700">Department:</span> <span style="color:#e8edf8">{safe_dept}</span></div>'
+
+    subject = f"Welcome to NextRound – Your Login Credentials ({org_name})"
+    body = f"""<!DOCTYPE html><html><head><style>
+        body{{font-family:Arial,sans-serif;background:#080c14;color:#e8edf8;padding:20px;margin:0}}
+        .c{{max-width:600px;margin:0 auto;background:#0f1628;padding:36px;border-radius:20px;border:1px solid rgba(255,255,255,.08)}}
+        .hdr{{text-align:center;font-size:26px;font-weight:800;margin-bottom:6px;color:#ffffff}}
+        .hdr span{{color:#00E5FF}}
+        .sub{{text-align:center;color:#94a3b8;font-size:13px;margin-bottom:24px}}
+        .box{{background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.3);padding:20px;border-radius:14px;margin:20px 0;font-size:14px;line-height:1.7}}
+        .cred{{font-family:monospace;background:#080c14;color:#00E5FF;padding:2px 8px;border-radius:6px;font-size:14px}}
+        .steps{{background:rgba(124,58,237,.1);border-left:4px solid #7c3aed;padding:18px 20px;border-radius:10px;margin:20px 0;color:#e2e8f0;font-size:13.5px;line-height:1.8}}
+        .btn{{display:inline-block;background:linear-gradient(90deg,#7c3aed,#2563eb);color:#ffffff !important;text-decoration:none;padding:13px 28px;border-radius:999px;font-weight:700;font-size:14px;margin:10px 0}}
+        .note{{background:rgba(251,191,36,.08);border-left:4px solid #f59e0b;padding:12px 16px;border-radius:8px;color:#fcd34d;font-size:12.5px;margin-top:18px}}
+        .footer{{text-align:center;color:#64748b;font-size:11px;margin-top:30px}}
+    </style></head><body><div class="c">
+        <div class="hdr">Next<span>Round</span></div>
+        <div class="sub">AI Interview &amp; Placement Preparation Platform</div>
+        <p style="font-size:15px">Hello <strong>{safe_name}</strong>,</p>
+        <p style="color:#cbd5e1;font-size:14px;line-height:1.6">
+            Your student account has been created by <strong>{safe_org}</strong>. You can now log in directly using the credentials below:
+        </p>
+        <div class="box">
+            <div><span style="color:#00E5FF;font-weight:700">Login ID (Email):</span> <span class="cred">{safe_email}</span></div>
+            <div style="margin-top:8px"><span style="color:#00E5FF;font-weight:700">Password:</span> <span class="cred">{safe_password}</span></div>
+            {extra_rows}
+        </div>
+        <div class="steps">
+            <strong style="color:#c4b5fd">How to Login (Step-by-Step):</strong>
+            <ol style="margin:8px 0 0 18px;padding:0">
+                <li>Click the <strong>Sign in to NextRound</strong> button below (or open <code>{safe_url}</code>).</li>
+                <li>Enter your <strong>Login ID (Email)</strong>: <code>{safe_email}</code></li>
+                <li>Enter your <strong>Password</strong>: <code>{safe_password}</code></li>
+                <li>Click <strong>Sign in</strong> to access your Dashboard, AI Interviews, Resume Check &amp; Coding Practice.</li>
+                <li><em>Recommended:</em> After logging in, open <strong>Profile</strong> and change your password to something personal.</li>
+            </ol>
+        </div>
+        <div style="text-align:center;margin:24px 0">
+            <a href="{safe_url}" class="btn">Sign in to NextRound &rarr;</a>
+        </div>
+        <div class="note">
+            Please keep these login details safe and do not share them with anyone.
+        </div>
+        <div class="footer">&copy; 2026 NextRound &middot; Sent on behalf of {safe_org}</div>
+    </div></body></html>"""
+    return send_email(email, subject, body)
+
+
 # ══════════════════════════════════════════════════════════════════════════════
 #  OTP / AUTH HELPERS
 # ══════════════════════════════════════════════════════════════════════════════
@@ -7543,6 +7606,10 @@ def admin_create_student():
 
     if not name or not email:
         return jsonify({"error": "Student name and email are required"}), 400
+    if "@" not in email or "." not in email.split("@")[-1]:
+        return jsonify({"error": "Please enter a valid student email address"}), 400
+
+    default_student_password = (os.getenv("DEFAULT_STUDENT_PASSWORD") or "pass@tech").strip()
 
     # 1. Create or link real login account in `users` so the student can sign in directly on `/`
     user_row = None
@@ -7564,13 +7631,14 @@ def admin_create_student():
                 updates["organization_id"] = org_id
             if raw_password:
                 updates["password"] = generate_password_hash(raw_password)
+                temp_password = raw_password
             if updates:
                 supabase.table("users").update(updates).eq("id", user_id).execute()
         except Exception as e:
             print("Update existing user org/password notice:", e)
     else:
         user_id = str(uuid.uuid4())
-        temp_password = raw_password or f"NR-{secrets.token_hex(4)}"
+        temp_password = raw_password or default_student_password
         new_user = {
             "id": user_id,
             "email": email,
@@ -7617,14 +7685,38 @@ def admin_create_student():
     except Exception as e:
         print("Insert student notice:", e)
 
+    # 4. Automatically send welcome email with Login ID, Password & step-by-step instructions
+    welcome_email_sent = False
+    if temp_password:
+        org_name = "NextRound"
+        try:
+            org_res = supabase.table("organization").select("name").eq("id", org_id).execute()
+            if org_res and org_res.data and org_res.data[0].get("name"):
+                org_name = org_res.data[0]["name"]
+        except Exception:
+            pass
+        try:
+            send_student_welcome_email(
+                email=email,
+                name=name,
+                password=temp_password,
+                org_name=org_name,
+                roll_number=roll,
+                department=dept,
+            )
+            welcome_email_sent = True
+        except Exception as e:
+            print("Welcome email dispatch notice:", e)
+
     resp = {
-        "message": "Student created successfully and login account is ready",
+        "message": "Student created successfully and login credentials emailed" if welcome_email_sent else "Student created successfully and login account is ready",
         "student": new_student,
         "user_id": user_id,
         "account_created": account_created,
         "login_email": email,
+        "welcome_email_sent": welcome_email_sent,
     }
-    if account_created and temp_password:
+    if temp_password:
         resp["initial_password"] = temp_password
     elif raw_password:
         resp["password_updated"] = True

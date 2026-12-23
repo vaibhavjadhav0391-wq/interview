@@ -75,11 +75,11 @@ export default function Students({ organization }) {
       } else {
         const res = await createAdminStudent(formData);
         if (res?.initial_password) {
-          setCreatedCreds({ email: res.login_email, password: res.initial_password, created: true });
+          setCreatedCreds({ email: res.login_email, password: res.initial_password, created: true, emailed: !!res.welcome_email_sent });
         } else if (res?.login_email) {
-          setCreatedCreds({ email: res.login_email, password: null, created: res.account_created });
+          setCreatedCreds({ email: res.login_email, password: null, created: res.account_created, emailed: !!res.welcome_email_sent });
         }
-        showToast("New student created & login account ready!");
+        showToast(res?.welcome_email_sent ? "Student added & credentials emailed!" : "New student created & login account ready!");
       }
       setModalOpen(false);
       fetchStudents();
@@ -237,7 +237,7 @@ export default function Students({ organization }) {
           <div>
             <strong>✅ Student Login Ready:</strong> Email: <code>{createdCreds.email}</code>
             {createdCreds.password ? (
-              <> &nbsp;|&nbsp; Initial Password: <code>{createdCreds.password}</code> <span style={{ fontSize: "11.5px", color: "#047857" }}>(share with student to sign in on /)</span></>
+              <> &nbsp;|&nbsp; Password: <code>{createdCreds.password}</code> <span style={{ fontSize: "11.5px", color: "#047857" }}>{createdCreds.emailed ? "(Welcome email with login steps sent!)" : "(share with student to sign in on /)"}</span></>
             ) : (
               <> &nbsp;|&nbsp; Linked to existing NextRound account.</>
             )}

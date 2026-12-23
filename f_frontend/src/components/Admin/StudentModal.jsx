@@ -89,13 +89,13 @@ export default function StudentModal({ student, isOpen, onClose, onSave }) {
           {!student?.id && (
             <div style={{ gridColumn: "1 / -1" }}>
               <label style={{ display: "block", color: "var(--text2)", marginBottom: "4px" }}>
-                Initial Login Password <span style={{ fontSize: "11px", color: "#64748b" }}>(leave blank to auto-generate)</span>
+                Initial Login Password <span style={{ fontSize: "11px", color: "#64748b" }}>(leave blank for default: pass@tech)</span>
               </label>
               <input
                 type="password"
                 value={form.password || ''}
                 onChange={e => setForm({ ...form, password: e.target.value })}
-                placeholder="Min 6 chars — student can sign in directly on /"
+                placeholder="Default: pass@tech — emailed automatically to student"
                 style={{ width: "100%", background: "#f1f5f9", border: "1px solid #cbd5e1", borderRadius: "8px", padding: "8px 12px", color: "#0f172a" }}
               />
             </div>
