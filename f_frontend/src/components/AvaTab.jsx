@@ -2891,28 +2891,30 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
 
                   {/* Action Buttons: Repeat & Hint */}
                   <div style={{ display: "flex", justifyContent: "center", gap: "12px", alignItems: "center" }}>
-                    <button
-                      type="button"
-                      onClick={handleRepeatQuestion}
-                      disabled={isAvaTalking || isAvaThinking}
-                      style={{
-                        background: isSunrise ? "rgba(255, 255, 255, 0.9)" : "rgba(255, 255, 255, 0.06)",
-                        border: isSunrise ? "1px solid rgba(0, 0, 0, 0.12)" : "1px solid rgba(255, 255, 255, 0.18)",
-                        borderRadius: "18px",
-                        padding: "5px 16px",
-                        color: isSunrise ? "#44403c" : "#e2e8f0",
-                        fontSize: "12px",
-                        fontWeight: 700,
-                        cursor: "pointer",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "6px"
-                      }}
-                      title="Replay Ava's audio for this question"
-                    >
-                      <span>🔄</span>
-                      <span>Repeat Question</span>
-                    </button>
+                    {!textOnlyMode && (
+                      <button
+                        type="button"
+                        onClick={handleRepeatQuestion}
+                        disabled={isAvaTalking || isAvaThinking}
+                        style={{
+                          background: isSunrise ? "rgba(255, 255, 255, 0.9)" : "rgba(255, 255, 255, 0.06)",
+                          border: isSunrise ? "1px solid rgba(0, 0, 0, 0.12)" : "1px solid rgba(255, 255, 255, 0.18)",
+                          borderRadius: "18px",
+                          padding: "5px 16px",
+                          color: isSunrise ? "#44403c" : "#e2e8f0",
+                          fontSize: "12px",
+                          fontWeight: 700,
+                          cursor: "pointer",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "6px"
+                        }}
+                        title="Replay Ava's audio for this question"
+                      >
+                        <span>🔄</span>
+                        <span>Repeat Question</span>
+                      </button>
+                    )}
 
                     <button
                       type="button"
@@ -2985,6 +2987,7 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
                       <span style={{ color: isSunrise ? "#78716c" : "#94a3b8", fontSize: "11.5px" }}>
                         {answer.trim() ? answer.trim().split(/\s+/).filter(Boolean).length : 0} words
                       </span>
+                      {!textOnlyMode && (
                       <button
                         type="button"
                         onClick={() => {
@@ -3015,6 +3018,7 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
                         <span>⌨</span>
                         <span>{inputMode === "speech" ? "Switch to Typing" : "Use Voice"}</span>
                       </button>
+                      )}
                     </div>
                   </div>
 

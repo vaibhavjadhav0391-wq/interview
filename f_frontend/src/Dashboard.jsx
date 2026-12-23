@@ -7,7 +7,7 @@ import { ThemeToggleButton, usePrepFlyTheme } from './components/ui/ThemeContext
 
 import DashboardTab from "./components/DashboardTab";
 import CodingTab from "./components/CodingTab";
-import SpeechTab from "./components/SpeechTab";
+// SpeechTab removed from sidebar per Text-Only workflow
 import ResumeTab from "./components/ResumeTab";
 import AvaTab from "./components/AvaTab";
 import InterviewsTab from "./components/InterviewsTab";
@@ -23,7 +23,7 @@ const NAV_ITEMS = [
   { id: "dashboard", label: "Dashboard", icon: "dashboard" },
   { id: "roadmap", label: "Prep Roadmap", icon: "roadmap" },
   { id: "coding", label: "Coding", icon: "coding" },
-  { id: "speech", label: "Speech AI", icon: "speech" },
+  // Speech AI tab removed from sidebar
   { id: "resume", label: "Resume AI", icon: "resume" },
   { id: "ava", label: "AI Interview", icon: "ava" },
   { id: "achievements", label: "Achievements", icon: "achievements" },
@@ -357,7 +357,7 @@ export default function Dashboard() {
     } else if (notif.type === "system" || notif.type === "announcement") {
       setActiveAnnouncement(notif);
     } else if (notif.type) {
-      const validTabs = ["dashboard", "coding", "speech", "resume", "ava", "interviews", "analytics", "profile", "achievements", "roadmap", "jobs"];
+      const validTabs = ["dashboard", "coding", "resume", "ava", "interviews", "analytics", "profile", "achievements", "roadmap", "jobs"];
       if (validTabs.includes(notif.type)) {
         handleTabChange(notif.type);
       }
@@ -751,7 +751,7 @@ export default function Dashboard() {
                 {activeTab === "dashboard" && <DashboardTab setActiveTab={handleTabChange} user={user} history={history} userStats={userStats} />}
                 {activeTab === "roadmap" && <RoadmapTab onNavigateTab={(tab) => handleTabChange(tab)} />}
                 {activeTab === "coding" && <CodingTab apiFetch={apiFetch} isLoggedIn={isLoggedIn} user={user} />}
-                {activeTab === "speech" && <SpeechTab apiFetch={apiFetch} isLoggedIn={isLoggedIn} user={user} />}
+                {/* Speech AI removed */}
                 {activeTab === "resume" && <ResumeTab apiFetch={apiFetch} isLoggedIn={isLoggedIn} user={user} />}
                 {activeTab === "ava" && <AvaTab apiFetch={apiFetch} isLoggedIn={isLoggedIn} user={user} />}
                 {activeTab === "interviews" && <InterviewsTab setActiveTab={handleTabChange} apiFetch={apiFetch} isLoggedIn={isLoggedIn} user={user} />}
