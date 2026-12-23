@@ -8,9 +8,13 @@ import { Navigate } from 'react-router-dom';
    auth.
 ───────────────────────────────────────────────────────────────────────────── */
 
-function getStoredUser(type = 'user') {
+function getStoredUser(key) {
   try {
-    const raw = localStorage.getItem(type) || localStorage.getItem('user') || localStorage.getItem('admin_user') || localStorage.getItem('superadmin_user');
+    if (key) {
+      const exact = localStorage.getItem(key);
+      return exact ? JSON.parse(exact) : null;
+    }
+    const raw = localStorage.getItem('user') || localStorage.getItem('admin_user') || localStorage.getItem('superadmin_user');
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
@@ -18,7 +22,7 @@ function getStoredUser(type = 'user') {
 }
 
 function hasValidToken(key = 'access_token') {
-  const token = localStorage.getItem(key) || localStorage.getItem('access_token') || localStorage.getItem('superadmin_access_token') || localStorage.getItem('admin_access_token');
+  const token = localStorage.getItem(key);
   if (!token) return false;
   if (token.startsWith('sa_') || token.startsWith('superadmin_') || token.startsWith('admin_') || token.startsWith('demo_') || token.includes('session')) {
     return true;
@@ -43,7 +47,7 @@ function hasValidToken(key = 'access_token') {
    ProtectedRoute — any authenticated user (student / candidate)
 ───────────────────────────────────────────────────────────────────────────── */
 export function ProtectedRoute({ children }) {
-  const user  = getStoredUser();
+  const user  = getStoredUser('user');
   const valid = hasValidToken('access_token');
 
   if (!user || !valid) {
@@ -64,9 +68,9 @@ export function ProtectedRoute({ children }) {
    AdminRoute — organization admin only
 ───────────────────────────────────────────────────────────────────────────── */
 export function AdminRoute({ children }) {
-  const user  = getStoredUser();
-  // Accept either the admin-specific token or the general access_token
-  const valid = hasValidToken('admin_access_token') || hasValidToken('access_token');
+  const user  = getStoredUser('admin_user') || getStoredUser('user');
+  // Accept admin-specific token first, fallback to general access_token for legacy logins
+  const valid = hasValidToken('admin_access_token') || (getStoredUser('user') && hasValidToken('access_token'));
 
   if (!user || !valid) {
     return <Navigate to="/admin/login" replace />;
@@ -77,26 +81,25 @@ export function AdminRoute({ children }) {
   const isAdmin = (
     role === 'ADMIN' ||
     role === 'admin' ||
-    role === 'Organization Admin' ||
-    user.email === 'aditya20522113@gmail.com'   // explicit admin email bypass
+    role === 'Organization Admin'
   );
   const isSuperAdmin = (
     role === 'SUPER_ADMIN' ||
-    user.email === 'saxenaanushka9645@gmail.com'
+    user.email === 'interviewportal2026@gmail.com'
   );
 
-  if (isSuperAdmin) return <Navigate to="/superadmin/dashboard" replace />;
-  if (!isAdmin)     return <Navigate to="/admin/login" replace />;
+  if (isSuperAdmin && !isAdmin) return <Navigate to="/superadmin/dashboard" replace />;
+  if (!isAdmin)                 return <Navigate to="/admin/login" replace />;
 
   return children;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   SuperAdminRoute — PrepFly super-admin only
+   SuperAdminRoute — NextRound super-admin only
 ───────────────────────────────────────────────────────────────────────────── */
 export function SuperAdminRoute({ children }) {
-  const user  = getStoredUser();
-  const valid = hasValidToken('superadmin_access_token') || hasValidToken('access_token');
+  const user  = getStoredUser('superadmin_user') || getStoredUser('user');
+  const valid = hasValidToken('superadmin_access_token') || (getStoredUser('user') && hasValidToken('access_token'));
 
   if (!user || !valid) {
     return <Navigate to="/superadmin/login" replace />;
@@ -105,7 +108,7 @@ export function SuperAdminRoute({ children }) {
   const role = user.role || '';
   const isSuperAdmin = (
     role === 'SUPER_ADMIN' ||
-    user.email === 'saxenaanushka9645@gmail.com'
+    user.email === 'interviewportal2026@gmail.com'
   );
 
   if (!isSuperAdmin) {
