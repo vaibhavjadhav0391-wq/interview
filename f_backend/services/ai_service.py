@@ -14,14 +14,13 @@ from services.topic_engine import (
     normalize_topic_identifier
 )
 
-GEMINI_DEFAULT_PRIMARY_MODEL = "gemini-3.8-flash"
+GEMINI_DEFAULT_PRIMARY_MODEL = "gemini-3.5-flash-lite"
 
 GEMINI_MODEL_CANDIDATES = (
-    "gemini-3.8-flash",
     "gemini-3.5-flash-lite",
-    "gemini-flash-latest",
     "gemini-3.5-flash",
-    "gemini-2.5-flash",
+    "gemini-flash-latest",
+    "gemini-3.8-flash",
 )
 _UNAVAILABLE_GEMINI_MODELS = set()
 _DISCOVERED_MODELS_CACHE = {"ts": 0.0, "models": []}

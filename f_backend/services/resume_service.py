@@ -365,8 +365,18 @@ def save_cached_resume(
     return True
 
 
-def _strip_json_fences(content: str) -> str:
-    txt = (content or "").strip()
+def _strip_json_fences(content) -> str:
+    if isinstance(content, list):
+        parts = []
+        for item in content:
+            if isinstance(item, dict) and item.get("text"):
+                parts.append(str(item["text"]))
+            elif isinstance(item, str):
+                parts.append(item)
+        content = "\n".join(parts)
+    elif isinstance(content, dict) and content.get("text"):
+        content = str(content["text"])
+    txt = (str(content) if content is not None else "").strip()
     if txt.startswith("```"):
         lines = txt.split("\n")
         if len(lines) >= 3 and lines[-1].strip().startswith("```"):
