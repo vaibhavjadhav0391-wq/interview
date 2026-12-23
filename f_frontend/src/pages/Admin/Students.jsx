@@ -18,11 +18,32 @@ export default function Students({ organization }) {
   const [importing, setImporting] = useState(false);
   const [importError, setImportError] = useState("");
 
-  const orgJoinCode = organization?.join_code || (JSON.parse(localStorage.getItem("admin_organization") || "{}"))?.join_code || "SUN2026";
+  const [orgJoinCode, setOrgJoinCode] = useState(
+    organization?.join_code || (JSON.parse(localStorage.getItem("admin_organization") || "{}"))?.join_code || ""
+  );
+  const [createdCreds, setCreatedCreds] = useState(null);
 
   useEffect(() => {
     fetchStudents();
+    fetchOrgJoinCode();
   }, []);
+
+  const fetchOrgJoinCode = async () => {
+    try {
+      const token = localStorage.getItem("admin_access_token") || localStorage.getItem("access_token");
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      const res = await fetch(`${BACKEND_URL}/api/admin/organization`, { headers });
+      if (res.ok) {
+        const orgData = await res.json();
+        if (orgData?.join_code) {
+          setOrgJoinCode(orgData.join_code);
+          localStorage.setItem("admin_organization", JSON.stringify(orgData));
+        }
+      }
+    } catch (e) {
+      console.error("Fetch org join code error:", e);
+    }
+  };
 
   const fetchStudents = async () => {
     setLoading(true);
@@ -52,8 +73,13 @@ export default function Students({ organization }) {
         await updateAdminStudent(formData.id, formData);
         showToast("Student record updated successfully!");
       } else {
-        await createAdminStudent(formData);
-        showToast("New student created successfully!");
+        const res = await createAdminStudent(formData);
+        if (res?.initial_password) {
+          setCreatedCreds({ email: res.login_email, password: res.initial_password, created: true });
+        } else if (res?.login_email) {
+          setCreatedCreds({ email: res.login_email, password: null, created: res.account_created });
+        }
+        showToast("New student created & login account ready!");
       }
       setModalOpen(false);
       fetchStudents();
@@ -157,6 +183,7 @@ export default function Students({ organization }) {
   };
 
   const copyJoinCode = () => {
+    if (!orgJoinCode) return;
     navigator.clipboard.writeText(orgJoinCode);
     showToast(`Copied Join Code: ${orgJoinCode}`);
   };
@@ -193,17 +220,33 @@ export default function Students({ organization }) {
           </div>
           <div>
             <div style={{ fontSize: "14px", fontWeight: 800, color: "#0f172a" }}>
-              Student Self-Registration Join Code: <span style={{ fontFamily: "monospace", color: "#6d28d9", background: "#ede9fe", padding: "2px 8px", borderRadius: "6px", fontSize: "15px", letterSpacing: "1px" }}>{orgJoinCode}</span>
+              Student Self-Registration Join Code: <span style={{ fontFamily: "monospace", color: "#6d28d9", background: "#ede9fe", padding: "2px 8px", borderRadius: "6px", fontSize: "15px", letterSpacing: "1px" }}>{orgJoinCode || "Generating..."}</span>
             </div>
             <div style={{ fontSize: "12px", color: "#64748b", marginTop: "2px" }}>
               Students can link their NextRound candidate account to this college under <strong>Settings &rarr; My College Affiliation</strong> using this code.
             </div>
           </div>
         </div>
-        <button className="btn btn-ghost btn-xs" onClick={copyJoinCode} style={{ border: "1px solid #cbd5e1", fontWeight: 700 }}>
+        <button className="btn btn-ghost btn-xs" onClick={copyJoinCode} disabled={!orgJoinCode} style={{ border: "1px solid #cbd5e1", fontWeight: 700 }}>
           📋 Copy Code
         </button>
       </div>
+
+      {createdCreds && (
+        <div style={{ background: "#ecfdf5", border: "1px solid #6ee7b7", borderRadius: "12px", padding: "12px 18px", marginBottom: "18px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "10px", fontSize: "13px", color: "#065f46" }}>
+          <div>
+            <strong>✅ Student Login Ready:</strong> Email: <code>{createdCreds.email}</code>
+            {createdCreds.password ? (
+              <> &nbsp;|&nbsp; Initial Password: <code>{createdCreds.password}</code> <span style={{ fontSize: "11.5px", color: "#047857" }}>(share with student to sign in on /)</span></>
+            ) : (
+              <> &nbsp;|&nbsp; Linked to existing NextRound account.</>
+            )}
+          </div>
+          <button className="btn btn-ghost btn-xs" onClick={() => setCreatedCreds(null)} style={{ color: "#065f46", fontWeight: 700 }}>
+            Dismiss
+          </button>
+        </div>
+      )}
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <div>

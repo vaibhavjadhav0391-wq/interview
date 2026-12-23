@@ -5,6 +5,7 @@ export default function StudentModal({ student, isOpen, onClose, onSave }) {
     name: '',
     roll_number: '',
     email: '',
+    password: '',
     phone: '',
     department: 'Computer Science',
     semester: 'Sem 6',
@@ -16,9 +17,23 @@ export default function StudentModal({ student, isOpen, onClose, onSave }) {
 
   useEffect(() => {
     if (student) {
-      setForm({ ...student });
+      setForm({ ...student, password: '' });
+    } else if (isOpen) {
+      setForm({
+        name: '',
+        roll_number: '',
+        email: '',
+        password: '',
+        phone: '',
+        department: 'Computer Science',
+        semester: 'Sem 6',
+        year: '3rd',
+        gender: 'Male',
+        subscription: 'FREE',
+        status: 'Active'
+      });
     }
-  }, [student]);
+  }, [student, isOpen]);
 
   if (!isOpen) return null;
 
@@ -70,6 +85,21 @@ export default function StudentModal({ student, isOpen, onClose, onSave }) {
               style={{ width: "100%", background: "#f1f5f9", border: "1px solid #cbd5e1", borderRadius: "8px", padding: "8px 12px", color: "#0f172a" }}
             />
           </div>
+
+          {!student?.id && (
+            <div style={{ gridColumn: "1 / -1" }}>
+              <label style={{ display: "block", color: "var(--text2)", marginBottom: "4px" }}>
+                Initial Login Password <span style={{ fontSize: "11px", color: "#64748b" }}>(leave blank to auto-generate)</span>
+              </label>
+              <input
+                type="password"
+                value={form.password || ''}
+                onChange={e => setForm({ ...form, password: e.target.value })}
+                placeholder="Min 6 chars — student can sign in directly on /"
+                style={{ width: "100%", background: "#f1f5f9", border: "1px solid #cbd5e1", borderRadius: "8px", padding: "8px 12px", color: "#0f172a" }}
+              />
+            </div>
+          )}
 
           <div>
             <label style={{ display: "block", color: "var(--text2)", marginBottom: "4px" }}>Department</label>

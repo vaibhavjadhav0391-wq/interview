@@ -7239,7 +7239,7 @@ def admin_login():
     try:
         org_res = supabase.table("organization").select("*").eq("id", org_id).execute()
         if org_res and org_res.data and len(org_res.data) > 0:
-            org_info = org_res.data[0]
+            org_info = _ensure_org_join_code(org_res.data[0])
     except Exception:
         pass
 
@@ -7470,6 +7470,33 @@ def admin_get_students():
     return jsonify({"count": len(filtered), "students": filtered}), 200
 
 
+def _generate_org_join_code():
+    alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    for _ in range(10):
+        code = "".join(secrets.choice(alphabet) for _ in range(6))
+        try:
+            existing = supabase.table("organization").select("id").eq("join_code", code).execute()
+            if not (existing and existing.data):
+                return code
+        except Exception:
+            return code
+    return uuid.uuid4().hex[:6].upper()
+
+
+def _ensure_org_join_code(org_obj):
+    if not org_obj or not org_obj.get("id"):
+        return org_obj
+    if org_obj.get("join_code"):
+        return org_obj
+    code = _generate_org_join_code()
+    try:
+        supabase.table("organization").update({"join_code": code}).eq("id", org_obj["id"]).execute()
+        org_obj["join_code"] = code
+    except Exception as e:
+        print("Ensure join_code notice:", e)
+    return org_obj
+
+
 @app.route("/api/admin/student", methods=["POST"])
 @app.route("/admin/student", methods=["POST"])
 @require_org_admin
@@ -7477,15 +7504,78 @@ def admin_create_student():
     org_id = get_admin_org_id()
     data = request.get_json() or {}
 
-    name = data.get("name")
-    email = data.get("email")
-    roll = data.get("roll_number") or f"CS2026{random.randint(100,999)}"
-    dept = data.get("department") or "Computer Science"
-    sem = data.get("semester") or "Sem 6"
+    name = (data.get("name") or "").strip()
+    email = (data.get("email") or "").strip().lower()
+    raw_password = (data.get("password") or "").strip()
+    roll = (data.get("roll_number") or "").strip() or f"CS2026{random.randint(100,999)}"
+    dept = (data.get("department") or "").strip() or "Computer Science"
+    sem = (data.get("semester") or "").strip() or "Sem 6"
+    phone = (data.get("phone") or "").strip()
 
     if not name or not email:
         return jsonify({"error": "Student name and email are required"}), 400
 
+    # 1. Create or link real login account in `users` so the student can sign in directly on `/`
+    user_row = None
+    account_created = False
+    temp_password = None
+    now_iso = datetime.now(timezone.utc).isoformat()
+    try:
+        u_res = supabase.table("users").select("*").eq("email", email).execute()
+        if u_res and u_res.data:
+            user_row = u_res.data[0]
+    except Exception as e:
+        print("Lookup existing user notice:", e)
+
+    if user_row:
+        user_id = user_row.get("id")
+        try:
+            updates = {}
+            if not user_row.get("organization_id"):
+                updates["organization_id"] = org_id
+            if raw_password:
+                updates["password"] = generate_password_hash(raw_password)
+            if updates:
+                supabase.table("users").update(updates).eq("id", user_id).execute()
+        except Exception as e:
+            print("Update existing user org/password notice:", e)
+    else:
+        user_id = str(uuid.uuid4())
+        temp_password = raw_password or f"NR-{secrets.token_hex(4)}"
+        new_user = {
+            "id": user_id,
+            "email": email,
+            "name": name,
+            "password": generate_password_hash(temp_password),
+            "role": "candidate",
+            "organization_id": org_id,
+            "phone": phone,
+            "created_at": now_iso,
+        }
+        try:
+            supabase.table("users").insert(new_user).execute()
+            account_created = True
+        except Exception as e:
+            print("Create user login notice:", e)
+            return jsonify({"error": f"Failed to create student login account: {e}"}), 500
+
+    # 2. Link student in `org_memberships` for strict tenant isolation
+    try:
+        mem_existing = supabase.table("org_memberships").select("id").eq("organization_id", org_id).eq("user_id", user_id).execute()
+        if not (mem_existing and mem_existing.data):
+            supabase.table("org_memberships").insert({
+                "id": f"mem_{uuid.uuid4().hex[:10]}",
+                "organization_id": org_id,
+                "user_id": user_id,
+                "role": "student",
+                "status": "active",
+                "joined_at": now_iso,
+                "updated_at": now_iso,
+            }).execute()
+    except Exception as e:
+        print("Create org_membership notice:", e)
+
+    # 3. Create roster record in `students` with honest 0 default scores (no fake 8/80)
     student_id = f"std_{uuid.uuid4().hex[:8]}"
     new_student = {
         "id": student_id,
@@ -7497,13 +7587,13 @@ def admin_create_student():
         "year": data.get("year", "3rd"),
         "gender": data.get("gender", "Male"),
         "email": email,
-        "phone": data.get("phone", "+91 9876543210"),
-        "interview_score": 8.0,
-        "coding_score": 80.0,
-        "overall_score": 8.0,
+        "phone": phone,
+        "interview_score": 0.0,
+        "coding_score": 0.0,
+        "overall_score": 0.0,
         "subscription": data.get("subscription", "FREE"),
         "status": "Active",
-        "created_at": datetime.utcnow().isoformat()
+        "created_at": now_iso
     }
 
     try:
@@ -7511,7 +7601,19 @@ def admin_create_student():
     except Exception as e:
         print("Insert student notice:", e)
 
-    return jsonify({"message": "Student created successfully", "student": new_student}), 201
+    resp = {
+        "message": "Student created successfully and login account is ready",
+        "student": new_student,
+        "user_id": user_id,
+        "account_created": account_created,
+        "login_email": email,
+    }
+    if account_created and temp_password:
+        resp["initial_password"] = temp_password
+    elif raw_password:
+        resp["password_updated"] = True
+
+    return jsonify(resp), 201
 
 
 @app.route("/api/admin/students/bulk-renew", methods=["POST"])
@@ -9538,7 +9640,7 @@ def admin_organization():
     try:
         res = supabase.table("organization").select("*").eq("id", org_id).execute()
         if res and res.data:
-            org = res.data[0]
+            org = _ensure_org_join_code(res.data[0])
     except Exception:
         pass
 
@@ -9931,13 +10033,14 @@ def superadmin_create_organization():
         "id": org_id,
         "name": org_name,
         "type": org_type,
-        "logo": data.get("logo", "https://lh3.googleusercontent.com/a/default_logo"),
+        "logo": data.get("logo", ""),
         "email": email,
-        "phone": data.get("phone", "+1 800-555-0199"),
-        "website": data.get("website", f"https://{org_name.lower().replace(' ','')}.com"),
-        "address": data.get("address", "Silicon Valley Main Ave"),
+        "phone": data.get("phone", ""),
+        "website": data.get("website", ""),
+        "address": data.get("address", ""),
         "subscription_plan": data.get("subscription_plan", "ENTERPRISE"),
         "subscription_expiry": "2027-12-31",
+        "join_code": _generate_org_join_code(),
         "status": "Active",
         "created_at": datetime.utcnow().isoformat()
     }
