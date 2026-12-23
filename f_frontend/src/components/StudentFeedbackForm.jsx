@@ -1,0 +1,320 @@
+import React, { useState, useEffect } from 'react';
+import { submitFeedback, uploadFeedbackScreenshot, getMyFeedback, updateMyFeedback } from '../services/feedbackAPI';
+import { BACKEND_URL } from '../config/apiConfig';
+
+export default function StudentFeedbackForm({ role = "Student" }) {
+  const [subject, setSubject] = useState("");
+  const [category, setCategory] = useState("General Feedback");
+  const [rating, setRating] = useState(5);
+  const [message, setMessage] = useState("");
+  const [screenshotFile, setScreenshotFile] = useState(null);
+  const [screenshotPreview, setScreenshotPreview] = useState("");
+
+  const [submitting, setSubmitting] = useState(false);
+  const [feedbackSuccessMsg, setFeedbackSuccessMsg] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
+
+  // History list
+  const [myFeedbacks, setMyFeedbacks] = useState([]);
+  const [loadingHistory, setLoadingHistory] = useState(true);
+  const [editingId, setEditingId] = useState(null);
+  const [editSubject, setEditSubject] = useState("");
+  const [editCategory, setEditCategory] = useState("General Feedback");
+  const [editRating, setEditRating] = useState(5);
+  const [editMessage, setEditMessage] = useState("");
+
+  useEffect(() => {
+    fetchHistory();
+  }, []);
+
+  const fetchHistory = async () => {
+    setLoadingHistory(true);
+    try {
+      const records = await getMyFeedback();
+      let list = [];
+      if (Array.isArray(records)) {
+        list = records;
+      } else if (records && typeof records === 'object') {
+        list = records.feedback || records.feedbacks || records.data || records.records || [];
+        if (!Array.isArray(list)) list = [];
+      }
+      setMyFeedbacks(list);
+    } catch (e) {
+      console.error("Fetch history notice:", e);
+      setMyFeedbacks([]);
+    } finally {
+      setLoadingHistory(false);
+    }
+  };
+
+  const handleScreenshotChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setScreenshotFile(file);
+      const reader = new FileReader();
+      reader.onloadend = () => setScreenshotPreview(reader.result);
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!message.trim()) return;
+
+    setSubmitting(true);
+    setFeedbackSuccessMsg("");
+    setErrorMsg("");
+
+    try {
+      let screenshot_url = null;
+      if (screenshotFile) {
+        const uploadRes = await uploadFeedbackScreenshot(screenshotFile);
+        screenshot_url = uploadRes.url;
+      }
+
+      await submitFeedback({
+        subject: subject.trim() || "Feedback Submission",
+        category,
+        rating,
+        message: message.trim(),
+        screenshot_url,
+        submitted_by_role: role
+      });
+
+      setFeedbackSuccessMsg("Thank you for your feedback. Your response has been submitted successfully.");
+      setSubject("");
+      setMessage("");
+      setScreenshotFile(null);
+      setScreenshotPreview("");
+      setRating(5);
+      setCategory("General Feedback");
+      fetchHistory();
+    } catch (err) {
+      setErrorMsg(err.message || "Failed to submit feedback. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const startEdit = (fb) => {
+    setEditingId(fb.id);
+    setEditSubject(fb.subject || "");
+    setEditCategory(fb.category || "General Feedback");
+    setEditRating(fb.rating || 5);
+    setEditMessage(fb.message || "");
+  };
+
+  const handleSaveEdit = async (id) => {
+    try {
+      await updateMyFeedback(id, {
+        subject: editSubject,
+        category: editCategory,
+        rating: editRating,
+        message: editMessage
+      });
+      setEditingId(null);
+      fetchHistory();
+    } catch (err) {
+      alert("Failed to update feedback: " + err.message);
+    }
+  };
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: "28px", maxWidth: "750px" }}>
+
+      {/* SUBMISSION FORM CARD */}
+      <div className="pf-card" style={{ background: "#ffffff", border: "1px solid var(--border)", borderRadius: "16px", padding: "28px" }}>
+        <h3 style={{ fontSize: "20px", fontWeight: 900, color: "var(--text)", marginBottom: "6px" }}>
+          💬 Share Your Feedback &amp; Bug Reports
+        </h3>
+        <p style={{ fontSize: "13px", color: "var(--text2)", marginBottom: "20px" }}>
+          Your feedback goes directly to our platform administrators to help improve your interview preparation experience.
+        </p>
+
+        {feedbackSuccessMsg && (
+          <div style={{ padding: "14px 18px", borderRadius: "10px", background: "#ecfdf5", border: "1px solid #a7f3d0", color: "#065f46", fontWeight: 700, marginBottom: "20px", fontSize: "13px" }}>
+            🎉 {feedbackSuccessMsg}
+          </div>
+        )}
+
+        {errorMsg && (
+          <div style={{ padding: "14px 18px", borderRadius: "10px", background: "#fef2f2", border: "1px solid #fecaca", color: "#991b1b", fontWeight: 700, marginBottom: "20px", fontSize: "13px" }}>
+            ⚠️ {errorMsg}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+
+          {/* SUBJECT */}
+          <div>
+            <label style={{ display: "block", fontSize: "11px", fontWeight: 800, color: "var(--text2, #94a3b8)", marginBottom: "6px", textTransform: "uppercase" }}>SUBJECT / TITLE</label>
+            <input
+              type="text"
+              required
+              value={subject}
+              onChange={e => setSubject(e.target.value)}
+              placeholder="e.g. Issue during DSA live coding round..."
+              style={{ width: "100%", padding: "10px 14px", borderRadius: "10px", background: "#f8fafc", border: "1px solid #cbd5e1", color: "#0f172a", fontSize: "13px" }}
+            />
+          </div>
+
+          {/* CATEGORY & RATING GRID */}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+            <div>
+              <label style={{ display: "block", fontSize: "11px", fontWeight: 800, color: "#64748b", marginBottom: "6px", textTransform: "uppercase" }}>CATEGORY</label>
+              <select
+                value={category}
+                onChange={e => setCategory(e.target.value)}
+                style={{ width: "100%", padding: "10px 14px", borderRadius: "10px", background: "#f8fafc", border: "1px solid #cbd5e1", color: "#0f172a", fontSize: "13px" }}
+              >
+                <option value="General Feedback">General Feedback</option>
+                <option value="Bug Report">Bug Report</option>
+                <option value="Feature Request">Feature Request</option>
+                <option value="Payment Issue">Payment Issue</option>
+                <option value="AI Interview">AI Interview</option>
+                <option value="Coding Round">Coding Round</option>
+                <option value="Dashboard">Dashboard</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div>
+              <label style={{ display: "block", fontSize: "11px", fontWeight: 800, color: "var(--text2, #94a3b8)", marginBottom: "6px", textTransform: "uppercase" }}>RATING (1–5 STARS)</label>
+              <div style={{ display: "flex", gap: "8px", fontSize: "22px", cursor: "pointer", paddingTop: "4px" }}>
+                {[1, 2, 3, 4, 5].map(star => (
+                  <span key={star} onClick={() => setRating(star)} style={{ opacity: star <= rating ? 1 : 0.25, transition: "opacity 0.2s ease" }}>
+                    ⭐
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* FEEDBACK MESSAGE */}
+          <div>
+            <label style={{ display: "block", fontSize: "11px", fontWeight: 800, color: "var(--text2, #94a3b8)", marginBottom: "6px", textTransform: "uppercase" }}>FEEDBACK MESSAGE</label>
+            <textarea
+              rows={4}
+              required
+              value={message}
+              onChange={e => setMessage(e.target.value)}
+              placeholder="Provide detailed suggestions, bug details, or feedback..."
+              style={{ width: "100%", padding: "12px 14px", borderRadius: "12px", background: "#f8fafc", border: "1px solid #cbd5e1", color: "#0f172a", fontSize: "13px", resize: "vertical" }}
+            />
+          </div>
+
+          {/* SCREENSHOT UPLOAD */}
+          <div>
+            <label style={{ display: "block", fontSize: "11px", fontWeight: 800, color: "#64748b", marginBottom: "6px", textTransform: "uppercase" }}>OPTIONAL SCREENSHOT</label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleScreenshotChange}
+              style={{ fontSize: "12px", color: "#475569" }}
+            />
+            {screenshotPreview && (
+              <div style={{ marginTop: "10px" }}>
+                <img src={screenshotPreview} alt="Preview" style={{ maxHeight: "120px", borderRadius: "8px", border: "1px solid #e2e8f0" }} />
+              </div>
+            )}
+          </div>
+
+          {/* SUBMIT BUTTON */}
+          <button
+            type="submit"
+            disabled={submitting}
+            className="btn btn-primary"
+            style={{
+              background: "linear-gradient(135deg, #6d28d9, #7c3aed)",
+              border: "none",
+              padding: "12px 24px",
+              borderRadius: "12px",
+              fontWeight: 800,
+              fontSize: "14px",
+              color: "#fff",
+              cursor: "pointer",
+              alignSelf: "flex-start",
+              marginTop: "8px"
+            }}
+          >
+            {submitting ? "Submitting..." : "Submit Feedback"}
+          </button>
+        </form>
+      </div>
+
+      {/* MY SUBMITTED FEEDBACK HISTORY */}
+      <div className="pr-glass-card" style={{ background: "#ffffff", border: "1px solid #e5e8f2", borderRadius: "16px", padding: "28px" }}>
+        <h3 style={{ fontSize: "18px", fontWeight: 800, color: "#0f172a", marginBottom: "16px" }}>
+          My Submitted Feedback & Status
+        </h3>
+
+        {(() => {
+          const safeFeedbacks = Array.isArray(myFeedbacks) ? myFeedbacks : [];
+
+          if (loadingHistory) {
+            return <div style={{ color: "#6d28d9", fontSize: "13px", fontWeight: 700 }}>Loading feedback history...</div>;
+          }
+
+          if (safeFeedbacks.length === 0) {
+            return <div style={{ color: "#64748b", fontSize: "13px" }}>You haven't submitted any feedback yet.</div>;
+          }
+
+          return (
+            <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+              {safeFeedbacks.map(fb => (
+                <div key={fb.id} style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "16px" }}>
+
+                  {editingId === fb.id ? (
+                    <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                      <input type="text" value={editSubject} onChange={e => setEditSubject(e.target.value)} style={{ background: "#ffffff", border: "1px solid #cbd5e1", borderRadius: "8px", padding: "8px 12px", color: "#0f172a", fontSize: "13px" }} />
+                      <textarea rows={3} value={editMessage} onChange={e => setEditMessage(e.target.value)} style={{ background: "#ffffff", border: "1px solid #cbd5e1", borderRadius: "8px", padding: "8px 12px", color: "#0f172a", fontSize: "13px" }} />
+                      <div style={{ display: "flex", gap: "10px" }}>
+                        <button onClick={() => handleSaveEdit(fb.id)} style={{ background: "#6d28d9", border: "none", color: "#fff", borderRadius: "6px", padding: "6px 12px", fontWeight: 700, fontSize: "12px" }}>Save</button>
+                        <button onClick={() => setEditingId(null)} style={{ background: "transparent", border: "1px solid #cbd5e1", color: "#475569", borderRadius: "6px", padding: "6px 12px", fontSize: "12px" }}>Cancel</button>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "8px" }}>
+                        <div>
+                          <span style={{ fontSize: "11px", color: "#6d28d9", fontWeight: 800 }}>{fb.category}</span>
+                          <h4 style={{ fontSize: "15px", fontWeight: 800, color: "#0f172a", margin: "2px 0 0 0" }}>{fb.subject}</h4>
+                        </div>
+
+                        <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                          <span style={{ fontSize: "11px", padding: "3px 10px", borderRadius: "20px", fontWeight: 800, background: fb.status === "Resolved" ? "#ecfdf5" : "#eef2ff", color: fb.status === "Resolved" ? "#059669" : "#4f46e5" }}>
+                            {fb.status}
+                          </span>
+
+                          {!["Resolved", "Closed"].includes(fb.status) && (
+                            <button onClick={() => startEdit(fb)} style={{ background: "#ffffff", border: "1px solid #cbd5e1", color: "#0f172a", borderRadius: "6px", padding: "4px 8px", fontSize: "11px", cursor: "pointer" }}>
+                              Edit
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      <p style={{ fontSize: "13px", color: "#475569", lineHeight: 1.5, margin: "0 0 8px 0" }}>{fb.message}</p>
+
+                      {fb.screenshot_url && (
+                        <div style={{ marginTop: "8px" }}>
+                          <img src={fb.screenshot_url.startsWith('/') ? `${BACKEND_URL}${fb.screenshot_url}` : fb.screenshot_url} alt="Attachment" style={{ maxHeight: "80px", borderRadius: "6px" }} />
+                        </div>
+                      )}
+
+                      <div style={{ fontSize: "11px", color: "#64748b", marginTop: "8px" }}>
+                        Submitted on: {fb.created_at} {fb.rating ? `· Rating: ${fb.rating} ⭐` : ""}
+                      </div>
+                    </>
+                  )}
+
+                </div>
+              ))}
+            </div>
+          );
+        })()}
+      </div>
+
+    </div>
+  );
+}

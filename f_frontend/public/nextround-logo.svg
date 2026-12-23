@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="NextRound Logo">
+  <defs>
+    <linearGradient id="bar2Grad" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#006B9E" />
+      <stop offset="55%" stop-color="#00B8E6" />
+      <stop offset="100%" stop-color="#00E5FF" />
+    </linearGradient>
+
+    <linearGradient id="bar4Grad" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#00E5FF" />
+      <stop offset="55%" stop-color="#00A3D9" />
+      <stop offset="100%" stop-color="#006694" />
+    </linearGradient>
+
+    <linearGradient id="arrowGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#006B9E" />
+      <stop offset="50%" stop-color="#00B8E6" />
+      <stop offset="100%" stop-color="#00E5FF" />
+    </linearGradient>
+
+    <mask id="swooshCutout">
+      <rect x="0" y="0" width="512" height="512" fill="white" />
+      <path d="M 204 282 Q 285 244 358 172" fill="none" stroke="black" stroke-width="18" stroke-linecap="butt" />
+    </mask>
+  </defs>
+
+  <g id="icon">
+    <rect x="160" y="254" width="38" height="68" fill="#09182D" />
+
+    <g mask="url(#swooshCutout)">
+      <rect x="210" y="218" width="38" height="104" fill="url(#bar2Grad)" />
+      <rect x="260" y="182" width="38" height="140" fill="#09182D" />
+    </g>
+
+    <path d="M 310 218 Q 330 202 348 184 L 348 322 L 310 322 Z" fill="url(#bar4Grad)" />
+
+    <path d="M 310 200 L 310 173 L 330 153 L 312 142 L 360 116 L 366 171 L 348 160 L 310 200 Z" fill="url(#arrowGrad)" />
+  </g>
+
+  <text x="256" y="394" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', 'Poppins', 'Segoe UI', system-ui, sans-serif" font-size="64" font-weight="700" letter-spacing="-1.5">
+    <tspan fill="#09182D">Next</tspan><tspan fill="#00E5FF">Round</tspan>
+  </text>
+</svg>

@@ -1,0 +1,42 @@
+# Python virtual environment
+venv/
+f_backend/venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Node modules
+node_modules/
+
+# Environment files
+.env
+.env.local
+.env.*
+!.env.example
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Build outputs
+dist/
+build/
+*.log
+
+# Local uploads and recordings
+f_backend/uploads/
+uploads/
+
+local_db.sqlite
+*.sqlite
+
+*.db
+git_backups_immutable/
+.agents/
+f_frontend/src/assets/test.txt
