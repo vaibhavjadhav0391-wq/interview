@@ -78,7 +78,7 @@ class TestBillingLifecycleIntegration(unittest.TestCase):
         self.assertEqual(inv_res.status_code, 200)
         self.assertIn("text/html", inv_res.content_type)
         html_str = inv_res.get_data(as_text=True)
-        self.assertIn("PrepFly Enterprise", html_str)
+        self.assertIn("NextRound Enterprise", html_str)
         self.assertIn(invoice_num, html_str)
         self.assertIn("500", html_str)
         self.assertIn("90", html_str)  # 18% GST

@@ -45,7 +45,7 @@ class TestInvoiceService(unittest.TestCase):
 
     @patch("services.invoice_service.get_supabase")
     def test_get_invoice_html_renders_branding_and_details(self, mock_get_supabase):
-        """Existing invoice renders official HTML with organization name, invoice number, and PrepFly branding."""
+        """Existing invoice renders official HTML with organization name, invoice number, and NextRound branding."""
         mock_sb = MagicMock()
         mock_get_supabase.return_value = mock_sb
 
@@ -68,7 +68,7 @@ class TestInvoiceService(unittest.TestCase):
 
         html, status_code = get_invoice_html("inv_12345")
         self.assertEqual(status_code, 200)
-        self.assertIn("PrepFly Enterprise", html)
+        self.assertIn("NextRound Enterprise", html)
         self.assertIn("INV-20261024-TEST", html)
         self.assertIn("Harvard Placement Cell", html)
 

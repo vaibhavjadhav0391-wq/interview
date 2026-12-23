@@ -80,7 +80,7 @@ class TestInvoiceAuthRegression(unittest.TestCase):
         # 4. Super Admin token
         self.token_super_admin = jwt.encode({
             "sub": "sa_system_admin",
-            "email": "superadmin@prepfly.io",
+            "email": "superadmin@nextround.io",
             "role": "SUPER_ADMIN",
             "exp": datetime.utcnow() + timedelta(days=1)
         }, self.secret, algorithm="HS256")
@@ -159,7 +159,7 @@ class TestInvoiceAuthRegression(unittest.TestCase):
         self.assertEqual(res.status_code, 200)
         self.assertIn("text/html", res.content_type)
         html = res.get_data(as_text=True)
-        self.assertIn("PrepFly Enterprise", html)
+        self.assertIn("NextRound Enterprise", html)
         self.assertIn(self.inv_a_number, html)
         self.assertIn("500", html)
 
@@ -172,7 +172,7 @@ class TestInvoiceAuthRegression(unittest.TestCase):
         self.assertEqual(res.status_code, 403)
         data = res.get_json()
         self.assertIn("Forbidden", data.get("error", ""))
-        self.assertNotIn("PrepFly Enterprise", str(res.data))
+        self.assertNotIn("NextRound Enterprise", str(res.data))
 
     def test_cross_org_admin_attempting_to_download_invoice_rejected_with_403(self):
         """Administrator from Organization B cannot download Organization A's invoice."""
@@ -184,7 +184,7 @@ class TestInvoiceAuthRegression(unittest.TestCase):
         data = res.get_json()
         self.assertIn("Forbidden", data.get("error", ""))
         # Verify invoice body is NOT leaked
-        self.assertNotIn("PrepFly Enterprise", str(res.data))
+        self.assertNotIn("NextRound Enterprise", str(res.data))
         self.assertNotIn(self.inv_a_number, str(res.data))
 
     def test_super_admin_can_download_any_org_invoice(self):

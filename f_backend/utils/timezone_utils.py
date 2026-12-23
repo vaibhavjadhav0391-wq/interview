@@ -4,20 +4,23 @@ Golden Rule 8: Dates are timezone-safe. Store the user's IANA timezone (e.g. Asi
 All 'today', 'tomorrow', 'missed yesterday' logic uses that timezone with date-only comparisons.
 """
 
-from datetime import datetime, date, timedelta
-from typing import Optional, Tuple
+from datetime import datetime, date, timedelta, timezone
+from typing import Optional, Tuple, Union
 import zoneinfo
 
 DEFAULT_TIMEZONE = "Asia/Kolkata"
+_IST_FALLBACK = timezone(timedelta(hours=5, minutes=30), name="Asia/Kolkata")
 
-def get_timezone(tz_name: Optional[str] = None) -> zoneinfo.ZoneInfo:
-    """Returns a valid ZoneInfo instance, falling back to Asia/Kolkata if invalid or omitted."""
-    if not tz_name or not isinstance(tz_name, str):
-        return zoneinfo.ZoneInfo(DEFAULT_TIMEZONE)
+def get_timezone(tz_name: Optional[str] = None) -> Union[zoneinfo.ZoneInfo, timezone]:
+    """Returns a valid ZoneInfo instance, falling back to Asia/Kolkata (or fixed IST if tzdata missing)."""
+    candidate = tz_name.strip() if (tz_name and isinstance(tz_name, str)) else DEFAULT_TIMEZONE
     try:
-        return zoneinfo.ZoneInfo(tz_name.strip())
+        return zoneinfo.ZoneInfo(candidate)
     except Exception:
-        return zoneinfo.ZoneInfo(DEFAULT_TIMEZONE)
+        try:
+            return zoneinfo.ZoneInfo(DEFAULT_TIMEZONE)
+        except Exception:
+            return _IST_FALLBACK
 
 def get_current_user_datetime(tz_name: Optional[str] = None) -> datetime:
     """Returns the current aware datetime in the user's timezone."""

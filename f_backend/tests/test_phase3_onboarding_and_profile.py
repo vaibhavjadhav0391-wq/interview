@@ -251,12 +251,13 @@ class TestPhase3OnboardingAndProfile(unittest.TestCase):
         client = app.test_client()
 
         # 1. POST /api/onboarding/profile
+        from datetime import date, timedelta
         post_data = {
             "company": "DeepLearning Tech",
             "role": "AI/ML Engineer",
             "years_total": 2.5,
             "daily_minutes": 90,
-            "interview_date": "2026-12-10"
+            "interview_date": (date.today() + timedelta(days=30)).isoformat()
         }
         resp1 = client.post("/api/onboarding/profile", json=post_data)
         self.assertEqual(resp1.status_code, 201)
