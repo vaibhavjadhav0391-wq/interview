@@ -942,7 +942,7 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
               file: resumeFile,
               existingJobId: forceFreshUpload ? null : activeResumeJobId,
               existingJobToken: forceFreshUpload ? null : activeResumeJobToken,
-              userId: resolvedUserId,
+              userId: localStorage.getItem("access_token") ? null : resolvedUserId,
               consentGiven: true,
               requestFn,
               onProgress: (prog) => {
@@ -980,7 +980,7 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
         const res = await apiFetch("/create-session-no-resume", {
           method: "POST",
           body: JSON.stringify({
-            user_id: resolvedUserId || null,
+            user_id: localStorage.getItem("access_token") ? null : (resolvedUserId || null),
             role: roleTitle || ((selectedType?.name || "Technical") + " Software Engineer"),
             tools: roleTools || "Algorithms, System Design, React, Python",
             experience: "1-3 Years",
