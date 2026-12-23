@@ -59,7 +59,7 @@ export default function AddStudent() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px", fontSize: "13px" }}>
+        <form onSubmit={handleSubmit} autoComplete="off" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px", fontSize: "13px" }}>
           <div style={{ gridColumn: "1 / -1" }}>
             <label style={{ display: "block", color: "var(--text2)", marginBottom: "4px", fontWeight: 700 }}>STUDENT FULL NAME *</label>
             <input type="text" required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="Aarav Sharma" style={{ width: "100%", background: "#ffffff", border: "1px solid #cbd5e1", borderRadius: "8px", padding: "10px 14px", color: "#0f172a" }} />
@@ -72,12 +72,12 @@ export default function AddStudent() {
 
           <div>
             <label style={{ display: "block", color: "var(--text2)", marginBottom: "4px", fontWeight: 700 }}>EMAIL ADDRESS *</label>
-            <input type="email" required value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} placeholder="student@org.edu" style={{ width: "100%", background: "#ffffff", border: "1px solid #cbd5e1", borderRadius: "8px", padding: "10px 14px", color: "#0f172a" }} />
+            <input type="email" name="student_onboarding_email" autoComplete="off" required value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} placeholder="student@org.edu" style={{ width: "100%", background: "#ffffff", border: "1px solid #cbd5e1", borderRadius: "8px", padding: "10px 14px", color: "#0f172a" }} />
           </div>
 
           <div>
             <label style={{ display: "block", color: "var(--text2)", marginBottom: "4px", fontWeight: 700 }}>INITIAL PASSWORD</label>
-            <input type="password" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} placeholder="Default: pass@tech (emailed automatically)" style={{ width: "100%", background: "#ffffff", border: "1px solid #cbd5e1", borderRadius: "8px", padding: "10px 14px", color: "#0f172a" }} />
+            <input type="password" name="student_initial_password" autoComplete="new-password" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} placeholder="Default: pass@tech (emailed automatically)" style={{ width: "100%", background: "#ffffff", border: "1px solid #cbd5e1", borderRadius: "8px", padding: "10px 14px", color: "#0f172a" }} />
           </div>
 
           <div>

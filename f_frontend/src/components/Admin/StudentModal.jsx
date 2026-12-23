@@ -52,7 +52,7 @@ export default function StudentModal({ student, isOpen, onClose, onSave }) {
           <button onClick={onClose} style={{ background: "none", border: "none", color: "var(--text2)", fontSize: "18px", cursor: "pointer" }}>✕</button>
         </div>
 
-        <form onSubmit={handleSubmit} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", fontSize: "13px" }}>
+        <form onSubmit={handleSubmit} autoComplete="off" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", fontSize: "13px" }}>
           <div style={{ gridColumn: "1 / -1" }}>
             <label style={{ display: "block", color: "var(--text2)", marginBottom: "4px" }}>Full Name</label>
             <input 
@@ -79,6 +79,8 @@ export default function StudentModal({ student, isOpen, onClose, onSave }) {
             <label style={{ display: "block", color: "var(--text2)", marginBottom: "4px" }}>Email</label>
             <input 
               type="email" 
+              name="student_onboarding_email"
+              autoComplete="off"
               required
               value={form.email} 
               onChange={e => setForm({ ...form, email: e.target.value })} 
@@ -93,6 +95,8 @@ export default function StudentModal({ student, isOpen, onClose, onSave }) {
               </label>
               <input
                 type="password"
+                name="student_initial_password"
+                autoComplete="new-password"
                 value={form.password || ''}
                 onChange={e => setForm({ ...form, password: e.target.value })}
                 placeholder="Default: pass@tech — emailed automatically to student"
