@@ -71,7 +71,9 @@ services:
       - key: FRONTEND_URL
         sync: false
 
-      # Optional Email Transport (Resend HTTPS preferred on PaaS; SMTP fallback)
+      # Email Transport (Brevo/Resend HTTPS API recommended on Render Free; SMTP blocked on Free tier)
+      - key: BREVO_API_KEY
+        sync: false
       - key: RESEND_API_KEY
         sync: false
       - key: SMTP_HOST

@@ -98,15 +98,16 @@ if is_production:
     if "test-project" in SUPABASE_URL.lower():
         raise RuntimeError("Insecure test SUPABASE_URL detected in production environment!")
 
-# Email transport configuration: Require at least SMTP or Resend
+# Email transport configuration: Require at least Brevo API, Resend API, or SMTP
 SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "").strip()
 SMTP_EMAIL = (os.getenv("SMTP_EMAIL") or os.getenv("SMTP_USER") or "").strip()
 RESEND_API_KEY = os.getenv("RESEND_API_KEY", "").strip()
+BREVO_API_KEY = os.getenv("BREVO_API_KEY", "").strip()
 
-if not SMTP_PASSWORD and not RESEND_API_KEY:
-    raise RuntimeError("At least one email transport is required: set SMTP_PASSWORD (and SMTP_EMAIL) or RESEND_API_KEY")
+if not SMTP_PASSWORD and not RESEND_API_KEY and not BREVO_API_KEY:
+    raise RuntimeError("At least one email transport is required: set BREVO_API_KEY, RESEND_API_KEY, or SMTP_PASSWORD (and SMTP_EMAIL)")
 
-if SMTP_PASSWORD and not SMTP_EMAIL:
+if SMTP_PASSWORD and not SMTP_EMAIL and not BREVO_API_KEY and not RESEND_API_KEY:
     raise RuntimeError("SMTP_EMAIL (or SMTP_USER) is required when SMTP_PASSWORD is set")
 
 def _get_jwt_secret():

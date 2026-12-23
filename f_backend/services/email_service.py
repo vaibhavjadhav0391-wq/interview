@@ -84,6 +84,45 @@ def _resolve_ipv4_targets(smtp_server: str, port: int) -> List[str]:
     return targets[:2]
 
 
+def _parse_sender_header(raw_from: str) -> Tuple[str, str]:
+    raw = (raw_from or "").strip()
+    if "<" in raw and ">" in raw:
+        name = raw.split("<", 1)[0].strip().strip('"') or "NextRound"
+        email = raw.split("<", 1)[1].split(">", 1)[0].strip()
+        return name, email
+    return "NextRound", raw
+
+
+def _send_via_brevo(to_email: str, subject: str, html_body: str, brevo_api_key: str, is_html: bool = True) -> Tuple[bool, str]:
+    raw_from = (
+        os.getenv("BREVO_FROM_EMAIL")
+        or os.getenv("SMTP_FROM")
+        or "NextRound <interviewportal2026@gmail.com>"
+    )
+    sender_name, sender_email = _parse_sender_header(raw_from)
+    body_field = "htmlContent" if is_html else "textContent"
+    payload = json.dumps({
+        "sender": {"name": sender_name, "email": sender_email},
+        "to": [{"email": to_email}],
+        "subject": subject,
+        body_field: html_body,
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        "https://api.brevo.com/v3/smtp/email",
+        data=payload,
+        headers={
+            "api-key": brevo_api_key,
+            "accept": "application/json",
+            "content-type": "application/json",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=10) as resp:
+        if resp.status in (200, 201, 202):
+            return True, f"brevo_http_{resp.status}"
+        return False, f"brevo_unexpected_status_{resp.status}"
+
+
 def _send_via_resend(to_email: str, subject: str, html_body: str, resend_api_key: str) -> Tuple[bool, str]:
     payload = json.dumps({
         "from": os.getenv("RESEND_FROM_EMAIL", "NextRound <onboarding@resend.dev>"),
@@ -155,6 +194,23 @@ def send_email_with_status(
         return {"ok": False, "transport": None, "error_type": "invalid_recipient", "retryable": False, "attempts": 0}
 
     recipient_domain = str(to_email).split("@")[-1]
+    brevo_api_key = os.getenv("BREVO_API_KEY", "").strip()
+    if brevo_api_key:
+        try:
+            ok, detail = _send_via_brevo(to_email, subject, html_body, brevo_api_key, is_html=is_html)
+            if ok:
+                with _STATS_LOCK:
+                    _EMAIL_STATS["sent"] += 1
+                    _EMAIL_STATS["last_transport"] = "brevo_api"
+                    _EMAIL_STATS["last_error"] = None
+                logger.info("[EMAIL DELIVERED] transport=brevo_api domain=%s detail=%s", recipient_domain, detail)
+                return {"ok": True, "transport": "brevo_api", "error_type": None, "retryable": False, "attempts": 1}
+        except Exception as exc:
+            err_label = f"brevo_{type(exc).__name__}"
+            with _STATS_LOCK:
+                _EMAIL_STATS["last_error"] = err_label
+            logger.warning("[EMAIL NOTICE] transport=brevo_api domain=%s error_type=%s", recipient_domain, type(exc).__name__)
+
     resend_api_key = os.getenv("RESEND_API_KEY", "").strip()
     if resend_api_key and not resend_api_key.startswith("re_prepfly_rotated"):
         try:
