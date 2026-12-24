@@ -8524,7 +8524,6 @@ def admin_interviews():
                 "difficulty": iv_diff,
                 "questions_count": int(data.get("questions_count", 5)),
                 "student_id": resolved_uid or s_id,
-                "student_name": s_name or "Enrolled Candidate",
                 "scheduled_date": scheduled_str,
                 "status": "Scheduled",
                 "overall_score": None,
@@ -8537,7 +8536,10 @@ def admin_interviews():
                 supabase.table("admin_interviews").insert(new_iv).execute()
             except Exception as e:
                 print("Insert admin interview notice:", e)
-            created_interviews.append(new_iv)
+                return jsonify({"error": f"Failed to save scheduled interview: {e}"}), 500
+            new_iv_resp = dict(new_iv)
+            new_iv_resp["student_name"] = s_name or "Enrolled Candidate"
+            created_interviews.append(new_iv_resp)
 
             # Targeted notification for each selected student
             notif_item = {
@@ -8581,15 +8583,26 @@ def admin_interviews():
                     by_name[str(r["name"]).strip().lower()] = r
             for iv in interviews:
                 match = by_uid.get(str(iv.get("student_id") or "")) or by_name.get(str(iv.get("student_name") or "").strip().lower())
-                if match and match.get("interviews_completed", 0) > 0:
-                    last_at = str(match.get("last_interview_at") or "")
-                    iv_at = str(iv.get("created_at") or "")
-                    if last_at and iv_at and last_at >= iv_at:
-                        score10 = match.get("interview_score")
-                        iv["status"] = "Completed"
-                        if score10 is not None and float(score10) > 0:
-                            iv["overall_score"] = round(float(score10), 1)
-                            iv["tech_score"] = round(float(score10), 1)
+                if match:
+                    iv["student_name"] = match.get("name") or iv.get("student_name") or "Enrolled Candidate"
+                    iv["student_email"] = match.get("email") or ""
+                    if match.get("interviews_completed", 0) > 0:
+                        last_at = str(match.get("last_interview_at") or "")
+                        iv_at = str(iv.get("created_at") or "")
+                        if last_at and iv_at and last_at >= iv_at:
+                            score10 = match.get("interview_score")
+                            iv["status"] = "Completed"
+                            if score10 is not None and float(score10) > 0:
+                                iv["overall_score"] = round(float(score10), 1)
+                                iv["tech_score"] = round(float(score10), 1)
+                elif not iv.get("student_name") and iv.get("student_id"):
+                    try:
+                        u_res = supabase.table("users").select("name, email").eq("id", str(iv["student_id"])).limit(1).execute()
+                        if u_res and u_res.data:
+                            iv["student_name"] = u_res.data[0].get("name") or u_res.data[0].get("email") or "Enrolled Candidate"
+                            iv["student_email"] = u_res.data[0].get("email") or ""
+                    except Exception:
+                        pass
         except Exception as e:
             print("Admin interview enrichment notice:", e)
 
