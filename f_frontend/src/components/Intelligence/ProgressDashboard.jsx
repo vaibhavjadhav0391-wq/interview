@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { intelligenceAPI } from "../../services/intelligenceAPI";
 import "./intelligence.css";
 
@@ -821,8 +822,8 @@ export default function ProgressDashboard({ onNavigateTab }) {
         </div>
 
         {/* Modal: Evidence Provenance Inspector */}
-        {showProvenanceModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 overflow-y-auto">
+        {showProvenanceModal && createPortal(
+          <div className="modal-overlay fixed inset-0 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 overflow-y-auto" style={{ zIndex: 1200 }}>
             <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-4xl w-full p-6 shadow-2xl space-y-4 my-auto">
               <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                 <div>
@@ -873,12 +874,13 @@ export default function ProgressDashboard({ onNavigateTab }) {
                 )}
               </div>
             </div>
-          </div>
+          </div>,
+          document.body
         )}
 
         {/* Modal: Project Defense Probing */}
-        {showProjectProbeModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 overflow-y-auto">
+        {showProjectProbeModal && createPortal(
+          <div className="modal-overlay fixed inset-0 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 overflow-y-auto" style={{ zIndex: 1200 }}>
             <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 my-auto">
               <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                 <div>
@@ -979,7 +981,8 @@ export default function ProgressDashboard({ onNavigateTab }) {
                 </div>
               )}
             </div>
-          </div>
+          </div>,
+          document.body
         )}
       </div>
     </div>

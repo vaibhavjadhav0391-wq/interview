@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { intelligenceAPI } from "../../services/intelligenceAPI";
 import PreparationOnboarding from "./PreparationOnboarding";
 import DiagnosticAssessmentModal from "./DiagnosticAssessmentModal";
@@ -272,8 +273,8 @@ export default function RoadmapTab({ onNavigateTab }) {
     <div id="page-roadmap" className="page active" role="tabpanel">
       <div className="container intelligence-root space-y-6 text-slate-100 pb-16">
         {/* Reset Confirmation Modal */}
-        {showResetConfirm && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        {showResetConfirm && createPortal(
+          <div className="modal-overlay fixed inset-0 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" style={{ zIndex: 1200 }}>
             <div className="bg-slate-900 border border-red-500/40 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 text-left">
               <div className="w-12 h-12 rounded-full bg-red-500/20 border border-red-500/40 flex items-center justify-center text-red-400 text-2xl mx-auto">
                 ↺
@@ -313,11 +314,12 @@ export default function RoadmapTab({ onNavigateTab }) {
                 </button>
               </div>
             </div>
-          </div>
+          </div>,
+          document.body
         )}
 
-        {/* Modals & Drawers */}
-        {showOnboarding && (
+        {/* Modals & Drawers (portaled to document.body so they sit cleanly above sidebar & topbar) */}
+        {showOnboarding && createPortal(
           <PreparationOnboarding
             onCompleted={(newProf) => {
               setProfile(newProf);
@@ -327,10 +329,11 @@ export default function RoadmapTab({ onNavigateTab }) {
               setShowDiagnostic(true);
             }}
             onCancel={() => setShowOnboarding(false)}
-          />
+          />,
+          document.body
         )}
 
-        {showDiagnostic && (
+        {showDiagnostic && createPortal(
           <DiagnosticAssessmentModal
             targetRole={activeDiagnosticRole || profile?.target_role || "Machine Learning Engineer"}
             experienceLevel={activeDiagnosticExp || profile?.experience_level || "Mid-Level"}
@@ -342,10 +345,11 @@ export default function RoadmapTab({ onNavigateTab }) {
               setShowDiagnostic(false);
               loadAllData();
             }}
-          />
+          />,
+          document.body
         )}
 
-        {activeDrillSkill && (
+        {activeDrillSkill && createPortal(
           <RetrievalDrillModal
             skillId={activeDrillSkill.skill_id}
             skillName={activeDrillSkill.skill_name}
@@ -354,10 +358,11 @@ export default function RoadmapTab({ onNavigateTab }) {
               setActiveDrillSkill(null);
               loadAllData();
             }}
-          />
+          />,
+          document.body
         )}
 
-        {activeWorkspaceActivity && (
+        {activeWorkspaceActivity && createPortal(
           <LearningWorkspaceModal
             activity={activeWorkspaceActivity}
             targetRole={profile?.target_role}
@@ -367,18 +372,22 @@ export default function RoadmapTab({ onNavigateTab }) {
               setActiveWorkspaceActivity(null);
               loadAllData();
             }}
-          />
+          />,
+          document.body
         )}
 
-        <MentorChatDrawer
-          isOpen={showMentorChat}
-          onClose={() => setShowMentorChat(false)}
-          activeActivity={activeWorkspaceActivity}
-          targetRole={profile?.target_role}
-          targetCompany={profile?.target_company}
-          daysLeft={daysLeft}
-          dailyBudget={dailyBudgetMinutes}
-        />
+        {createPortal(
+          <MentorChatDrawer
+            isOpen={showMentorChat}
+            onClose={() => setShowMentorChat(false)}
+            activeActivity={activeWorkspaceActivity}
+            targetRole={profile?.target_role}
+            targetCompany={profile?.target_company}
+            daysLeft={daysLeft}
+            dailyBudget={dailyBudgetMinutes}
+          />,
+          document.body
+        )}
 
         {/* ── 1. HEADER: TARGET GOAL, COUNTDOWN, CAPACITY METER & READINESS SCORE ── */}
         <div className="bg-gradient-to-r from-slate-900 via-slate-800/90 to-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-7 shadow-2xl relative overflow-hidden">

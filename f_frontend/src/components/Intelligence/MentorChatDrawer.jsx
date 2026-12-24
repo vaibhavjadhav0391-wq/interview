@@ -181,7 +181,7 @@ export default function MentorChatDrawer({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs intelligence-root">
+    <div className="fixed inset-0 flex justify-end bg-black/60 backdrop-blur-xs intelligence-root" style={{ zIndex: 1200 }}>
       <div className="w-full max-w-lg bg-slate-900 border-l border-slate-800 h-full flex flex-col shadow-2xl text-slate-100 animate-slide-left">
         {/* Header */}
         <div className="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/95">
