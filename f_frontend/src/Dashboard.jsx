@@ -788,7 +788,20 @@ export default function Dashboard() {
                     onClearOpenReportSessionId={() => setOpenReportSessionId(null)}
                   />
                 )}
-                {activeTab === "interviews" && <InterviewsTab setActiveTab={handleTabChange} apiFetch={apiFetch} isLoggedIn={isLoggedIn} user={user} />}
+                {activeTab === "interviews" && (
+                  <InterviewsTab
+                    setActiveTab={handleTabChange}
+                    onOpenReport={(sid) => {
+                      if (sid) {
+                        setOpenReportSessionId(sid);
+                        handleTabChange("ava");
+                      }
+                    }}
+                    apiFetch={apiFetch}
+                    isLoggedIn={isLoggedIn}
+                    user={user}
+                  />
+                )}
                 {activeTab === "analytics" && <ProgressDashboard onNavigateTab={(tab) => handleTabChange(tab)} />}
                 {activeTab === "jobs" && (
                   <JobPreparationTab

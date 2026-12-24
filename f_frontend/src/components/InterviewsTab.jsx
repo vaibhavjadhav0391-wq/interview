@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { getGradeInfo } from '../utils/gradingSystem';
 import { safePlayMedia } from '../utils/mediaPlayback';
 
@@ -10,7 +11,7 @@ const AUDIO_CONSTRAINTS = {
   sampleRate: 48000
 };
 
-export default function InterviewsTab({ setActiveTab, apiFetch, isLoggedIn, user = {} }) {
+export default function InterviewsTab({ setActiveTab, onOpenReport = null, apiFetch, isLoggedIn, user = {} }) {
   const [sessionName, setSessionName] = useState("");
   const [interviewCategory, setInterviewCategory] = useState("Full Stack Interview");
   const [roomCodeInput, setRoomCodeInput] = useState("");
@@ -629,13 +630,15 @@ export default function InterviewsTab({ setActiveTab, apiFetch, isLoggedIn, user
         if (data.chat_messages) {
           setChatMessages(data.chat_messages);
         }
-        if (data.shared_notes && data.shared_notes !== sharedNotes) {
+        if (typeof data.shared_notes === "string" && data.shared_notes !== sharedNotes) {
           const textarea = document.getElementById("interview-notes-textarea");
           if (document.activeElement !== textarea) {
             setSharedNotes(data.shared_notes);
           }
         }
       }
+      // Text-only live room: skip WebRTC signaling / peer connection completely
+      return;
 
       const signalRes = await apiFetch(`/api/webrtc/signals?user_id=${userId}`);
       if (signalRes.ok) {
@@ -778,20 +781,20 @@ export default function InterviewsTab({ setActiveTab, apiFetch, isLoggedIn, user
     }
   };
 
-  // Launch Video Room Overlay & request media stream
+  // Launch Simple Text Interview Room (no camera / microphone prompts)
   const launchWebRTCVideoRoom = (roomData) => {
     setShowCodeModal(false);
     setCurrentRoom(roomData);
     setInCall(true);
-    setMicMuted(!deviceMic);
-    setCameraOff(!deviceCamera);
+    setMicMuted(true);
+    setCameraOff(true);
     setIsScreenSharing(false);
     setIsRemoteSharing(false);
     setStreamLoaded(false);
     remoteParticipantIdRef.current = null;
     setRemoteStream(null);
-
-    // Clean up any existing peer connection before starting a new call session
+    return;
+    // eslint-disable-next-line no-unreachable
     if (peerConnectionRef.current) {
       console.log("🧹 Tearing down previous RTCPeerConnection before launching new room session");
       try {
@@ -977,35 +980,45 @@ export default function InterviewsTab({ setActiveTab, apiFetch, isLoggedIn, user
     }
   };
 
-  // End call and auto-generate AI Report
+  // Leave text interview room cleanly (no fake random score generation)
   const handleEndCall = async () => {
     window.history.replaceState(null, "", window.location.pathname);
     if (mediaStreamRef.current) {
-      mediaStreamRef.current.getTracks().forEach(t => t.stop());
+      try { mediaStreamRef.current.getTracks().forEach(t => t.stop()); } catch (e) {}
     }
-
+    const roomData = currentRoom;
     setInCall(false);
     setIsScreenSharing(false);
     setIsRemoteSharing(false);
     setRoomParticipants([]);
+    setCurrentRoom(null);
     sentOfferRef.current = false;
     if (peerConnectionRef.current) {
-      peerConnectionRef.current.close();
+      try { peerConnectionRef.current.close(); } catch (e) {}
       peerConnectionRef.current = null;
     }
-
     if (recognitionRef.current) {
-      try {
-        recognitionRef.current.stop();
-      } catch (e) {}
+      try { recognitionRef.current.stop(); } catch (e) {}
       recognitionRef.current = null;
     }
     setIsSpeechAssistantActive(false);
 
-    const roomData = currentRoom;
-    setCurrentRoom(null);
+    if (roomData?.room_code) {
+      try {
+        await apiFetch('/api/webrtc/leave', {
+          method: 'POST',
+          keepalive: true,
+          body: JSON.stringify({ room_code: roomData.room_code })
+        });
+      } catch (e) {}
+    }
+    loadActiveRooms();
+    loadHistory();
+  };
 
-    // Generate AI Report
+  // eslint-disable-next-line no-unused-vars
+  const _unusedLegacyEndCall = async () => {
+    const roomData = null;
     if (roomData) {
       setIsGeneratingReport(true);
       try {
@@ -1019,7 +1032,7 @@ export default function InterviewsTab({ setActiveTab, apiFetch, isLoggedIn, user
             user_name: userName,
             notes: sharedNotes,
             user_id: userId,
-            score: (Math.random() * 1.2 + 8.2).toFixed(1)
+            score: 0
           })
         });
 
@@ -1126,10 +1139,8 @@ export default function InterviewsTab({ setActiveTab, apiFetch, isLoggedIn, user
         {/* REAL-TIME INDICATORS HEADER */}
         <div className="sec-header mb16">
           <div className="flex items-center gap8" style={{flexWrap: "wrap"}}>
-            <h1 className="sec-title" style={{fontSize:"18px"}}>🎥 Live Interviews</h1>
-            <span className="pill pill-cyan">WebRTC P2P</span>
-            <span className="pill pill-purple">🟢 {activeCount} Live Sessions</span>
-            <span className="pill pill-gold">Encrypted</span>
+            <h1 className="sec-title" style={{fontSize:"18px"}}>Live Interviews</h1>
+            <span className="pill pill-purple">{activeCount} Active Rooms</span>
           </div>
         </div>
 
@@ -1139,7 +1150,7 @@ export default function InterviewsTab({ setActiveTab, apiFetch, isLoggedIn, user
           {/* 1. START A SESSION PANEL */}
           <div className="card">
             <div style={{fontSize:"14px",fontWeight:800,marginBottom:"14px",display:"flex",alignItems:"center",gap:"8px"}}>
-              <span>🚀</span> Start a Technical Interview Session
+              Start an Interview Room
             </div>
             
             <div className="flex-col gap12">
@@ -1148,7 +1159,7 @@ export default function InterviewsTab({ setActiveTab, apiFetch, isLoggedIn, user
                 <input 
                   type="text" 
                   className="form-input" 
-                  placeholder="e.g. SDE Mock Round 1 / Google DSA Interview" 
+                  placeholder="e.g. Java Mock Round 1" 
                   aria-label="Session name"
                   value={sessionName}
                   onChange={(e) => setSessionName(e.target.value)}
@@ -1176,41 +1187,8 @@ export default function InterviewsTab({ setActiveTab, apiFetch, isLoggedIn, user
                 </select>
               </div>
 
-              {/* DEVICE SELECTION TOGGLES */}
-              <div>
-                <label style={{fontSize:"11px",fontWeight:700,color:"var(--text2)",textTransform:"uppercase",display:"block",marginBottom:"6px"}}>Device Selection & Pre-Checks</label>
-                <div className="flex gap8">
-                  <button 
-                    type="button"
-                    className={`btn btn-sm ${deviceCamera ? 'btn-cyan' : 'btn-ghost'}`} 
-                    style={{flex:1,justifyContent:"center"}}
-                    onClick={() => setDeviceCamera(!deviceCamera)}
-                  >
-                    📷 {deviceCamera ? "Camera On" : "Camera Off"}
-                  </button>
-
-                  <button 
-                    type="button"
-                    className={`btn btn-sm ${deviceMic ? 'btn-purple' : 'btn-ghost'}`} 
-                    style={{flex:1,justifyContent:"center"}}
-                    onClick={() => setDeviceMic(!deviceMic)}
-                  >
-                    🎤 {deviceMic ? "Mic Active" : "Muted"}
-                  </button>
-
-                  <button 
-                    type="button"
-                    className={`btn btn-sm ${deviceScreen ? 'btn-gold' : 'btn-ghost'}`} 
-                    style={{flex:1,justifyContent:"center"}}
-                    onClick={() => setDeviceScreen(!deviceScreen)}
-                  >
-                    🖥 {deviceScreen ? "Screen Share" : "No Screen"}
-                  </button>
-                </div>
-              </div>
-
               <button className="btn btn-primary" style={{width:"100%",justifyContent:"center",marginTop:"4px"}} onClick={handleCreateRoom}>
-                ⚡ Create & Generate Room Code
+                Create Room Code
               </button>
             </div>
           </div>
@@ -1218,7 +1196,7 @@ export default function InterviewsTab({ setActiveTab, apiFetch, isLoggedIn, user
           {/* 2. JOIN A SESSION PANEL */}
           <div className="card">
             <div style={{fontSize:"14px",fontWeight:800,marginBottom:"14px",display:"flex",alignItems:"center",gap:"8px"}}>
-              <span>🔗</span> Join an Existing Interview
+              Join an Existing Room
             </div>
             
             <div className="flex-col gap12">
@@ -1227,7 +1205,7 @@ export default function InterviewsTab({ setActiveTab, apiFetch, isLoggedIn, user
                 <input 
                   type="text" 
                   className="form-input" 
-                  placeholder="Enter Room Code (e.g. SDE-9827)" 
+                  placeholder="Enter Room Code (e.g. FS-4105)" 
                   aria-label="Room code" 
                   style={{letterSpacing:"2px",textTransform:"uppercase",fontWeight:800,width:"100%"}}
                   value={roomCodeInput}
@@ -1235,21 +1213,12 @@ export default function InterviewsTab({ setActiveTab, apiFetch, isLoggedIn, user
                 />
               </div>
 
-              {/* SECURITY INFO PANEL */}
-              <div className="card-sm text-xs text-muted" style={{lineHeight:"1.6",background:"rgba(0,240,200,0.03)",borderColor:"rgba(0,240,200,0.12)"}}>
-                <div style={{fontWeight:800,color:"var(--cyan)",marginBottom:"6px",display:"flex",alignItems:"center",gap:"6px"}}>
-                  <span>🔒</span> WebRTC P2P Technology & Privacy
-                </div>
-                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"4px"}}>
-                  <div>⚡ <strong>Direct P2P:</strong> Low latency stream</div>
-                  <div>🔐 <strong>Encryption:</strong> End-to-End secure</div>
-                  <div>📡 <strong>STUN/TURN:</strong> NAT Traversal</div>
-                  <div>🚫 <strong>No Storage:</strong> No cloud recording</div>
-                </div>
+              <div style={{fontSize:"12.5px",color:"var(--text2)",lineHeight:"1.5",padding:"10px 12px",borderRadius:"10px",background:"rgba(109,40,217,0.05)",border:"1px solid rgba(109,40,217,0.12)"}}>
+                Share your room code with another person to ask questions, answer, and take shared notes live.
               </div>
 
               <button className="btn btn-cyan" style={{width:"100%",justifyContent:"center",marginTop:"4px"}} onClick={() => handleJoinRoom()}>
-                ⚡ Connect & Join Room
+                Join Room
               </button>
             </div>
           </div>
@@ -1325,6 +1294,14 @@ export default function InterviewsTab({ setActiveTab, apiFetch, isLoggedIn, user
                       </div>
                     </div>
                     <div className="flex gap8" style={{marginLeft:"auto"}}>
+                      {onOpenReport && s.session_id && (
+                        <button
+                          className="btn btn-primary btn-xs"
+                          onClick={() => onOpenReport(s.session_id)}
+                        >
+                          View Report →
+                        </button>
+                      )}
                       <button 
                         className="btn btn-ghost btn-xs" 
                         style={{color:"var(--red)"}}
@@ -1352,8 +1329,8 @@ export default function InterviewsTab({ setActiveTab, apiFetch, isLoggedIn, user
           <div style={{ background: "#0c1220", border: "1px solid rgba(255,255,255,0.15)", borderRadius: "16px", padding: "24px", maxWidth: "480px", width: "100%", color: "#fff", boxShadow: "0 24px 64px rgba(0,0,0,0.6)" }}>
             <div style={{ textAlign: "center", marginBottom: "16px" }}>
               <div style={{ fontSize: "36px", marginBottom: "8px" }}>🎉</div>
-              <h3 style={{ fontSize: "20px", fontWeight: 800, margin: 0, color: "var(--cyan)" }}>Interview Session Created!</h3>
-              <p style={{ fontSize: "13px", color: "var(--text2)", marginTop: "4px" }}>Share this room code with candidates or interviewers to connect via WebRTC.</p>
+              <h3 style={{ fontSize: "20px", fontWeight: 800, margin: 0, color: "var(--cyan)" }}>Interview Room Created!</h3>
+              <p style={{ fontSize: "13px", color: "var(--text2)", marginTop: "4px" }}>Share this room code with the other person to start your live text interview.</p>
             </div>
 
             <div style={{ background: "#080d19", border: "1px solid rgba(0,240,200,0.3)", borderRadius: "12px", padding: "16px", textAlign: "center", marginBottom: "20px" }}>
@@ -1393,7 +1370,7 @@ export default function InterviewsTab({ setActiveTab, apiFetch, isLoggedIn, user
               style={{ width: "100%", justifyContent: "center", padding: "10px 0", fontSize: "14px" }}
               onClick={() => launchWebRTCVideoRoom(createdRoomData)}
             >
-              🚀 Enter Live Video Room
+              🚀 Enter Interview Room
             </button>
           </div>
         </div>
@@ -1401,352 +1378,135 @@ export default function InterviewsTab({ setActiveTab, apiFetch, isLoggedIn, user
 
 
 
-      {/* ── FULLSCREEN WEBRTC LIVE VIDEO INTERVIEW ROOM MODAL ── */}
-      {inCall && currentRoom && (
+      {/* ── SIMPLE TEXT INTERVIEW ROOM MODAL (NO CAMERA / MIC) ── */}
+      {inCall && currentRoom && createPortal(
         <div style={{
           position: "fixed",
           inset: 0,
-          background: "#070b14",
-          zIndex: 2000,
+          background: "#f8fafc",
+          zIndex: 1200,
           display: "flex",
           flexDirection: "column",
-          color: "#fff"
+          color: "#0f172a"
         }}>
-          {/* ROOM HEADER */}
+          {/* TOP BAR */}
           <div style={{
-            height: "56px",
-            padding: "0 20px",
-            borderBottom: "1px solid rgba(255,255,255,0.1)",
-            background: "#0c1220",
+            minHeight: "60px",
+            padding: "10px 24px",
+            borderBottom: "1px solid #e2e8f0",
+            background: "#ffffff",
             display: "flex",
             alignItems: "center",
-            justifyContent: "space-between"
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: "12px"
           }}>
-            <div style={{display: "flex", alignItems: "center", gap: "12px"}}>
-              <span style={{fontSize: "18px"}}>🎥</span>
+            <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
               <div>
-                <div style={{fontWeight: 800, fontSize: "14px"}}>{currentRoom.session_name}</div>
-                <div style={{fontSize: "11px", color: "var(--cyan)"}}>{currentRoom.category}</div>
+                <div style={{ fontWeight: 800, fontSize: "15px", color: "#0f172a" }}>{currentRoom.session_name}</div>
+                <div style={{ fontSize: "11.5px", color: "#6d28d9", fontWeight: 700 }}>{currentRoom.category}</div>
               </div>
-              <span className="pill pill-cyan" style={{fontSize: "11px", marginLeft: "12px"}}>
-                Room Code: {currentRoom.room_code}
+              <span style={{ background: "#f5f3ff", color: "#6d28d9", border: "1px solid #ddd6fe", padding: "4px 10px", borderRadius: "999px", fontSize: "11.5px", fontWeight: 800 }}>
+                Room: {currentRoom.room_code}
               </span>
-              <button 
-                className="btn btn-ghost btn-xs" 
+              <button
+                type="button"
                 onClick={() => {
                   navigator.clipboard.writeText(currentRoom.room_code);
-                  alert(`Copied room code: ${currentRoom.room_code}`);
+                  alert('Copied room code: ' + currentRoom.room_code);
                 }}
+                style={{ background: "#f1f5f9", border: "1px solid #cbd5e1", color: "#0f172a", borderRadius: "8px", padding: "5px 10px", fontSize: "11.5px", fontWeight: 700, cursor: "pointer" }}
               >
-                📋 Copy Code
+                Copy Code
               </button>
+              <span style={{ fontSize: "11.5px", color: "#059669", fontWeight: 700 }}>
+                {Math.max(1, roomParticipants.length)} in room
+              </span>
             </div>
 
-            <div style={{display: "flex", alignItems: "center", gap: "12px"}}>
-              <span className="pill pill-purple" style={{fontSize: "11px"}}>🟢 Encrypted P2P Active</span>
-              <button className="btn btn-sm" style={{background: "var(--red)", color: "#fff"}} onClick={handleEndCall}>
-                🔴 End Call
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={handleEndCall}
+              style={{ background: "#fee2e2", border: "1px solid #fecaca", color: "#b91c1c", borderRadius: "10px", padding: "8px 16px", fontWeight: 800, fontSize: "12.5px", cursor: "pointer" }}
+            >
+              Leave Room
+            </button>
           </div>
 
-          {/* MAIN VIDEO + SIDEBAR BODY */}
-          <div style={{flex: 1, display: "flex", overflow: "hidden"}}>
-            
-            {/* VIDEO STREAMS GRID / SPOTLIGHT STAGE */}
-            {(() => {
-              const sharingActive = isScreenSharing || isRemoteSharing;
-              const containerStyle = sharingActive
-                ? { flex: 1, padding: "16px", display: "block", position: "relative", width: "100%", height: "100%", background: "#080d19", overflow: "hidden" }
-                : { flex: 1, padding: "16px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px", background: "#080d19", position: "relative" };
-
-              const localCardStyle = !sharingActive
-                ? { position: "relative", background: "#0c1220", borderRadius: "12px", border: "1px solid rgba(255,255,255,0.1)", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", width: "100%", height: "100%" }
-                : isScreenSharing
-                  ? { position: "relative", background: "#0c1220", borderRadius: "12px", border: "2px solid var(--cyan)", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", width: "100%", height: "100%" }
-                  : { position: "absolute", bottom: "24px", right: "24px", width: "220px", height: "155px", background: "#0c1220", borderRadius: "12px", border: "2px solid rgba(0,240,200,0.5)", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 20, boxShadow: "0 8px 32px rgba(0,0,0,0.7)" };
-
-              const remoteCardStyle = !sharingActive
-                ? { position: "relative", background: "#0c1220", borderRadius: "12px", border: "1px solid rgba(255,255,255,0.1)", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", width: "100%", height: "100%" }
-                : isRemoteSharing
-                  ? { position: "relative", background: "#0c1220", borderRadius: "12px", border: "2px solid var(--cyan)", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", width: "100%", height: "100%" }
-                  : { position: "absolute", bottom: "24px", right: "24px", width: "220px", height: "155px", background: "#0c1220", borderRadius: "12px", border: "2px solid rgba(124,58,237,0.5)", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 20, boxShadow: "0 8px 32px rgba(0,0,0,0.7)" };
-
-              return (
-                <div style={containerStyle}>
-                  
-                  {/* LOCAL USER VIDEO CARD */}
-                  <div style={localCardStyle}>
-                    <video 
-                      ref={bindLocalVideo} 
-                      autoPlay 
-                      playsInline 
-                      muted 
-                      style={{width: "100%", height: "100%", objectFit: isScreenSharing ? "contain" : (cameraOff ? "none" : "cover"), display: cameraOff ? "none" : "block"}}
-                    />
-
-                    {cameraOff && (
-                      <div style={{textAlign: "center"}}>
-                        <div style={{width: "64px", height: "64px", borderRadius: "50%", background: "linear-gradient(135deg, #00f0c8, #7c3aed)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "24px", fontWeight: 800, margin: "0 auto 12px"}}>
-                          {userName.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2) || "ME"}
-                        </div>
-                        <div style={{fontSize: "14px", fontWeight: 700}}>{userName} (You)</div>
-                        <div style={{fontSize: "11px", color: "var(--text2)"}}>Camera Off</div>
+          {/* TWO-COLUMN SIMPLE BODY: CHAT + SHARED NOTES */}
+          <div style={{ flex: 1, display: "grid", gridTemplateColumns: "minmax(0, 1.7fr) minmax(260px, 1fr)", gap: "16px", padding: "16px 24px", maxWidth: "1280px", width: "100%", margin: "0 auto", minHeight: 0, boxSizing: "border-box" }}>
+            {/* LIVE TEXT CHAT */}
+            <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: "16px", display: "flex", flexDirection: "column", minHeight: 0, overflow: "hidden", boxShadow: "0 4px 20px rgba(15,23,42,0.04)" }}>
+              <div style={{ padding: "12px 16px", borderBottom: "1px solid #f1f5f9", fontWeight: 800, fontSize: "13px", color: "#0f172a" }}>
+                Interview Chat
+              </div>
+              <div style={{ flex: 1, overflowY: "auto", padding: "16px", display: "flex", flexDirection: "column", gap: "10px" }}>
+                {(chatMessages || []).map((m, i) => {
+                  const isSys = m.sender === "System";
+                  const isMe = m.sender === userName;
+                  if (isSys) {
+                    return (
+                      <div key={i} style={{ textAlign: "center", fontSize: "11.5px", color: "#64748b", background: "#f8fafc", padding: "6px 12px", borderRadius: "999px", alignSelf: "center" }}>
+                        {m.text}
                       </div>
-                    )}
-
-                    {isScreenSharing && (
-                      <div style={{position: "absolute", top: "12px", left: "12px", background: "rgba(245,158,11,0.9)", color: "#000", padding: "4px 10px", borderRadius: "6px", fontSize: "11px", fontWeight: 800, zIndex: 15}}>
-                        🖥️ Sharing Your Screen
+                    );
+                  }
+                  return (
+                    <div key={i} style={{ alignSelf: isMe ? "flex-end" : "flex-start", maxWidth: "78%" }}>
+                      <div style={{ fontSize: "10.5px", fontWeight: 700, color: "#64748b", marginBottom: "2px", textAlign: isMe ? "right" : "left" }}>
+                        {isMe ? "You" : m.sender} · {m.time}
                       </div>
-                    )}
-
-                    <div style={{position: "absolute", bottom: "12px", left: "12px", background: "rgba(0,0,0,0.6)", padding: "4px 10px", borderRadius: "6px", fontSize: "11px", fontWeight: 700, zIndex: 10}}>
-                      {userName} (You) {micMuted ? "🎤 Muted" : "🎙 Active"}
-                    </div>
-
-                    {/* Floating Media Controls Overlay */}
-                    <div style={{ position: "absolute", bottom: "12px", right: "12px", display: "flex", gap: "8px", background: "rgba(0,0,0,0.65)", backdropFilter: "blur(6px)", padding: "6px 12px", borderRadius: "30px", border: "1px solid rgba(255,255,255,0.15)", zIndex: 10 }}>
-                      <button onClick={toggleCamera} style={{ background: cameraOff ? "rgba(239,68,68,0.25)" : "rgba(0,240,200,0.2)", border: "none", borderRadius: "50%", width: "32px", height: "32px", color: "#fff", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "12px" }} title={cameraOff ? "Turn Camera On" : "Turn Camera Off"}>
-                        {cameraOff ? "🚫" : "📷"}
-                      </button>
-                      <button onClick={toggleMic} style={{ background: micMuted ? "rgba(239,68,68,0.25)" : "rgba(0,240,200,0.2)", border: "none", borderRadius: "50%", width: "32px", height: "32px", color: "#fff", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "12px" }} title={micMuted ? "Unmute Mic" : "Mute Mic"}>
-                        {micMuted ? "🔇" : "🎙️"}
-                      </button>
-                      <button onClick={toggleScreenShare} style={{ background: isScreenSharing ? "rgba(245,158,11,0.25)" : "rgba(255,255,255,0.1)", border: "none", borderRadius: "50%", width: "32px", height: "32px", color: "#fff", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "12px" }} title={isScreenSharing ? "Stop Screen Share" : "Share Screen"}>
-                        🖥️
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* PEER CANDIDATE / INTERVIEWER VIDEO CARD */}
-                  <div style={remoteCardStyle}>
-                    {/* DEDICATED AUDIO PLAYER TO GUARANTEE HEARING REMOTE PEER */}
-                    <audio 
-                      ref={(el) => {
-                        if (el && remoteStream && el.srcObject !== remoteStream) {
-                          el.srcObject = remoteStream;
-                          el.muted = false;
-                          safePlayMedia(el);
-                        }
-                      }} 
-                      autoPlay 
-                      playsInline 
-                    />
-
-                    {(() => {
-                      const hasRemoteVideo = Boolean(
-                        remoteStream && 
-                        remoteStream.getVideoTracks && 
-                        remoteStream.getVideoTracks().length > 0 && 
-                        remoteStream.getVideoTracks().some(t => t.readyState === 'live' && t.enabled)
-                      );
-
-                      return (
-                        <>
-                          <video 
-                            ref={bindRemoteVideo} 
-                            autoPlay 
-                            playsInline 
-                            style={{
-                              width: "100%", 
-                              height: "100%", 
-                              objectFit: "cover", 
-                              borderRadius: "10px",
-                              display: hasRemoteVideo ? "block" : "none"
-                            }}
-                          />
-
-                          {isRemoteSharing && (
-                            <div style={{position: "absolute", top: "12px", left: "12px", background: "rgba(0,240,200,0.9)", color: "#000", padding: "4px 10px", borderRadius: "6px", fontSize: "11px", fontWeight: 800, zIndex: 15}}>
-                              🖥️ Remote Screen Share
-                            </div>
-                          )}
-
-                          {(!remoteParticipantIdRef.current || !hasRemoteVideo) && (
-                            <div style={{textAlign: "center", color: "var(--text2)", zIndex: 5, padding: "16px"}}>
-                              <div style={{width: "64px", height: "64px", borderRadius: "50%", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "28px", margin: "0 auto 12px"}}>
-                                👤
-                              </div>
-                              <div style={{fontSize: "14px", fontWeight: 800, color: "#fff"}}>
-                                {!remoteParticipantIdRef.current ? "Waiting for peer to join room..." : "Peer camera is off or connecting..."}
-                              </div>
-                              <div style={{fontSize: "11px", color: "var(--text2)", marginTop: "4px"}}>
-                                {!remoteParticipantIdRef.current ? "Share room code with candidate" : "Establishing WebRTC video stream..."}
-                              </div>
-                            </div>
-                          )}
-                        </>
-                      );
-                    })()}
-
-                    {connectionStatus === "Reconnecting..." && (
                       <div style={{
-                        position: "absolute",
-                        top: "12px",
-                        left: "50%",
-                        transform: "translateX(-50%)",
-                        background: "rgba(245,158,11,0.85)",
-                        color: "#fff",
-                        padding: "6px 12px",
-                        borderRadius: "20px",
-                        fontSize: "11px",
-                        fontWeight: 800,
-                        zIndex: 10,
-                        boxShadow: "0 4px 12px rgba(0,0,0,0.2)"
+                        background: isMe ? "linear-gradient(135deg, #6d28d9, #7c3aed)" : "#f1f5f9",
+                        color: isMe ? "#ffffff" : "#0f172a",
+                        padding: "10px 14px",
+                        borderRadius: "14px",
+                        fontSize: "13.5px",
+                        lineHeight: "1.5",
+                        whiteSpace: "pre-wrap",
+                        wordBreak: "break-word"
                       }}>
-                        ⚠ Reconnecting...
+                        {m.text}
                       </div>
-                    )}
-
-                    {connectionStatus === "Connected" && (
-                      <div style={{
-                        position: "absolute",
-                        top: "12px",
-                        left: "50%",
-                        transform: "translateX(-50%)",
-                        background: "rgba(16,185,129,0.85)",
-                        color: "#fff",
-                        padding: "6px 12px",
-                        borderRadius: "20px",
-                        fontSize: "11px",
-                        fontWeight: 800,
-                        zIndex: 10,
-                        boxShadow: "0 4px 12px rgba(0,0,0,0.2)"
-                      }}>
-                        ✓ Connected
-                      </div>
-                    )}
-
-                    <div style={{position: "absolute", bottom: "12px", left: "12px", background: "rgba(0,0,0,0.6)", padding: "4px 10px", borderRadius: "6px", fontSize: "11px", fontWeight: 700}}>
-                      {/* Show the remote peer's name — check both .name and .user_name since backend may use either */}
-                      {(roomParticipants.find(p => p.user_id !== userId)?.name ||
-                        roomParticipants.find(p => p.user_id !== userId)?.user_name ||
-                        "Remote Peer")} 🎙 Active
                     </div>
-                  </div>
-
-                </div>
-              );
-            })()}
-
-            {/* SIDEBAR FOR CHAT / SHARED NOTES / AI ASSISTANT */}
-            <div style={{width: "340px", borderLeft: "1px solid rgba(255,255,255,0.1)", background: "#0c1220", display: "flex", flexDirection: "column"}}>
-              <div style={{display: "flex", borderBottom: "1px solid rgba(255,255,255,0.08)", padding: "8px 12px", gap: "8px"}}>
-                <button 
-                  className={`btn btn-xs ${activeSubPanel === 'chat' ? 'btn-cyan' : 'btn-ghost'}`} 
-                  onClick={() => setActiveSubPanel('chat')}
-                  style={{flex: 1}}
+                  );
+                })}
+              </div>
+              <div style={{ padding: "12px", borderTop: "1px solid #f1f5f9", display: "flex", gap: "10px" }}>
+                <input
+                  type="text"
+                  value={inputMsg}
+                  onChange={(e) => setInputMsg(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSendMessage(); } }}
+                  placeholder="Type a question or answer and press Enter..."
+                  style={{ flex: 1, padding: "11px 14px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "13.5px", color: "#0f172a", outline: "none" }}
+                />
+                <button
+                  type="button"
+                  onClick={handleSendMessage}
+                  style={{ padding: "11px 22px", borderRadius: "10px", background: "linear-gradient(135deg, #6d28d9, #7c3aed)", color: "#ffffff", border: "none", fontWeight: 800, fontSize: "13px", cursor: "pointer" }}
                 >
-                  💬 Chat
-                </button>
-                <button 
-                  className={`btn btn-xs ${activeSubPanel === 'notes' ? 'btn-cyan' : 'btn-ghost'}`} 
-                  onClick={() => setActiveSubPanel('notes')}
-                  style={{flex: 1}}
-                >
-                  📄 Notes
+                  Send
                 </button>
               </div>
+            </div>
 
-              <div style={{flex: 1, padding: "12px", overflowY: "auto"}}>
-                {activeSubPanel === 'chat' && (
-                  <div style={{display: "flex", flexDirection: "column", height: "100%"}}>
-                    <div style={{flex: 1, overflowY: "auto", display: "flex", flexDirection: "column", gap: "8px"}}>
-                      {chatMessages.map((msg, idx) => (
-                        <div key={idx} style={{background: "rgba(255,255,255,0.04)", padding: "8px 10px", borderRadius: "8px"}}>
-                          <div style={{display: "flex", justifyContent: "space-between", fontSize: "10px", color: "var(--cyan)", fontWeight: 700, marginBottom: "2px"}}>
-                            <span>{msg.sender}</span>
-                            <span>{msg.time}</span>
-                          </div>
-                          <div style={{fontSize: "12px", color: "var(--text1)"}}>{msg.text}</div>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div style={{display: "flex", gap: "6px", marginTop: "8px"}}>
-                      <input 
-                        type="text" 
-                        className="form-input" 
-                        placeholder="Type a message..." 
-                        value={inputMsg} 
-                        onChange={(e) => setInputMsg(e.target.value)}
-                        onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
-                        style={{flex: 1, padding: "6px 10px", fontSize: "12px"}}
-                      />
-                      <button className="btn btn-cyan btn-xs" onClick={handleSendMessage}>Send</button>
-                    </div>
-                  </div>
-                )}
-
-                {activeSubPanel === 'notes' && (
-                  <div style={{height: "100%", display: "flex", flexDirection: "column"}}>
-                    <div style={{display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px"}}>
-                      <label style={{fontSize: "11px", fontWeight: 700, color: "var(--text2)", textTransform: "uppercase"}}>Collaborative Shared Notes</label>
-                      <button 
-                        className="btn btn-ghost btn-xs"
-                        style={{color: "var(--cyan)", borderColor: "rgba(0,240,200,0.3)", borderStyle: "solid", borderWidth: "1px", padding: "2px 8px", fontSize: "10px"}}
-                        onClick={() => {
-                          const element = document.createElement("a");
-                          const file = new Blob([sharedNotes], {type: 'text/plain'});
-                          element.href = URL.createObjectURL(file);
-                          element.download = `${currentRoom?.room_code || 'interview'}_notes.txt`;
-                          document.body.appendChild(element);
-                          element.click();
-                          document.body.removeChild(element);
-                        }}
-                      >
-                        📥 Download Notes
-                      </button>
-                    </div>
-                    <textarea 
-                      id="interview-notes-textarea"
-                      className="form-input"
-                      style={{flex: 1, fontFamily: "monospace", fontSize: "12px", lineHeight: "1.5", resize: "none"}}
-                      value={sharedNotes}
-                      onChange={(e) => handleNotesChange(e.target.value)}
-                    />
-                  </div>
-                )}
+            {/* SHARED NOTES */}
+            <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: "16px", display: "flex", flexDirection: "column", minHeight: 0, overflow: "hidden", boxShadow: "0 4px 20px rgba(15,23,42,0.04)" }}>
+              <div style={{ padding: "12px 16px", borderBottom: "1px solid #f1f5f9", fontWeight: 800, fontSize: "13px", color: "#0f172a" }}>
+                Shared Notes
               </div>
+              <textarea
+                id="interview-notes-textarea"
+                value={sharedNotes}
+                onChange={(e) => handleNotesChange(e.target.value)}
+                placeholder="Write feedback, topics, or code snippets here — synced live for everyone in the room."
+                style={{ flex: 1, width: "100%", border: "none", padding: "14px 16px", fontSize: "13px", color: "#0f172a", lineHeight: "1.6", resize: "none", outline: "none", fontFamily: "inherit", boxSizing: "border-box" }}
+              />
             </div>
           </div>
-
-          {/* CONTROL TOOLBAR AT BOTTOM */}
-          <div style={{
-            height: "64px",
-            background: "#0c1220",
-            borderTop: "1px solid rgba(255,255,255,0.1)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "16px"
-          }}>
-            <button 
-              className={`btn btn-sm ${micMuted ? 'btn-ghost' : 'btn-purple'}`} 
-              onClick={toggleMic}
-              style={micMuted ? {borderColor: "var(--red)", color: "var(--red)"} : {}}
-            >
-              {micMuted ? "🔇 Unmute Mic" : "🎤 Mute Mic"}
-            </button>
-
-            <button 
-              className={`btn btn-sm ${cameraOff ? 'btn-ghost' : 'btn-cyan'}`} 
-              onClick={toggleCamera}
-              style={cameraOff ? {borderColor: "var(--red)", color: "var(--red)"} : {}}
-            >
-              {cameraOff ? "📷 Turn Camera On" : "🎥 Camera On"}
-            </button>
-
-            <button 
-              className={`btn btn-sm ${isScreenSharing ? 'btn-gold' : 'btn-ghost'}`} 
-              onClick={toggleScreenShare}
-            >
-              🖥 {isScreenSharing ? "Stop Sharing" : "Share Screen"}
-            </button>
-          </div>
-
-        </div>
+        </div>,
+        document.body
       )}
 
     </div>

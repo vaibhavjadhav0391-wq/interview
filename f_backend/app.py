@@ -6173,30 +6173,33 @@ def webrtc_room_sync():
             "category": room_data.get("category", "Technical Interview"),
             "participants": room_data.get("participants") or [],
             "chat_messages": [
-                { "sender": "System", "text": "Encrypted WebRTC P2P channel established. STUN/TURN active.", "time": "Just now" }
+                { "sender": "System", "text": "Room ready. Start chatting below.", "time": "Now" }
             ],
-            "shared_notes": "// Technical Interview Notes & System Design Outline\n- Candidate evaluated on Data Structures & Problem Solving\n- Solution complexity: O(N) Time, O(1) Space\n"
+            "shared_notes": ""
         }
 
     session = webrtc_sessions[room_code]
-    participants = session.get("participants") or []
+    participants = _prune_stale_room_participants(session.get("participants") or [], ttl_seconds=15)
 
     now_ts = datetime.utcnow().isoformat()
     avatar = "".join([n[0] for n in user_name.split()[:2]]).upper() or "PA"
     
     found_p = False
     for p in participants:
-        if p.get("user_id") == user_id:
+        if str(p.get("user_id")) == user_id:
             p["last_seen"] = now_ts
+            p["active"] = True
+            p["name"] = user_name
             found_p = True
             break
     if not found_p:
         participants.append({
             "user_id": user_id,
             "name": user_name,
-            "role": "Candidate / Peer" if "interviewer" not in user_id.lower() else "Host / Interviewer",
+            "role": "Participant",
             "avatar": avatar,
-            "last_seen": now_ts
+            "last_seen": now_ts,
+            "active": True
         })
     session["participants"] = participants
 
@@ -6214,6 +6217,26 @@ def webrtc_room_sync():
         "chat_messages": session.get("chat_messages"),
         "shared_notes": session.get("shared_notes")
     }), 200
+
+
+@app.route("/api/webrtc/leave", methods=["POST"])
+@app.route("/webrtc/leave", methods=["POST"])
+@require_auth
+def webrtc_room_leave():
+    data = request.get_json(silent=True) or {}
+    room_code = str(data.get("room_code", "")).strip().upper()
+    user_id = str(request.current_user.get("sub", "")).strip()
+    if room_code and room_code in webrtc_sessions:
+        sess = webrtc_sessions[room_code]
+        sess["participants"] = [
+            p for p in _prune_stale_room_participants(sess.get("participants") or [], ttl_seconds=15)
+            if str(p.get("user_id")) != user_id
+        ]
+        try:
+            supabase.table("webrtc_rooms").update({"participants": sess["participants"]}).eq("room_code", room_code).execute()
+        except Exception:
+            pass
+    return jsonify({"ok": True}), 200
 
 
 webrtc_signals_memory = {}
