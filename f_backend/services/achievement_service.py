@@ -133,13 +133,34 @@ class AchievementService:
         """
         supabase = supabase_client or get_supabase_client()
 
-        # Fetch definitions
-        def_res = supabase.table("achievement_definitions").select("*").eq("is_active", 1).execute()
-        definitions = def_res.data if (def_res and def_res.data) else []
+        # Fetch definitions (fallback to built-in defaults if table is empty)
+        definitions = []
+        try:
+            def_res = supabase.table("achievement_definitions").select("*").eq("is_active", 1).execute()
+            definitions = def_res.data if (def_res and def_res.data) else []
+        except Exception:
+            definitions = []
+        if not definitions:
+            definitions = [
+                {"id": "first_flight", "name": "First Flight", "description": "Completed your first Ava AI mock interview session.", "category": "activity", "trigger_event": "interview_completed", "condition_type": "count_gte", "threshold_value": 1.0, "badge_icon": "Award", "reward_points": 50},
+                {"id": "interview_veteran_5", "name": "Interview Veteran", "description": "Completed 5 comprehensive interview simulations.", "category": "activity", "trigger_event": "interview_completed", "condition_type": "count_gte", "threshold_value": 5.0, "badge_icon": "Trophy", "reward_points": 100},
+                {"id": "code_runner_10", "name": "Code Runner", "description": "Successfully solved 10 coding challenges in the sandbox.", "category": "activity", "trigger_event": "coding_attempt_completed", "condition_type": "count_gte", "threshold_value": 10.0, "badge_icon": "Terminal", "reward_points": 100},
+                {"id": "algo_specialist_50", "name": "Algorithm Specialist", "description": "Successfully passed 50 coding challenge submissions.", "category": "activity", "trigger_event": "coding_attempt_completed", "condition_type": "count_gte", "threshold_value": 50.0, "badge_icon": "Cpu", "reward_points": 250},
+                {"id": "high_performer_85", "name": "High Performer", "description": "Scored 85% or higher on an interview or technical assessment.", "category": "proficiency", "trigger_event": "assessment_completed", "condition_type": "score_gte", "threshold_value": 85.0, "badge_icon": "Zap", "reward_points": 150},
+                {"id": "rapid_improver_15", "name": "Rapid Improver", "description": "Increased your verified baseline performance by +15% or more.", "category": "improvement", "trigger_event": "improvement_analyzed", "condition_type": "delta_gte", "threshold_value": 15.0, "badge_icon": "TrendingUp", "reward_points": 200},
+                {"id": "target_ready", "name": "Target Ready", "description": "Analyzed a job description and created a tailored preparation plan.", "category": "activity", "trigger_event": "job_description_analyzed", "condition_type": "count_gte", "threshold_value": 1.0, "badge_icon": "Target", "reward_points": 75},
+                {"id": "roadmap_pioneer", "name": "Roadmap Pioneer", "description": "Completed your first personalized roadmap activity.", "category": "activity", "trigger_event": "roadmap_task_completed", "condition_type": "count_gte", "threshold_value": 1.0, "badge_icon": "Compass", "reward_points": 50},
+                {"id": "consistent_learner_7", "name": "Consistent Learner", "description": "Completed 7 roadmap activities on schedule.", "category": "streak", "trigger_event": "roadmap_task_completed", "condition_type": "count_gte", "threshold_value": 7.0, "badge_icon": "Flame", "reward_points": 150},
+                {"id": "gap_closer", "name": "Gap Closer", "description": "Closed a critical skill gap required for your target job.", "category": "mastery", "trigger_event": "skill_gap_closed", "condition_type": "count_gte", "threshold_value": 1.0, "badge_icon": "CheckCircle2", "reward_points": 150},
+            ]
 
         # Fetch unlocked records
-        unlocked_res = supabase.table("user_achievements").select("*").eq("user_id", user_id).execute()
-        unlocked_map = {row["achievement_id"]: row for row in (unlocked_res.data or [])}
+        unlocked_map = {}
+        try:
+            unlocked_res = supabase.table("user_achievements").select("*").eq("user_id", user_id).execute()
+            unlocked_map = {row["achievement_id"]: row for row in (unlocked_res.data or [])}
+        except Exception:
+            unlocked_map = {}
 
         # Fetch event counts for progress calculation
         ev_res = None
@@ -159,21 +180,25 @@ class AchievementService:
         score_delta = 0.0
         has_jd_or_resume = False
         try:
-            s_res = supabase.table("sessions").select("active, status, report_status, final_score, final_score_100, overall_score_100, feedbacks, mode, created_at").eq("user_id", user_id).order("created_at", desc=False).execute()
+            s_res = supabase.table("sessions").select("active, status, report_status, final_score, final_score_100, feedbacks, mode, created_at").eq("user_id", user_id).order("created_at", desc=False).execute()
             scores_chrono = []
             for s in (s_res.data or []):
                 if s.get("mode") == "job_description":
                     has_jd_or_resume = True
                 if s.get("active"):
                     continue
-                fbs = s.get("feedbacks") or []
+                raw_fbs = s.get("feedbacks") or []
+                if isinstance(raw_fbs, str):
+                    try:
+                        raw_fbs = json.loads(raw_fbs)
+                    except Exception:
+                        raw_fbs = []
+                fbs = raw_fbs if isinstance(raw_fbs, list) else []
                 fs = float(s.get("final_score") or 0.0) if s.get("final_score") is not None else 0.0
-                raw100 = s.get("final_score_100")
-                if raw100 is None:
-                    raw100 = s.get("overall_score_100")
-                fs100 = float(raw100 or 0.0) if raw100 is not None else 0.0
+                fs100 = float(s.get("final_score_100") or 0.0) if s.get("final_score_100") is not None else 0.0
                 if fs100 <= 0 and fs > 0:
-                    fs100 = round(fs * 10.0, 1)
+                    # final_score may be stored either 0..10 or 0..100
+                    fs100 = round(fs * 10.0, 1) if fs <= 10.0 else round(fs, 1)
                 if fs100 <= 0 and fbs:
                     fb_vals = [float(f.get("score")) for f in fbs if isinstance(f, dict) and f.get("score") is not None]
                     if fb_vals:
@@ -188,8 +213,8 @@ class AchievementService:
                         scores_chrono.append(fs100)
             if len(scores_chrono) >= 2:
                 score_delta = max(0.0, round(max(scores_chrono) - scores_chrono[0], 1))
-        except Exception:
-            pass
+        except Exception as e_sess:
+            print(f"[AchievementService] sessions read notice: {e_sess}")
 
         coding_count = 0
         try:
