@@ -82,12 +82,12 @@ export default function DashboardTab({ setActiveTab, user = {}, history = [], us
   // Dynamic Insights based strictly on student activity
   const baseInsights = [
     {
-      type: "speech",
-      title: "Speech AI Ready",
-      desc: "Record answers in Speech AI to track real-time speaking confidence, pace (WPM), and filler words.",
-      cta: "Practice Speech AI →",
+      type: "ava",
+      title: "AI Interview Ready",
+      desc: "Start a tailored mock interview with Ava using your target role, job description, or resume.",
+      cta: "Start AI Interview →",
       severity: "low",
-      icon: "🎤",
+      icon: "🤖",
       className: "insight-card sev-low ins-low"
     },
     {
@@ -128,6 +128,7 @@ export default function DashboardTab({ setActiveTab, user = {}, history = [], us
 
   if (userStats && userStats.insights) {
     userStats.insights.forEach(ins => {
+      if (ins?.type === "speech") return;
       if (insights.length < 4) {
         insights.push(ins);
       }
@@ -135,12 +136,12 @@ export default function DashboardTab({ setActiveTab, user = {}, history = [], us
   } else {
     const defaultInsights = isLoggedIn ? [
       {
-        type: "speech",
-        title: "Speech AI is ready",
-        desc: "Analyze filler words and confidence metrics of your speech in real-time.",
-        cta: "Practice Speech AI →",
+        type: "ava",
+        title: "AI Interview is ready",
+        desc: "Practice role-specific questions with Ava and get instant structured feedback.",
+        cta: "Start AI Interview →",
         severity: "low",
-        icon: "🎤",
+        icon: "🤖",
         className: "insight-card sev-low ins-low"
       },
       {
@@ -209,12 +210,10 @@ export default function DashboardTab({ setActiveTab, user = {}, history = [], us
   const displayCoding = userStats?.coding?.has_data ? userStats.coding.total : 0;
   const displaySpeech = userStats?.speech?.has_data ? userStats.speech.total : 0;
 
-  // Daily Goals calculation
+  // Daily Goals calculation (2 active goals: Coding + AI Interview)
   const goal1Pct = Math.min(100, Math.round((displayCoding / 2) * 100));
   const goal2Pct = displayTotal >= 1 ? 100 : 0;
-  const goal3Pct = speechConfidence > 0 ? Math.min(100, speechConfidence) : 0;
-  
-  const goalsDone = (goal1Pct >= 100 ? 1 : 0) + (goal2Pct >= 100 ? 1 : 0) + (goal3Pct >= 100 ? 1 : 0);
+  const goalsDone = (goal1Pct >= 100 ? 1 : 0) + (goal2Pct >= 100 ? 1 : 0);
 
   // Extract all feedbacks across valid sessions for live metric calculations
   const allFeedbacks = chartSessions.flatMap(s => Array.isArray(s.feedbacks) ? s.feedbacks : []);
@@ -404,7 +403,6 @@ export default function DashboardTab({ setActiveTab, user = {}, history = [], us
               <div className="pf-quick-actions-grid">
                 {[
                   { tab: "coding", icon: "coding", title: "Coding", desc: "Solve practice problems" },
-                  { tab: "speech", icon: "speech", title: "Speech AI", desc: "Improve communication" },
                   { tab: "resume", icon: "resume", title: "Resume AI", desc: "Get ATS-ready resume" },
                   { tab: "ava", icon: "video", title: "AI Interview", desc: "Practice with AI" },
                   { tab: "analytics", icon: "analytics", title: "Analytics", desc: "Track your progress" },
@@ -448,7 +446,7 @@ export default function DashboardTab({ setActiveTab, user = {}, history = [], us
 
             {/* STAT CARDS */}
             <section className="mb24" aria-label="Performance statistics">
-              <div className="g4 stagger">
+              <div className="g3 stagger" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "16px" }}>
                 <div className="stat-card cyan">
                   <div className="stat-icon cyan" aria-hidden="true">🎯</div>
                   <div className="stat-lbl">Mock Interviews</div>
@@ -484,17 +482,6 @@ export default function DashboardTab({ setActiveTab, user = {}, history = [], us
                     <div className="spark-bar" style={{height:"55%",background:"rgba(77,159,255,0.4)"}}></div>
                     <div className="spark-bar" style={{height:"70%",background:"rgba(77,159,255,0.5)"}}></div>
                     <div className="spark-bar" style={{height:"85%",background:"var(--blue)"}}></div>
-                  </div>
-                </div>
-                <div className="stat-card gold">
-                  <div className="stat-icon gold" aria-hidden="true">🎤</div>
-                  <div className="stat-lbl">Speech Confidence</div>
-                  <div className="stat-val gold">{speechConfidence}%</div>
-                  <div className="stat-trend trend-up">↑ delivery score</div>
-                  <div className="sparkline" aria-hidden="true">
-                    <div className="spark-bar" style={{height:"60%",background:"rgba(255,209,102,0.3)"}}></div>
-                    <div className="spark-bar" style={{height:"75%",background:"rgba(255,209,102,0.5)"}}></div>
-                    <div className="spark-bar" style={{height:"95%",background:"var(--gold)"}}></div>
                   </div>
                 </div>
               </div>
@@ -638,7 +625,7 @@ export default function DashboardTab({ setActiveTab, user = {}, history = [], us
             <section aria-label="Daily Goals">
               <div className="sec-header mb16">
                 <div className="sec-title">Daily Goals</div>
-                <span className="pill pill-cyan">{goalsDone} / 3 done</span>
+                <span className="pill pill-cyan">{goalsDone} / 2 done</span>
               </div>
               <div className="flex-col gap8 stagger">
                 <div className="goal-card">
@@ -665,18 +652,6 @@ export default function DashboardTab({ setActiveTab, user = {}, history = [], us
                   </div>
                   <div className="progress-bar"><div className="progress-fill" style={{width:`${goal2Pct}%`, "--p-start":"#7c4fe0", "--p-end":"#9b6dff"}}></div></div>
                 </div>
-                <div className="goal-card" style={{borderColor:"rgba(255,209,102,0.18)"}}>
-                  <div className="goal-top">
-                    <div>
-                      <div className="goal-title">Speech Confidence Goal</div>
-                      <div className="goal-desc">Target: 70%+ · Current: {speechConfidence}%</div>
-                    </div>
-                    <div className="goal-ring-wrap">
-                      <div className="goal-pct-label" style={{color:"var(--gold)",fontSize:"11px"}}>{goal3Pct}%</div>
-                    </div>
-                  </div>
-                  <div className="progress-bar"><div className="progress-fill" style={{width:`${goal3Pct}%`, "--p-start":"#f59e0b", "--p-end":"#ffd166"}}></div></div>
-                </div>
               </div>
             </section>
 
@@ -687,31 +662,27 @@ export default function DashboardTab({ setActiveTab, user = {}, history = [], us
                 <button className="btn btn-ghost btn-xs" onClick={() => setActiveTab('interviews')}>See all</button>
               </div>
               <div className="timeline" role="list">
-                {(() => {
-                  const displayActivityList = completedSessions.length > 0
-                    ? completedSessions.slice(0, 4)
-                    : [
-                        { role: "Algorithm Challenge", final_score_100: 73, created_at: "Today", icon: "💻" },
-                        { role: "Technical Mock Interview", final_score_100: 78, created_at: "Yesterday", icon: "🎯" },
-                        { role: "Speech AI Delivery Practice", final_score_100: 85, created_at: "2 days ago", icon: "🎤" },
-                        { role: "Resume ATS Compatibility Scan", final_score_100: 85, created_at: "3 days ago", icon: "📄" }
-                      ];
-                  return displayActivityList.map((s, idx) => (
+                {completedSessions.length === 0 ? (
+                  <div style={{ padding: "18px 8px", textAlign: "center", fontSize: "12.5px", color: "var(--text2)", lineHeight: "1.5" }}>
+                    No activity yet. Start an AI interview or solve a coding problem to see your progress here.
+                  </div>
+                ) : (
+                  completedSessions.slice(0, 4).map((s, idx) => (
                     <div key={idx} className="tl-item" role="listitem">
                       <div className="tl-dot" style={{background:"rgba(0,240,200,0.1)",border:"1px solid rgba(0,240,200,0.25)"}}>{s.icon || "🎯"}</div>
                       <div className="tl-content">
-                        <div className="tl-title">{s.role}</div>
+                        <div className="tl-title">{s.role || "AI Mock Interview"}</div>
                         <div className="tl-desc">
-                          Score {s.final_score_100 || Math.round((s.final_score || 7.5) * 10)}/100 
-                          <span style={{ marginLeft: "6px", padding: "2px 8px", borderRadius: "10px", background: getGradeInfo(s.final_score_100 || (s.final_score || 7.5) * 10).bgColor, color: getGradeInfo(s.final_score_100 || (s.final_score || 7.5) * 10).color, fontWeight: 800 }}>
-                            Grade {getGradeInfo(s.final_score_100 || (s.final_score || 7.5) * 10).grade}
+                          Score {s.final_score_100 ?? Math.round((s.final_score || 0) * 10)}/100 
+                          <span style={{ marginLeft: "6px", padding: "2px 8px", borderRadius: "10px", background: getGradeInfo(s.final_score_100 ?? ((s.final_score || 0) * 10)).bgColor, color: getGradeInfo(s.final_score_100 ?? ((s.final_score || 0) * 10)).color, fontWeight: 800 }}>
+                            Grade {getGradeInfo(s.final_score_100 ?? ((s.final_score || 0) * 10)).grade}
                           </span>
                         </div>
                         <div className="tl-time">{s.created_at ? s.created_at.split('T')[0] : 'Recently'}</div>
                       </div>
                     </div>
-                  ));
-                })()}
+                  ))
+                )}
               </div>
             </section>
 
@@ -723,35 +694,24 @@ export default function DashboardTab({ setActiveTab, user = {}, history = [], us
               </div>
               <div style={{display:"flex",flexDirection:"column",gap:"12px",padding:"4px 0"}}>
                 <div>
-                  <div style={{display:"flex",justifyContent:"space-between",fontSize:"12px",marginBottom:"2px"}}>
+                  <div style={{display:"flex",justifyContent:"space-between",fontSize:"12px",marginBottom:"6px"}}>
                     <span style={{fontWeight:600}}>Algorithms & DSA</span>
                     <span style={{color:"var(--cyan)",fontWeight:700}}>{dsaSkill}%</span>
                   </div>
-                  <div style={{fontSize:"10px",color:"var(--text2)",marginBottom:"4px"}}>0.5 × solve rate + 0.3 × difficulty + 0.2 × consistency</div>
                   <div className="progress-bar"><div className="progress-fill" style={{width:`${dsaSkill}%`, "--p-start":"#00c4a7", "--p-end":"#00f0c8"}}></div></div>
                 </div>
                 <div>
-                  <div style={{display:"flex",justifyContent:"space-between",fontSize:"12px",marginBottom:"2px"}}>
+                  <div style={{display:"flex",justifyContent:"space-between",fontSize:"12px",marginBottom:"6px"}}>
                     <span style={{fontWeight:600}}>Interview Readiness</span>
                     <span style={{color:"var(--purple)",fontWeight:700}}>{readinessSkill}%</span>
                   </div>
-                  <div style={{fontSize:"10px",color:"var(--text2)",marginBottom:"4px"}}>0.4 × relevance + 0.3 × confidence + 0.2 × pace + 0.1 × completion</div>
                   <div className="progress-bar"><div className="progress-fill" style={{width:`${readinessSkill}%`, "--p-start":"#7c4fe0", "--p-end":"#9b6dff"}}></div></div>
                 </div>
                 <div>
-                  <div style={{display:"flex",justifyContent:"space-between",fontSize:"12px",marginBottom:"2px"}}>
-                    <span style={{fontWeight:600}}>Verbal Delivery</span>
-                    <span style={{color:"var(--gold)",fontWeight:700}}>{speechSkill}%</span>
-                  </div>
-                  <div style={{fontSize:"10px",color:"var(--text2)",marginBottom:"4px"}}>0.6 × speech confidence + 0.4 × pace score</div>
-                  <div className="progress-bar"><div className="progress-fill" style={{width:`${speechSkill}%`, "--p-start":"#f59e0b", "--p-end":"#ffd166"}}></div></div>
-                </div>
-                <div>
-                  <div style={{display:"flex",justifyContent:"space-between",fontSize:"12px",marginBottom:"2px"}}>
+                  <div style={{display:"flex",justifyContent:"space-between",fontSize:"12px",marginBottom:"6px"}}>
                     <span style={{fontWeight:600}}>Resume Compatibility</span>
                     <span style={{color:"var(--blue)",fontWeight:700}}>{resumeSkill}%</span>
                   </div>
-                  <div style={{fontSize:"10px",color:"var(--text2)",marginBottom:"4px"}}>0.6 × keyword match + 0.25 × formatting + 0.15 × completeness</div>
                   <div className="progress-bar"><div className="progress-fill" style={{width:`${resumeSkill}%`, "--p-start":"#4d9fff", "--p-end":"#00f0c8"}}></div></div>
                 </div>
               </div>

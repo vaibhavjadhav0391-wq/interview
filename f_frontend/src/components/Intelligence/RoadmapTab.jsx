@@ -396,21 +396,19 @@ export default function RoadmapTab({ onNavigateTab }) {
             <div>
               <div className="flex items-center space-x-2 mb-2">
                 <span className="text-[11px] font-extrabold uppercase tracking-widest text-cyan-400">
-                  Adaptive AI Roadmap
-                </span>
-                <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-cyan-950 text-cyan-300 border border-cyan-800">
-                  v{selectedVersionNum}
-                </span>
-                <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-950 text-emerald-400 border border-emerald-800 flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> Single Source Synced
+                  Prep Roadmap
                 </span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                {sanitizeUIString(profile?.target_role || "Machine Learning Engineer")}
+                {sanitizeUIString(profile?.target_role || "Your Study Plan")}
               </h1>
               <p className="text-xs sm:text-sm text-slate-300 mt-1 flex flex-wrap items-center gap-3">
-                <span>Target: <strong className="text-white">{sanitizeUIString(profile?.target_company || "Google")}</strong></span>
-                <span>•</span>
+                {profile?.target_company && (
+                  <>
+                    <span>Target: <strong className="text-white">{sanitizeUIString(profile.target_company)}</strong></span>
+                    <span>•</span>
+                  </>
+                )}
                 <span className="text-amber-400 font-bold">⏳ {daysLeft} Days to Interview</span>
                 <span>•</span>
                 <span className="text-cyan-400 font-medium">⚡ Pace: {dailyBudgetMinutes} min/day</span>
@@ -473,14 +471,11 @@ export default function RoadmapTab({ onNavigateTab }) {
             </div>
           </div>
 
-          {/* ── 2. DISTINCTLY SEPARATED PROGRESS METRICS WITH WORKING PROGRESS BARS (Acceptance Test 3 & 4) ── */}
+          {/* ── 2. PROGRESS METRICS ── */}
           <div className="mt-6 pt-5 border-t border-slate-800/80 space-y-3">
             <div className="flex justify-between items-center text-xs">
               <span className="text-slate-300 font-bold uppercase tracking-wider">
-                Verifiable Competency Progression (Separated Dimensions)
-              </span>
-              <span className="text-slate-400 text-[11px]">
-                Rule R3: Marking a block DONE never changes proficiency. Only graded evidence counts.
+                Your Progress
               </span>
             </div>
 
@@ -532,7 +527,8 @@ export default function RoadmapTab({ onNavigateTab }) {
           </div>
         </div>
 
-        {/* ── 3. VERSION HISTORY DROPDOWN & MACHINE-READABLE DIFF VIEWER (Section 8.7) ── */}
+        {/* ── 3. PLAN VERSION HISTORY (shown only when multiple versions exist) ── */}
+        {displayVersions.length > 1 && (
         <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Plan Version:</span>
@@ -547,9 +543,6 @@ export default function RoadmapTab({ onNavigateTab }) {
                 </option>
               ))}
             </select>
-            <p className="text-xs text-slate-300 italic hidden sm:block">
-              "Trigger: {currentVersionObj?.trigger || 'INITIAL_CURRICULUM'}"
-            </p>
           </div>
 
           <button
@@ -557,9 +550,10 @@ export default function RoadmapTab({ onNavigateTab }) {
             onClick={() => setShowVersionDiff(!showVersionDiff)}
             className="text-xs font-bold text-cyan-400 hover:text-cyan-300 bg-cyan-950/60 border border-cyan-800/60 px-3 py-1.5 rounded-lg transition self-start md:self-auto"
           >
-            {showVersionDiff ? "Hide Machine Diff ▲" : "View Version Diff (Machine-Readable) ▼"}
+            {showVersionDiff ? "Hide Changes ▲" : "View Plan Changes ▼"}
           </button>
         </div>
+        )}
 
         {/* Expandable Version Diff Details */}
         {showVersionDiff && (

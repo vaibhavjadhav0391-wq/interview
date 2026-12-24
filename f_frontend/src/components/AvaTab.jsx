@@ -3704,27 +3704,12 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
                 </div>
               )}
 
-              {/* EMAIL REPORT ERROR/SUCCESS FEEDBACK */}
-              {emailState.error && (
-                <div style={{ background: "#fef2f2", border: "1px solid #fecaca", borderRadius: "10px", padding: "10px 14px", marginBottom: "14px", fontSize: "12px", color: "#dc2626", textAlign: "left" }}>
-                  Email delivery failed: {emailState.error}
-                </div>
-              )}
-              {emailState.sent && (
-                <div style={{ background: "#ecfdf5", border: "1px solid #a7f3d0", borderRadius: "10px", padding: "10px 14px", marginBottom: "14px", fontSize: "12px", color: "#059669", textAlign: "left" }}>
-                  Report sent successfully via HTTP email provider.
-                </div>
-              )}
-
               <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" }}>
                 <button type="button" onClick={resetSessionToSetup} style={{ padding: "12px 22px", borderRadius: "12px", background: "#f1f5f9", border: "1px solid #cbd5e1", color: "#0f172a", fontWeight: 800, cursor: "pointer" }}>
                   Practice Another
                 </button>
                 <button type="button" onClick={downloadPDFReport} style={{ padding: "12px 24px", borderRadius: "12px", background: "linear-gradient(135deg,#6d28d9,#7c3aed)", border: "none", color: "#fff", fontWeight: 800, cursor: "pointer", boxShadow: "0 4px 14px rgba(109,40,217,0.28)" }}>
                   📄 Download PDF Report
-                </button>
-                <button type="button" onClick={sendReportByEmail} disabled={emailState.sending} style={{ padding: "12px 20px", borderRadius: "12px", background: "#ffffff", border: "1px solid #cbd5e1", color: "#0f172a", fontWeight: 700, cursor: "pointer" }}>
-                  {emailState.sending ? "Sending Email..." : "✉️ Email Report"}
                 </button>
               </div>
 
