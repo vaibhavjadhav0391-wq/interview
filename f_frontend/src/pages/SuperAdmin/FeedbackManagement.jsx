@@ -434,14 +434,14 @@ export default function FeedbackManagement() {
                   <tr key={fb.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)', transition: 'background 0.15s ease' }}>
                     <td style={{ padding: '12px 10px', fontWeight: 800, color: '#a78bfa' }}>{fb.id}</td>
                     <td style={{ padding: '12px 10px', color: '#94a3b8' }}>{fb.created_at ? fb.created_at.split(' ')[0] : ''}</td>
-                    <td style={{ padding: '12px 10px', fontWeight: 700, color: '#fff' }}>{fb.submitter_name}</td>
+                    <td style={{ padding: '12px 10px', fontWeight: 700, color: '#0f172a' }}>{fb.submitter_name}</td>
                     <td style={{ padding: '12px 10px' }}>
-                      <span style={{ fontSize: '10px', padding: '2px 8px', borderRadius: '4px', background: fb.submitted_by_role === 'Organization Admin' ? 'rgba(124,79,224,0.15)' : 'rgba(109,40,217,0.15)', color: fb.submitted_by_role === 'Organization Admin' ? '#c084fc' : '#6d28d9', fontWeight: 800 }}>
+                      <span style={{ fontSize: '10px', padding: '2px 8px', borderRadius: '4px', background: fb.submitted_by_role === 'Organization Admin' ? 'rgba(124,79,224,0.15)' : 'rgba(109,40,217,0.15)', color: fb.submitted_by_role === 'Organization Admin' ? '#7c3aed' : '#6d28d9', fontWeight: 800 }}>
                         {fb.submitted_by_role}
                       </span>
                     </td>
-                    <td style={{ padding: '12px 10px', color: '#cbd5e1' }}>{fb.organization_name}</td>
-                    <td style={{ padding: '12px 10px', fontWeight: 700, color: '#e2e8f0' }}>{fb.category}</td>
+                    <td style={{ padding: '12px 10px', color: '#475569' }}>{fb.organization_name}</td>
+                    <td style={{ padding: '12px 10px', fontWeight: 700, color: '#334155' }}>{fb.category}</td>
                     <td style={{ padding: '12px 10px', color: '#f59e0b', fontWeight: 800 }}>{fb.rating} ⭐</td>
                     
                     {/* PRIORITY WITH COLOR */}
@@ -458,7 +458,7 @@ export default function FeedbackManagement() {
                       </span>
                     </td>
 
-                    <td style={{ padding: '12px 10px', fontWeight: 700, color: '#fff', maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <td style={{ padding: '12px 10px', fontWeight: 700, color: '#0f172a', maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {fb.subject}
                     </td>
 
@@ -466,7 +466,7 @@ export default function FeedbackManagement() {
                       <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end' }}>
                         <button
                           onClick={() => openDetail(fb.id)}
-                          style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', padding: '4px 10px', borderRadius: '6px', fontSize: '11px', cursor: 'pointer' }}
+                          style={{ background: '#f1f5f9', border: '1px solid #cbd5e1', color: '#0f172a', padding: '4px 10px', borderRadius: '6px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}
                         >
                           👁 Details
                         </button>

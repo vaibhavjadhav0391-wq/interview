@@ -24,7 +24,6 @@ export default function Sidebar({ activeTab, setActiveTab, isCollapsed, setIsCol
     { id: 'reports', label: 'Reports', icon: '📄' },
     { id: 'analytics', label: 'Analytics', icon: '📈' },
     { id: 'announcements', label: 'Announcements', icon: '📢' },
-    { id: 'support', label: 'Support Chat', icon: '💬', badge: unreadCount },
     { id: 'organization', label: 'Organization Profile', icon: '🏢' },
     { id: 'subscription', label: 'Subscription', icon: '👑' },
     { id: 'settings', label: 'Settings', icon: '⚙️' }
