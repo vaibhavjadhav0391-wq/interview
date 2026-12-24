@@ -83,12 +83,14 @@ export default function Login() {
 
   /* ── Google SDK ── */
   useEffect(() => {
-    const s = document.createElement("script");
-    s.src = "https://accounts.google.com/gsi/client";
-    s.async = true; s.defer = true;
-    document.body.appendChild(s);
-
-  return () => document.body.removeChild(s);
+    const src = "https://accounts.google.com/gsi/client";
+    if (!document.querySelector(`script[src="${src}"]`)) {
+      const s = document.createElement("script");
+      s.src = src;
+      s.async = true;
+      s.defer = true;
+      document.head.appendChild(s);
+    }
   }, []);
 
   /* ── helpers ── */
@@ -177,10 +179,34 @@ export default function Login() {
     finally { setGoogleLoading(false); }
   };
 
-  const handleGoogleLogin = () => {
+  const handleGoogleLogin = async () => {
     if (googleLoading) return;
-    if (!window.google) { msg("Google SDK not loaded yet."); return; }
     if (!GOOGLE_CLIENT_ID) { msg("Google Client ID not configured."); return; }
+
+    // Ensure the GSI script tag exists and wait briefly if it is still loading
+    const src = "https://accounts.google.com/gsi/client";
+    if (!window.google?.accounts?.id) {
+      if (!document.querySelector(`script[src="${src}"]`)) {
+        const s = document.createElement("script");
+        s.src = src;
+        s.async = true;
+        s.defer = true;
+        document.head.appendChild(s);
+      }
+      setGoogleLoading(true);
+      setMessage({ text: "", type: "" });
+      const started = Date.now();
+      while (!window.google?.accounts?.id && Date.now() - started < 4000) {
+        await new Promise((r) => setTimeout(r, 150));
+      }
+      setGoogleLoading(false);
+    }
+
+    if (!window.google?.accounts?.id) {
+      msg("Google Sign-In failed to load. Please refresh the page and try again.");
+      return;
+    }
+
     try {
       if (!googleInitRef.current) {
         window.google.accounts.id.initialize({
@@ -488,22 +514,26 @@ export default function Login() {
   // ─── MAIN AUTH SWITCH VIEW (LOGIN / SIGNUP) ──────────────────────────────────
   if (screen === "login" || screen === "signup") {
     return (
-      <AuthSwitch
-        isSignUp={screen === "signup"}
-        onToggleMode={(signUp) => {
-          setMessage({ text: "", type: "" });
-          setScreen(signUp ? "signup" : "login");
-        }}
-        formData={formData}
-        onChange={handleChange}
-        onSignIn={handleLogin}
-        onSignUp={handleSignup}
-        onGoogleLogin={handleGoogleLogin}
-        onAdminLogin={() => navigate("/admin/login")}
-        onSuperAdminLogin={() => navigate("/superadmin/login")}
-        loading={isLoading}
-        message={message}
-      />
+      <>
+        <div id="google-btn-hidden" style={{ display: "none" }} />
+        <AuthSwitch
+          isSignUp={screen === "signup"}
+          onToggleMode={(signUp) => {
+            setMessage({ text: "", type: "" });
+            setScreen(signUp ? "signup" : "login");
+          }}
+          formData={formData}
+          onChange={handleChange}
+          onSignIn={handleLogin}
+          onSignUp={handleSignup}
+          onGoogleLogin={handleGoogleLogin}
+          onAdminLogin={() => navigate("/admin/login")}
+          onSuperAdminLogin={() => navigate("/superadmin/login")}
+          loading={isLoading}
+          googleLoading={googleLoading}
+          message={message}
+        />
+      </>
     );
   }
 

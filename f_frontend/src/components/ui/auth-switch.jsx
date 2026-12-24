@@ -12,6 +12,7 @@ export default function AuthSwitch({
   onAdminLogin,
   onSuperAdminLogin,
   loading = false,
+  googleLoading = false,
   message = null,
 }) {
   return (
@@ -440,9 +441,9 @@ export default function AuthSwitch({
               </button>
 
               <p style={{ fontSize: "12.5px", color: "#64748b", margin: "8px 0 4px" }}>Or continue with Google</p>
-              <button type="button" onClick={onGoogleLogin} className="google-btn">
+              <button type="button" onClick={onGoogleLogin} disabled={googleLoading} className="google-btn">
                 <GoogleIcon />
-                <span>Sign in with Google</span>
+                <span>{googleLoading ? "Connecting Google..." : "Sign in with Google"}</span>
               </button>
             </form>
 
@@ -503,9 +504,9 @@ export default function AuthSwitch({
               </button>
 
               <p style={{ fontSize: "12.5px", color: "#64748b", margin: "8px 0 4px" }}>Or continue with Google</p>
-              <button type="button" onClick={onGoogleLogin} className="google-btn">
+              <button type="button" onClick={onGoogleLogin} disabled={googleLoading} className="google-btn">
                 <GoogleIcon />
-                <span>Sign up with Google</span>
+                <span>{googleLoading ? "Connecting Google..." : "Sign up with Google"}</span>
               </button>
             </form>
           </div>
