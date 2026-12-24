@@ -62,11 +62,14 @@ export default function Reports() {
     }
   };
 
-  const filteredStudents = (reportsData?.students || []).filter(s =>
-    s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    s.roll_number.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    s.email.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredStudents = (reportsData?.students || []).filter(s => {
+    const q = searchQuery.toLowerCase();
+    return (
+      String(s?.name || '').toLowerCase().includes(q) ||
+      String(s?.roll_number || '').toLowerCase().includes(q) ||
+      String(s?.email || '').toLowerCase().includes(q)
+    );
+  });
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
@@ -347,15 +350,6 @@ export default function Reports() {
                 style={{ background: "linear-gradient(135deg, #6d28d9, #7c3aed)", border: "none", fontWeight: 800 }}
               >
                 📈 Download CSV Dataset
-              </button>
-
-              <button 
-                className="btn btn-ghost" 
-                onClick={() => handleGenerate("email")}
-                disabled={exportingFormat === "email"}
-                style={{ color: "#a855f7", fontWeight: 800 }}
-              >
-                📧 Email Report to HOD
               </button>
             </div>
 

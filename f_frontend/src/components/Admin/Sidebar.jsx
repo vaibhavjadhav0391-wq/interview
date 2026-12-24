@@ -21,8 +21,6 @@ export default function Sidebar({ activeTab, setActiveTab, isCollapsed, setIsCol
     { id: 'dashboard', label: 'Dashboard', icon: '📊' },
     { id: 'students', label: 'Students', icon: '🎓' },
     { id: 'interviews', label: 'AI Interviews', icon: '🎤' },
-    { id: 'coding', label: 'Coding Tests', icon: '💻' },
-    { id: 'qbank', label: 'Question Bank', icon: '📚' },
     { id: 'reports', label: 'Reports', icon: '📄' },
     { id: 'analytics', label: 'Analytics', icon: '📈' },
     { id: 'announcements', label: 'Announcements', icon: '📢' },
