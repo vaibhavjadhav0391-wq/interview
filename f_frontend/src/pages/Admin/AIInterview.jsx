@@ -6,6 +6,7 @@ export default function AIInterview() {
   const [orgStudents, setOrgStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showScheduleModal, setShowScheduleModal] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   
   // Multi-Candidate selection state
   const [selectedStudentIds, setSelectedStudentIds] = useState([]);
@@ -65,6 +66,7 @@ export default function AIInterview() {
 
   const handleSchedule = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     if (selectedStudentIds.length === 0) {
       alert("Please select at least one candidate from your organization.");
       return;
@@ -79,6 +81,7 @@ export default function AIInterview() {
       };
     });
 
+    setSubmitting(true);
     try {
       await createAdminInterview({
         ...newIv,
@@ -89,6 +92,8 @@ export default function AIInterview() {
       fetchData();
     } catch (e) {
       alert("Failed to schedule interview");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -297,8 +302,8 @@ export default function AIInterview() {
 
               <div style={{ display: "flex", gap: "10px", justifyContent: "flex-end", marginTop: "12px" }}>
                 <button type="button" className="btn btn-ghost" onClick={() => setShowScheduleModal(false)}>Cancel</button>
-                <button type="submit" className="btn btn-primary" style={{ background: "linear-gradient(135deg, #7c3aed, #6d28d9)", border: "none", fontWeight: 800 }}>
-                  Schedule Interview ({selectedStudentIds.length})
+                <button type="submit" disabled={submitting} className="btn btn-primary" style={{ background: "linear-gradient(135deg, #7c3aed, #6d28d9)", border: "none", fontWeight: 800, opacity: submitting ? 0.7 : 1 }}>
+                  {submitting ? "Scheduling..." : `Schedule Interview (${selectedStudentIds.length})`}
                 </button>
               </div>
             </form>

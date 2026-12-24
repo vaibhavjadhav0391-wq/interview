@@ -6,39 +6,11 @@ import journeyHikerImg from '../assets/journey-hiker.jpg';
 import { intelligenceAPI } from '../services/intelligenceAPI';
 import { sanitizeUIString } from '../utils/templateGuard';
 
-export default function DashboardTab({ setActiveTab, onOpenReport = null, user = {}, history = [], userStats = null, scheduledInterviews = [] }) {
+export default function DashboardTab({ setActiveTab, onOpenReport = null, user = {}, history = [], userStats = null }) {
   const { isSunrise } = usePrepFlyTheme();
   const userName = sanitizeUIString(user?.full_name || user?.name || "Anushka", "Candidate");
 
   const [unifiedReadiness, setUnifiedReadiness] = useState(null);
-  const [nowMs, setNowMs] = useState(Date.now());
-
-  const upcomingScheduled = (Array.isArray(scheduledInterviews) ? scheduledInterviews : [])
-    .filter((iv) => iv && String(iv.status || "").toLowerCase() !== "completed")
-    .sort((a, b) => new Date(a.scheduled_at || a.scheduled_date || 0).getTime() - new Date(b.scheduled_at || b.scheduled_date || 0).getTime())[0] || null;
-
-  useEffect(() => {
-    if (!upcomingScheduled) return;
-    const t = setInterval(() => setNowMs(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, [upcomingScheduled?.id]);
-
-  const formatCountdown = (isoStr) => {
-    if (!isoStr) return { live: false, text: "Scheduled" };
-    const diff = new Date(isoStr).getTime() - nowMs;
-    if (Number.isNaN(diff)) return { live: false, text: "Scheduled" };
-    if (diff <= 0) return { live: true, text: "LIVE NOW" };
-    const totalSec = Math.floor(diff / 1000);
-    const d = Math.floor(totalSec / 86400);
-    const h = Math.floor((totalSec % 86400) / 3600);
-    const m = Math.floor((totalSec % 3600) / 60);
-    const s = totalSec % 60;
-    const pad = (n) => String(n).padStart(2, "0");
-    return {
-      live: false,
-      text: d > 0 ? `${d}d ${pad(h)}h ${pad(m)}m ${pad(s)}s` : `${pad(h)}h ${pad(m)}m ${pad(s)}s`
-    };
-  };
 
   useEffect(() => {
     let isMounted = true;
@@ -315,69 +287,6 @@ export default function DashboardTab({ setActiveTab, onOpenReport = null, user =
   return (
     <div id="page-dashboard" className="page active" role="tabpanel">
       <div className="container">
-        {upcomingScheduled && (() => {
-          const cd = formatCountdown(upcomingScheduled.scheduled_at || upcomingScheduled.scheduled_date);
-          return (
-            <div style={{
-              background: cd.live
-                ? "linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%)"
-                : "linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%)",
-              border: cd.live ? "1.5px solid #10b981" : "1.5px solid #a78bfa",
-              borderRadius: "16px",
-              padding: "16px 20px",
-              marginBottom: "18px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              flexWrap: "wrap",
-              gap: "12px",
-              boxShadow: "0 6px 20px rgba(109,40,217,0.08)"
-            }}>
-              <div>
-                <div style={{ fontSize: "10.5px", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.7px", color: cd.live ? "#047857" : "#6d28d9" }}>
-                  {cd.live ? "● Scheduled Interview is Live" : "Upcoming Scheduled Interview"}
-                </div>
-                <div style={{ fontSize: "16px", fontWeight: 800, color: "#0f172a", marginTop: "2px" }}>
-                  {upcomingScheduled.title || "AI Technical Interview"}
-                </div>
-                <div style={{ fontSize: "12px", color: "#475569", marginTop: "2px" }}>
-                  {upcomingScheduled.category || "Technical"} · {upcomingScheduled.difficulty || "Medium"} · {upcomingScheduled.scheduled_date}
-                </div>
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
-                <div style={{
-                  fontFamily: "monospace",
-                  fontSize: "18px",
-                  fontWeight: 900,
-                  padding: "8px 14px",
-                  borderRadius: "10px",
-                  background: cd.live ? "#059669" : "#ffffff",
-                  color: cd.live ? "#ffffff" : "#5b21b6",
-                  border: cd.live ? "none" : "1px solid #ddd6fe",
-                  letterSpacing: "1px"
-                }}>
-                  {cd.live ? "LIVE NOW" : `⏱ ${cd.text}`}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('ava')}
-                  style={{
-                    padding: "10px 18px",
-                    borderRadius: "10px",
-                    background: "linear-gradient(135deg, #6d28d9, #7c3aed)",
-                    color: "#ffffff",
-                    border: "none",
-                    fontWeight: 800,
-                    fontSize: "13px",
-                    cursor: "pointer"
-                  }}
-                >
-                  Start Interview →
-                </button>
-              </div>
-            </div>
-          );
-        })()}
 
         {isSunrise ? (
           <>

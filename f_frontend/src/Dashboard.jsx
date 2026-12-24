@@ -17,6 +17,7 @@ import ProgressDashboard from "./components/Intelligence/ProgressDashboard";
 import JobPreparationTab from "./components/Intelligence/JobPreparationTab";
 import AchievementsTab from "./components/Intelligence/AchievementsTab";
 import ErrorBoundary from "./components/ErrorBoundary";
+import ScheduledInterviewBanner from "./components/ScheduledInterviewBanner";
 import "./components/Intelligence/intelligence.css";
 import { BACKEND_URL } from "./config/apiConfig";
 
@@ -385,6 +386,11 @@ export default function Dashboard() {
       }
     } else if (notif.type === "system" || notif.type === "announcement") {
       setActiveAnnouncement(notif);
+    } else if (
+      notif.target_group === "Scheduled Interview" ||
+      String(notif.title || "").toLowerCase().includes("interview scheduled")
+    ) {
+      handleTabChange("ava");
     } else if (notif.type) {
       const validTabs = ["dashboard", "coding", "resume", "ava", "interviews", "analytics", "profile", "achievements", "roadmap", "jobs"];
       if (validTabs.includes(notif.type)) {
@@ -778,6 +784,12 @@ export default function Dashboard() {
             <main className="pf-body-surface">
               <div className="pf-body-inner">
                 <ErrorBoundary key={activeTab} onReset={() => handleTabChange("dashboard")}>
+                {(activeTab === "dashboard" || activeTab === "interviews") && (
+                  <ScheduledInterviewBanner
+                    scheduledInterviews={scheduledInterviews}
+                    onStartInterview={() => handleTabChange("ava")}
+                  />
+                )}
                 {activeTab === "dashboard" && (
                   <DashboardTab
                     setActiveTab={handleTabChange}
