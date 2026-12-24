@@ -131,7 +131,15 @@ class AchievementService:
         Returns all achievement definitions paired with user unlock status,
         unlocked timestamps, and current numeric progress towards each goal.
         """
-        supabase = supabase_client or get_supabase_client()
+        supabase = supabase_client
+        if supabase is None:
+            try:
+                from flask import current_app
+                supabase = current_app.config.get("SUPABASE_CLIENT")
+            except Exception:
+                supabase = None
+        if supabase is None:
+            supabase = get_supabase_client()
 
         # Fetch definitions (fallback to built-in defaults if table is empty)
         definitions = []
@@ -330,7 +338,15 @@ class AchievementService:
         supabase_client=None
     ) -> Dict[str, Any]:
         """Marks achievement reward as claimed and awards points."""
-        supabase = supabase_client or get_supabase_client()
+        supabase = supabase_client
+        if supabase is None:
+            try:
+                from flask import current_app
+                supabase = current_app.config.get("SUPABASE_CLIENT")
+            except Exception:
+                supabase = None
+        if supabase is None:
+            supabase = get_supabase_client()
         res = supabase.table("user_achievements").select("*").eq("user_id", user_id).eq("achievement_id", achievement_id).execute()
         if not res or not res.data:
             raise ValueError(f"Achievement not unlocked: {achievement_id}")

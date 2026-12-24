@@ -8,9 +8,10 @@ Exposes endpoints for:
 5. Shared Event Pipeline
 """
 
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, current_app
 from datetime import datetime, timezone
 import json
+import os
 import uuid
 import logging
 
@@ -25,6 +26,31 @@ from services.job_readiness_engine import JobReadinessEngine
 from local_supabase import get_supabase_client
 
 career_intelligence_bp = Blueprint("career_intelligence", __name__, url_prefix="/api/intelligence")
+
+
+def _get_live_supabase():
+    """Return the real Cloud Supabase client registered by app.py, falling back to local mock in tests."""
+    try:
+        client = current_app.config.get("SUPABASE_CLIENT")
+        if client is not None:
+            return client
+    except RuntimeError:
+        pass
+    sb_url = (os.getenv("SUPABASE_URL") or "").strip()
+    sb_key = (
+        os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+        or os.getenv("SUPABASE_SERVICE_KEY")
+        or os.getenv("SUPABASE_SECRET_KEY")
+        or os.getenv("SUPABASE_KEY")
+        or ""
+    ).strip()
+    if sb_url and sb_key and "supabase.co" in sb_url:
+        try:
+            from supabase import create_client
+            return create_client(sb_url, sb_key)
+        except Exception as exc:
+            logger.warning("Could not create live Supabase client: %s", exc)
+    return get_supabase_client()
 
 
 def _resolve_user_id(data: dict = None) -> str:
@@ -266,7 +292,9 @@ def get_user_achievements():
     user_id = _resolve_user_id()
 
     try:
-        achievements_data = AchievementService.get_user_achievements_with_progress(user_id)
+        achievements_data = AchievementService.get_user_achievements_with_progress(
+            user_id, supabase_client=_get_live_supabase()
+        )
         return jsonify({"success": True, "data": achievements_data}), 200
     except Exception as ex:
         return jsonify({"error": f"Failed to fetch achievements: {str(ex)}"}), 500
@@ -279,7 +307,11 @@ def claim_achievement_reward(achievement_id):
     user_id = _resolve_user_id(data)
 
     try:
-        claim_result = AchievementService.claim_achievement_reward(user_id=user_id, achievement_id=achievement_id)
+        claim_result = AchievementService.claim_achievement_reward(
+            user_id=user_id,
+            achievement_id=achievement_id,
+            supabase_client=_get_live_supabase(),
+        )
         return jsonify({"success": True, "data": claim_result}), 200
     except ValueError as ve:
         return jsonify({"error": str(ve)}), 400

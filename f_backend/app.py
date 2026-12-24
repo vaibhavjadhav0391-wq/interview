@@ -651,6 +651,7 @@ class RealBuilderWrapper:
             raise e
 
 supabase = SupabaseFallbackClient(SUPABASE_URL, SUPABASE_KEY)
+app.config["SUPABASE_CLIENT"] = supabase
 
 try:
     from services.schema_check_service import verify_database_schema
