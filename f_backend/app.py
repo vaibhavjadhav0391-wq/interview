@@ -8471,16 +8471,47 @@ def admin_interviews():
             if s_id or s_name:
                 assigned_students = [{"student_id": s_id, "student_name": s_name}]
 
+        raw_date = str(data.get("scheduled_date") or datetime.utcnow().strftime("%Y-%m-%d")).strip()
+        raw_time = str(data.get("scheduled_time") or "").strip()
+        scheduled_str = f"{raw_date} {raw_time}".strip() if (raw_time and " " not in raw_date and "T" not in raw_date) else raw_date
+        iv_title = str(data.get("title") or "AI Technical Assessment").strip()
+        iv_cat = str(data.get("category") or "Full Stack").strip()
+        iv_diff = str(data.get("difficulty") or "Medium").strip()
+
+        roster_by_id = {}
+        try:
+            for r in _get_org_roster(org_id):
+                if r.get("id"):
+                    roster_by_id[str(r["id"])] = r
+        except Exception:
+            pass
+
         created_interviews = []
         for st in assigned_students:
-            s_id = st.get("student_id")
-            s_name = st.get("student_name")
+            s_id = str(st.get("student_id") or "").strip() or None
+            s_name = str(st.get("student_name") or "").strip()
+            s_email = str(st.get("email") or "").strip().lower()
+
+            if s_id and s_id in roster_by_id:
+                s_name = s_name or roster_by_id[s_id].get("name") or ""
+                s_email = s_email or str(roster_by_id[s_id].get("email") or "").strip().lower()
 
             if s_id and not s_name:
                 try:
-                    s_res = supabase.table("students").select("name").eq("id", s_id).eq("organization_id", org_id).execute()
+                    s_res = supabase.table("students").select("name, email").eq("id", s_id).eq("organization_id", org_id).execute()
                     if s_res and s_res.data:
-                        s_name = s_res.data[0].get("name")
+                        s_name = s_res.data[0].get("name") or ""
+                        s_email = s_email or str(s_res.data[0].get("email") or "").strip().lower()
+                except Exception:
+                    pass
+
+            # Resolve real users.id so student receives notification & sees the countdown timer
+            resolved_uid = s_id
+            if s_email:
+                try:
+                    u_res = supabase.table("users").select("id").eq("email", s_email).limit(1).execute()
+                    if u_res and u_res.data:
+                        resolved_uid = str(u_res.data[0].get("id"))
                 except Exception:
                     pass
 
@@ -8488,18 +8519,18 @@ def admin_interviews():
             new_iv = {
                 "id": test_id,
                 "organization_id": org_id,
-                "title": data.get("title", "AI Technical Assessment"),
-                "category": data.get("category", "Full Stack"),
-                "difficulty": data.get("difficulty", "Medium"),
+                "title": iv_title,
+                "category": iv_cat,
+                "difficulty": iv_diff,
                 "questions_count": int(data.get("questions_count", 5)),
-                "student_id": s_id,
+                "student_id": resolved_uid or s_id,
                 "student_name": s_name or "Enrolled Candidate",
-                "scheduled_date": data.get("scheduled_date", datetime.utcnow().strftime("%Y-%m-%d")),
+                "scheduled_date": scheduled_str,
                 "status": "Scheduled",
-                "overall_score": round(random.uniform(8.0, 9.5), 1),
-                "comm_score": round(random.uniform(8.0, 9.2), 1),
-                "tech_score": round(random.uniform(8.2, 9.5), 1),
-                "confidence_score": round(random.uniform(8.0, 9.4), 1),
+                "overall_score": None,
+                "comm_score": None,
+                "tech_score": None,
+                "confidence_score": None,
                 "created_at": datetime.utcnow().isoformat()
             }
             try:
@@ -8508,19 +8539,19 @@ def admin_interviews():
                 print("Insert admin interview notice:", e)
             created_interviews.append(new_iv)
 
-        if created_interviews:
-            first_iv = created_interviews[0]
+            # Targeted notification for each selected student
             notif_item = {
                 "id": f"notif_{uuid.uuid4().hex[:8]}",
                 "sender_type": "ADMIN",
                 "sender_name": "Organization Admin",
                 "organization_id": org_id,
-                "target_group": "All Students",
-                "title": f"🎙️ New AI Interview Scheduled: {first_iv.get('title', 'AI Technical Assessment')}",
-                "message": f"An AI Interview session has been scheduled for {first_iv.get('student_name', 'you')}. Date: {first_iv.get('scheduled_date')}.",
+                "user_id": resolved_uid or s_id,
+                "target_group": "Scheduled Interview",
+                "title": f"Interview Scheduled: {iv_title}",
+                "message": f"{iv_cat} ({iv_diff}) scheduled for {scheduled_str}. Open Dashboard to see the live countdown timer.",
                 "target_dept": "All",
                 "target_sem": "All",
-                "created_at": datetime.utcnow().strftime("%Y-%m-%d %H:%M"),
+                "created_at": datetime.utcnow().isoformat(),
                 "read": 0
             }
             _push_notification(notif_item)
@@ -8529,36 +8560,38 @@ def admin_interviews():
 
     interviews = []
     try:
-        res = supabase.table("admin_interviews").select("*").eq("organization_id", org_id).execute()
+        res = supabase.table("admin_interviews").select("*").eq("organization_id", org_id).order("created_at", desc=True).execute()
         if res and res.data:
             interviews = res.data
     except Exception:
         pass
 
-    # If no interviews in admin_interviews table, construct list using org's real students
-    if not interviews:
+    # Enrich scheduled interviews with real completed session scores (no fake 8.5/8.8/8.9!)
+    if interviews:
         try:
-            std_res = supabase.table("students").select("*").eq("organization_id", org_id).execute()
-            org_students = std_res.data if std_res and hasattr(std_res, "data") and std_res.data else []
-            for idx, s in enumerate(org_students[:3]):
-                interviews.append({
-                    "id": f"iv_{s.get('id')}",
-                    "organization_id": org_id,
-                    "title": f"Technical Mock Assessment #{idx+1}",
-                    "category": "Full Stack",
-                    "difficulty": "Medium",
-                    "questions_count": 5,
-                    "student_id": s.get("id"),
-                    "student_name": s.get("name"),
-                    "scheduled_date": datetime.utcnow().strftime("%Y-%m-%d"),
-                    "status": "Completed",
-                    "overall_score": float(s.get("interview_score") or 8.5),
-                    "comm_score": 8.5,
-                    "tech_score": float(s.get("interview_score") or 8.8),
-                    "confidence_score": 8.9
-                })
+            roster = _get_org_roster(org_id)
+            by_uid = {}
+            by_name = {}
+            for r in roster:
+                if r.get("id"):
+                    by_uid[str(r["id"])] = r
+                if r.get("user_id"):
+                    by_uid[str(r["user_id"])] = r
+                if r.get("name"):
+                    by_name[str(r["name"]).strip().lower()] = r
+            for iv in interviews:
+                match = by_uid.get(str(iv.get("student_id") or "")) or by_name.get(str(iv.get("student_name") or "").strip().lower())
+                if match and match.get("interviews_completed", 0) > 0:
+                    last_at = str(match.get("last_interview_at") or "")
+                    iv_at = str(iv.get("created_at") or "")
+                    if last_at and iv_at and last_at >= iv_at:
+                        score10 = match.get("interview_score")
+                        iv["status"] = "Completed"
+                        if score10 is not None and float(score10) > 0:
+                            iv["overall_score"] = round(float(score10), 1)
+                            iv["tech_score"] = round(float(score10), 1)
         except Exception as e:
-            print("Org students fallback notice:", e)
+            print("Admin interview enrichment notice:", e)
 
     return jsonify(interviews), 200
 
@@ -12320,19 +12353,56 @@ def get_student_scheduled_interviews():
     if not user_payload:
         return jsonify([]), 200
     org_id = user_payload.get("organization_id")
-    if not org_id:
-        return jsonify([]), 200
-        
-    student_id = user_payload.get("sub") or user_payload.get("id")
-    
+    student_uid = str(user_payload.get("sub") or user_payload.get("id") or "").strip()
+    student_email = str(user_payload.get("email") or "").strip().lower()
+
+    match_ids = set()
+    if student_uid:
+        match_ids.add(student_uid)
+
+    # Also resolve student row ID(s) by email & organization membership
+    if student_email:
+        try:
+            s_res = supabase.table("students").select("id, organization_id").eq("email", student_email).execute()
+            for row in (s_res.data or []):
+                if row.get("id"):
+                    match_ids.add(str(row["id"]))
+                if not org_id and row.get("organization_id"):
+                    org_id = row["organization_id"]
+        except Exception:
+            pass
+
+    if not org_id and student_uid:
+        try:
+            u_res = supabase.table("users").select("organization_id").eq("id", student_uid).limit(1).execute()
+            if u_res and u_res.data and u_res.data[0].get("organization_id"):
+                org_id = u_res.data[0]["organization_id"]
+        except Exception:
+            pass
+
     interviews = []
     try:
-        query = supabase.table("admin_interviews").select("*").eq("organization_id", org_id)
-        if student_id:
-            query = query.or_(f"student_id.eq.{student_id},student_id.is.null")
-        res = query.execute()
-        if res and res.data:
-            interviews = res.data
+        q = supabase.table("admin_interviews").select("*").order("created_at", desc=True).limit(50)
+        if org_id:
+            q = q.eq("organization_id", org_id)
+        res = q.execute()
+        for iv in (res.data or []):
+            iv_sid = str(iv.get("student_id") or "").strip()
+            if not iv_sid or iv_sid in match_ids:
+                # Build ISO timestamp in IST (+05:30) for reliable browser countdown timer
+                raw_sd = str(iv.get("scheduled_date") or "").strip()
+                sched_iso = None
+                if raw_sd:
+                    if "T" in raw_sd:
+                        sched_iso = raw_sd if ("+" in raw_sd or raw_sd.endswith("Z")) else f"{raw_sd}+05:30"
+                    elif " " in raw_sd:
+                        dp, tp = raw_sd.split(" ", 1)
+                        tp_clean = tp.strip()[:5] or "09:00"
+                        sched_iso = f"{dp}T{tp_clean}:00+05:30"
+                    else:
+                        sched_iso = f"{raw_sd}T09:00:00+05:30"
+                iv["scheduled_at"] = sched_iso
+                interviews.append(iv)
     except Exception as e:
         print("Student scheduled interviews notice:", e)
 

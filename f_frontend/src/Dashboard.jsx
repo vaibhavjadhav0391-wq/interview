@@ -214,6 +214,7 @@ export default function Dashboard() {
 
   const [profileInitialSubTab, setProfileInitialSubTab] = useState("info");
   const [openReportSessionId, setOpenReportSessionId] = useState(null);
+  const [scheduledInterviews, setScheduledInterviews] = useState([]);
 
   const apiFetch = async (endpoint, options = {}) => {
     const token = localStorage.getItem("access_token");
@@ -295,6 +296,24 @@ export default function Dashboard() {
       console.error("Failed to fetch live notifications:", e);
     }
   }, [user]);
+
+  useEffect(() => {
+    const token = localStorage.getItem("access_token");
+    if (!token) return;
+    const fetchScheduled = async () => {
+      try {
+        const res = await apiFetch('/api/student/scheduled-interviews');
+        if (res.ok) {
+          const data = await res.json();
+          setScheduledInterviews(Array.isArray(data) ? data : []);
+        }
+      } catch (_) {}
+    };
+    fetchScheduled();
+    const ivTimer = setInterval(fetchScheduled, 30000);
+    return () => clearInterval(ivTimer);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?._id, activeTab]);
 
   useEffect(() => {
     fetchLiveNotifications();
@@ -773,6 +792,7 @@ export default function Dashboard() {
                     user={user}
                     history={history}
                     userStats={userStats}
+                    scheduledInterviews={scheduledInterviews}
                   />
                 )}
                 {activeTab === "roadmap" && <RoadmapTab onNavigateTab={(tab) => handleTabChange(tab)} />}

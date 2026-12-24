@@ -11,12 +11,17 @@ export default function AIInterview() {
   const [selectedStudentIds, setSelectedStudentIds] = useState([]);
   const [candidateSearch, setCandidateSearch] = useState('');
 
+  const defaultStartTime = () => {
+    const d = new Date(Date.now() + 30 * 60 * 1000);
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  };
   const [newIv, setNewIv] = useState({
     title: '',
     category: 'Full Stack',
     difficulty: 'Medium',
     questions_count: 5,
-    scheduled_date: new Date().toISOString().split('T')[0]
+    scheduled_date: new Date().toISOString().split('T')[0],
+    scheduled_time: defaultStartTime()
   });
 
   useEffect(() => {
@@ -69,7 +74,8 @@ export default function AIInterview() {
       const s = orgStudents.find(st => st.id === id);
       return {
         student_id: id,
-        student_name: s ? s.name : 'Enrolled Candidate'
+        student_name: s ? s.name : 'Enrolled Candidate',
+        email: s ? (s.email || '') : ''
       };
     });
 
@@ -223,13 +229,13 @@ export default function AIInterview() {
                           key={s.id} 
                           onClick={() => toggleStudentSelection(s.id)}
                           style={{ 
-                            background: isSelected ? "rgba(109,40,217,0.12)" : "rgba(20,29,48,0.7)", 
-                            border: isSelected ? "1px solid #6d28d9" : "1px solid #e5e8f2", 
+                            background: isSelected ? "#f5f3ff" : "#ffffff", 
+                            border: isSelected ? "1.5px solid #6d28d9" : "1px solid #e2e8f0", 
                             borderRadius: "8px", 
-                            padding: "8px 12px", 
+                            padding: "9px 12px", 
                             display: "flex", 
                             alignItems: "center", 
-                            justify: "space-between",
+                            justifyContent: "space-between",
                             cursor: "pointer",
                             transition: "all 0.15s ease"
                           }}
@@ -243,8 +249,8 @@ export default function AIInterview() {
                             />
                             <div>
                               <div style={{ fontWeight: 800, color: "#0f172a", fontSize: "13px" }}>{s.name}</div>
-                              <div style={{ fontSize: "11px", color: "var(--text2)" }}>
-                                {s.roll_number ? `Roll: ${s.roll_number} • ` : ''}{s.department || 'Computer Science'} {s.email ? `(${s.email})` : ''}
+                              <div style={{ fontSize: "11px", color: "#64748b" }}>
+                                {s.roll_number && s.roll_number !== "Not assigned" ? `Roll: ${s.roll_number} • ` : ''}{s.department || 'General'} {s.email ? `(${s.email})` : ''}
                               </div>
                             </div>
                           </div>
@@ -278,9 +284,15 @@ export default function AIInterview() {
                 </div>
               </div>
 
-              <div>
-                <label style={{ display: "block", color: "var(--text2)", marginBottom: "4px", fontWeight: 700 }}>Scheduled Date</label>
-                <input type="date" required value={newIv.scheduled_date} onChange={e => setNewIv({ ...newIv, scheduled_date: e.target.value })} style={{ width: "100%", background: "#f1f5f9", color: "#0f172a", border: "1px solid #cbd5e1", borderRadius: "8px", padding: "8px 12px" }} />
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+                <div>
+                  <label style={{ display: "block", color: "var(--text2)", marginBottom: "4px", fontWeight: 700 }}>Scheduled Date</label>
+                  <input type="date" required value={newIv.scheduled_date} onChange={e => setNewIv({ ...newIv, scheduled_date: e.target.value })} style={{ width: "100%", background: "#f1f5f9", color: "#0f172a", border: "1px solid #cbd5e1", borderRadius: "8px", padding: "8px 12px" }} />
+                </div>
+                <div>
+                  <label style={{ display: "block", color: "var(--text2)", marginBottom: "4px", fontWeight: 700 }}>Scheduled Time</label>
+                  <input type="time" required value={newIv.scheduled_time} onChange={e => setNewIv({ ...newIv, scheduled_time: e.target.value })} style={{ width: "100%", background: "#f1f5f9", color: "#0f172a", border: "1px solid #cbd5e1", borderRadius: "8px", padding: "8px 12px" }} />
+                </div>
               </div>
 
               <div style={{ display: "flex", gap: "10px", justifyContent: "flex-end", marginTop: "12px" }}>
