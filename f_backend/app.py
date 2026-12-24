@@ -9323,30 +9323,30 @@ def admin_reports():
         "technical": avg_tech,
         "communication": avg_comm,
         "confidence": avg_conf,
-        "grammar": min(98, avg_comm + 6),
-        "eye_contact": max(55, avg_conf - 2),
-        "voice_clarity": min(96, avg_comm - 1)
+        "grammar": min(100, avg_comm) if avg_comm > 0 else 0,
+        "eye_contact": min(100, avg_conf) if avg_conf > 0 else 0,
+        "voice_clarity": min(100, avg_comm) if avg_comm > 0 else 0
     }
 
-    # Dynamic Coding Sub-Metrics
+    # Dynamic Coding Sub-Metrics (0 when no coding attempts)
     coding_avg = round(sum(s["coding"] for s in student_matrix) / max(1, total_cand))
     coding_breakdown = {
         "overall_avg": coding_avg,
-        "easy_pass": min(100, coding_avg + 18),
+        "easy_pass": min(100, coding_avg + 10) if coding_avg > 0 else 0,
         "medium_pass": coding_avg,
-        "hard_pass": max(10, coding_avg - 32),
-        "avg_execution_sec": 1.4
+        "hard_pass": max(0, coding_avg - 20) if coding_avg > 0 else 0,
+        "avg_execution_sec": 1.4 if coding_avg > 0 else 0.0
     }
 
-    # Dynamic Weak Subject Areas based on scores
-    dsa_avg = round(sum(s["dsa"] for s in student_matrix) / max(1, total_cand))
-    tech_avg = round(sum(s["technical"] for s in student_matrix) / max(1, total_cand))
+    # Dynamic Weak Subject Areas clamped strictly to 0..100
+    dsa_avg = max(0, min(100, round(sum(s["dsa"] for s in student_matrix) / max(1, total_cand))))
+    tech_avg = max(0, min(100, round(sum(s["technical"] for s in student_matrix) / max(1, total_cand))))
     weak_skills = [
-        {"subject": "Dynamic Programming & Recursion", "fail_rate": max(15, 100 - dsa_avg), "avg_score": dsa_avg, "status": "Critical Gap"},
-        {"subject": "System Design & Scalability", "fail_rate": max(20, 100 - tech_avg + 10), "avg_score": max(30, tech_avg - 10), "status": "High Risk"},
-        {"subject": "Operating Systems & Concurrency", "fail_rate": max(10, 100 - tech_avg - 5), "avg_score": tech_avg, "status": "Moderate Gap"},
-        {"subject": "Computer Networks (TCP/IP & HTTP)", "fail_rate": max(12, 100 - dsa_avg + 5), "avg_score": max(40, dsa_avg - 5), "status": "Critical Gap"},
-        {"subject": "Database Management (DBMS & SQL)", "fail_rate": max(8, 100 - tech_avg - 10), "avg_score": min(95, tech_avg + 10), "status": "Needs Review"}
+        {"subject": "Dynamic Programming & Recursion", "fail_rate": max(0, min(100, 100 - dsa_avg)), "avg_score": dsa_avg, "status": "Critical Gap" if dsa_avg < 60 else "On Track"},
+        {"subject": "System Design & Scalability", "fail_rate": max(0, min(100, 100 - tech_avg)), "avg_score": tech_avg, "status": "High Risk" if tech_avg < 60 else "On Track"},
+        {"subject": "Operating Systems & Concurrency", "fail_rate": max(0, min(100, 100 - tech_avg)), "avg_score": tech_avg, "status": "Moderate Gap" if tech_avg < 70 else "On Track"},
+        {"subject": "Computer Networks (TCP/IP & HTTP)", "fail_rate": max(0, min(100, 100 - dsa_avg)), "avg_score": dsa_avg, "status": "Critical Gap" if dsa_avg < 60 else "On Track"},
+        {"subject": "Database Management (DBMS & SQL)", "fail_rate": max(0, min(100, 100 - tech_avg)), "avg_score": tech_avg, "status": "Needs Review" if tech_avg < 70 else "On Track"}
     ]
 
     # Resume Distribution
@@ -9685,12 +9685,12 @@ def admin_analytics():
             "readiness": readiness
         })
 
-    # Sort top candidates by score
+    # Sort top candidates by real score (no fake 8.0 / 80.0 defaults)
     top_students = sorted(students, key=lambda x: float(x.get("overall_score") or x.get("interview_score") or 0.0), reverse=True)[:5]
-    top_list = [{"name": s.get("name") or "Candidate", "dept": s.get("department") or "CS", "score": float(s.get("overall_score") or s.get("interview_score") or 8.0)} for s in top_students]
+    top_list = [{"name": s.get("name") or "Candidate", "dept": s.get("department") or "General", "score": round(float(s.get("overall_score") or x_iv(s) or 0.0), 1) if False else round(float(s.get("overall_score") or s.get("interview_score") or 0.0), 1)} for s in top_students]
 
-    avg_overall_interview = round(sum(float(s.get("interview_score") or 8.0) for s in students) / max(1, len(students)), 1)
-    avg_overall_coding = round(sum(float(s.get("coding_score") or 80.0) for s in students) / max(1, len(students)), 1)
+    avg_overall_interview = round(sum(float(s.get("interview_score") or 0.0) for s in students) / max(1, len(students)), 1)
+    avg_overall_coding = round(sum(float(s.get("coding_score") or 0.0) for s in students) / max(1, len(students)), 1)
     placement_readiness = min(100, round((avg_overall_interview * 5) + (avg_overall_coding * 0.5)))
 
     monthly_readiness = {
