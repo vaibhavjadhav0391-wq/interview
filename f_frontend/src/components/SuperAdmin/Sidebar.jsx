@@ -10,7 +10,6 @@ export default function Sidebar({ activeTab, setActiveTab, isCollapsed, setIsCol
     { id: 'students', label: 'Students', icon: '🎓' },
     { id: 'subscriptions', label: 'Subscriptions', icon: '👑' },
     { id: 'payments', label: 'Payments', icon: '💳' },
-    { id: 'qbank', label: 'Question Bank', icon: '📚' },
     { id: 'aiconfig', label: 'AI Configuration', icon: '🤖' },
     { id: 'analytics', label: 'Analytics', icon: '📈' },
     { id: 'integrity', label: 'Data Integrity', icon: '⚖️' },

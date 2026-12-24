@@ -290,11 +290,11 @@ export default function Admins() {
             key={t.id}
             onClick={() => setActiveTab(t.id)}
             style={{
-              background: activeTab === t.id ? 'linear-gradient(135deg, #6d28d9, #7c3aed)' : 'rgba(255,255,255,0.04)',
-              border: 'none',
+              background: activeTab === t.id ? 'linear-gradient(135deg, #6d28d9, #7c3aed)' : '#f1f5f9',
+              border: activeTab === t.id ? 'none' : '1px solid #e2e8f0',
               borderRadius: '8px',
               padding: '9px 16px',
-              color: '#fff',
+              color: activeTab === t.id ? '#fff' : '#334155',
               fontSize: '12px',
               fontWeight: 800,
               cursor: 'pointer'
