@@ -840,7 +840,19 @@ export default function Dashboard() {
                     user={user}
                   />
                 )}
-                {activeTab === "analytics" && <ProgressDashboard onNavigateTab={(tab) => handleTabChange(tab)} />}
+                {activeTab === "analytics" && (
+                  <ProgressDashboard
+                    onNavigateTab={(tab) => handleTabChange(tab)}
+                    onOpenReport={(sid) => {
+                      if (sid) {
+                        setOpenReportSessionId(sid);
+                        handleTabChange("ava");
+                      }
+                    }}
+                    history={history}
+                    userStats={userStats}
+                  />
+                )}
                 {activeTab === "jobs" && (
                   <JobPreparationTab
                     user={user}
