@@ -10094,12 +10094,6 @@ def get_admin_student_feedback():
     except Exception as e:
         print("Fetch admin student feedback notice:", e)
 
-    if not feedback_list:
-        feedback_list = [
-            {"id": "fb_101", "student_name": "Aarav Sharma", "organization_id": org_id, "rating": 5, "feedback_text": "Ava's follow-up questions on System Design were extremely realistic!", "category": "System Design", "created_at": "2026-07-20 16:45"},
-            {"id": "fb_102", "student_name": "Ananya Patel", "organization_id": org_id, "rating": 4, "feedback_text": "Great behavioral round practice. Loved the STAR method guidance.", "category": "HR & Behavioral", "created_at": "2026-07-19 11:20"}
-        ]
-
     return jsonify(feedback_list), 200
 
 
