@@ -335,6 +335,15 @@ TOPIC_QUESTION_BANKS = {
         "How do you handle asynchronous background processing and task scheduling in a Python architecture using tools like Celery or asyncio?",
         "What strategies do you use in PostgreSQL to manage concurrent write operations, database transactions, and database migration versioning?"
     ],
+    "JAVA": [
+        "Explain the key differences between JDK, JRE, and JVM in Java, and briefly describe how garbage collection manages heap memory.",
+        "How does HashMap work internally in Java (hashing, collisions, and Java 8+ treeification), and why must equals() and hashCode() be overridden together?",
+        "What is the difference between checked and unchecked exceptions in Java, and how do you decide which one to use in a real application?",
+        "Compare abstract classes and interfaces in Java (including default and static methods in Java 8+). When would you choose one over the other?",
+        "How do you handle multithreading and thread safety in Java? Explain the differences between synchronized, volatile, and ConcurrentHashMap.",
+        "Explain Java Streams (filter, map, reduce) and how they compare with traditional loops for readability and performance.",
+        "How does Spring Boot auto-configuration and dependency injection work when building a REST API in Java?",
+    ],
     "AI_ML": [
         "In Python data processing for ML, what are the primary memory and performance advantages of using NumPy vectorized arrays over native Python lists for matrix operations?",
         "Explain the bias-variance tradeoff in machine learning. How can you detect if an ML model is overfitting during training, and what concrete techniques (such as regularization or data augmentation) mitigate it?",
@@ -381,11 +390,18 @@ def get_curated_fallback_question(*args, **kwargs) -> str:
     prev_clean = [q.lower().strip() for q in previous_questions]
 
     # Select target bank
+    role_l = role.lower()
+    jd_l = job_description.lower()
+    combined_l = f"{role_l} {jd_l}"
     if is_hr_or_non_technical_role(role, job_description):
         bank = TOPIC_QUESTION_BANKS["HR_JOB_DESCRIPTION"]
-    elif role and ("ai" in role.lower() or "machine learning" in role.lower() or "data science" in role.lower() or "ml" in role.lower()):
+    elif re.search(r"\bjava\b", role_l) or (re.search(r"\bjava\b", jd_l) and not re.search(r"\bpython\b", role_l)):
+        bank = TOPIC_QUESTION_BANKS["JAVA"]
+    elif role and (re.search(r"\b(ai|ml|machine learning|data science|deep learning|nlp)\b", role_l)):
         bank = TOPIC_QUESTION_BANKS["AI_ML"]
-    elif role and "python" in role.lower() and "backend" in role.lower():
+    elif role and "python" in role_l and "backend" in role_l:
+        bank = TOPIC_QUESTION_BANKS["PYTHON_BACKEND_JD"]
+    elif re.search(r"\bpython\b", role_l):
         bank = TOPIC_QUESTION_BANKS["PYTHON_BACKEND_JD"]
     else:
         norm_topic = normalize_topic_identifier(category)
@@ -399,6 +415,8 @@ def get_curated_fallback_question(*args, **kwargs) -> str:
             bank = TOPIC_QUESTION_BANKS["SYSTEM_DESIGN"]
         elif "FUNDAMENTAL" in norm_topic:
             bank = TOPIC_QUESTION_BANKS["CS_FUNDAMENTALS"]
+        elif re.search(r"\bjava\b", combined_l):
+            bank = TOPIC_QUESTION_BANKS["JAVA"]
         else:
             bank = TOPIC_QUESTION_BANKS["DSA"]
 

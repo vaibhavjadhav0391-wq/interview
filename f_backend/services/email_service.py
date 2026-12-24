@@ -18,6 +18,7 @@ import socket
 import ssl
 import threading
 import time
+import urllib.error
 import urllib.request
 from contextlib import contextmanager
 from email.mime.multipart import MIMEMultipart
@@ -117,10 +118,22 @@ def _send_via_brevo(to_email: str, subject: str, html_body: str, brevo_api_key: 
         },
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=10) as resp:
-        if resp.status in (200, 201, 202):
-            return True, f"brevo_http_{resp.status}"
-        return False, f"brevo_unexpected_status_{resp.status}"
+    last_err = None
+    for attempt in range(2):
+        try:
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                if resp.status in (200, 201, 202):
+                    return True, f"brevo_http_{resp.status}"
+                return False, f"brevo_unexpected_status_{resp.status}"
+        except (TimeoutError, urllib.error.URLError) as exc:
+            last_err = exc
+            if attempt == 0:
+                time.sleep(1.0)
+                continue
+            raise
+    if last_err:
+        raise last_err
+    return False, "brevo_timeout"
 
 
 def _send_via_resend(to_email: str, subject: str, html_body: str, resend_api_key: str) -> Tuple[bool, str]:

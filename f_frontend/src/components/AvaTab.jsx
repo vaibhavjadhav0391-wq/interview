@@ -376,11 +376,14 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
   const [selectedPersonality, setSelectedPersonality] = useState("professional");
   const [useTextInput, setUseTextInput] = useState(false);
 
-  // Non-Resume Form State - respect candidate's target role (AI/ML Engineer)
-  const candidateTargetRole = safeUser?.target_role || safeUser?.targetRole || safeUser?.role || "AI/ML Engineer";
+  // Non-Resume Form State - avoid injecting account role ("candidate") or hardcoded Python stack
+  const rawUserTarget = safeUser?.target_role || safeUser?.targetRole || "";
+  const candidateTargetRole = ["candidate", "student", "admin", "super_admin", "user"].includes(String(rawUserTarget).trim().toLowerCase())
+    ? ""
+    : String(rawUserTarget).trim();
   const [roleTitle, setRoleTitle] = useState(candidateTargetRole);
-  const [roleTools, setRoleTools] = useState("Python, PyTorch, Scikit-Learn, NumPy, SQL");
-  const [category, setCategory] = useState("AI / Machine Learning");
+  const [roleTools, setRoleTools] = useState("");
+  const [category, setCategory] = useState("Full Stack / Generalist");
   const [difficulty, setDifficulty] = useState("Medium");
 
   const [resumeFile, setResumeFile] = useState(null);
@@ -934,6 +937,14 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
       let activeSessionId = null;
       const resolvedUserId = user?._id || user?.user_id || user?.id || localStorage.getItem("user_id");
 
+      const combinedJd = [
+        roleTools?.trim() ? `Primary Technologies / Skills: ${roleTools.trim()}` : "",
+        jobDescription?.trim() || "",
+      ].filter(Boolean).join("\n");
+      const effectiveRole = (activeMode === "non_resume" && roleTitle.trim())
+        ? roleTitle.trim()
+        : ((selectedType?.name && selectedType.name.toLowerCase() !== "candidate") ? selectedType.name : (roleTitle.trim() || candidateTargetRole || "Software Engineer"));
+
       if (activeMode === "resume" && resumeFile) {
         const authHeaders = localStorage.getItem("access_token")
           ? { "Authorization": "Bearer " + localStorage.getItem("access_token") }
@@ -995,12 +1006,12 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
           method: "POST",
           body: JSON.stringify({
             user_id: localStorage.getItem("access_token") ? null : (resolvedUserId || null),
-            role: roleTitle || ((selectedType?.name || "Technical") + " Software Engineer"),
-            tools: roleTools || "Algorithms, System Design, React, Python",
+            role: effectiveRole,
+            tools: roleTools.trim(),
             experience: "1-3 Years",
-            category: selectedType?.id || category || "Resume",
+            category: category || (selectedType?.id && selectedType.id.toLowerCase() !== "candidate" ? selectedType.id : effectiveRole),
             difficulty: difficulty || "Medium",
-            job_description: jobDescription || "",
+            job_description: combinedJd,
             consent: true
           })
         });
@@ -1024,8 +1035,10 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
 
       setSessionId(activeSessionId);
 
-      const chosenCategory = (activeMode === "non_resume") ? (category || "AI / Machine Learning") : (selectedType?.id || "Resume");
-      const chosenRole = (activeMode === "non_resume" && roleTitle.trim()) ? roleTitle.trim() : (selectedType?.name || candidateTargetRole || "AI/ML Engineer");
+      const chosenCategory = (activeMode === "non_resume")
+        ? (category || roleTools.trim() || effectiveRole)
+        : ((selectedType?.id && selectedType.id.toLowerCase() !== "candidate") ? selectedType.id : "Resume");
+      const chosenRole = effectiveRole;
 
       let startRes = await apiFetch("/start-interview", {
         method: "POST",
@@ -1035,7 +1048,7 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
           role: chosenRole,
           difficulty: difficulty || "Medium",
           personality: selectedPersonality || "professional",
-          job_description: jobDescription || "",
+          job_description: combinedJd,
           idempotency_key: `start_${activeSessionId}`
         })
       });
@@ -1053,7 +1066,7 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
             role: chosenRole,
             difficulty: difficulty || "Medium",
             personality: selectedPersonality || "professional",
-            job_description: jobDescription || "",
+            job_description: combinedJd,
             consent: true,
           })
         });
@@ -1460,8 +1473,12 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
       : null;
 
     try {
-      const chosenCategory = (setupMode === "non_resume") ? (category || "AI / Machine Learning") : (selectedType?.id || "Resume");
-      const chosenRole = (setupMode === "non_resume" && roleTitle.trim()) ? roleTitle.trim() : (selectedType?.name || candidateTargetRole || "AI/ML Engineer");
+      const chosenCategory = (setupMode === "non_resume")
+        ? (category || roleTitle.trim() || "Core CS")
+        : ((selectedType?.id && selectedType.id.toLowerCase() !== "candidate") ? selectedType.id : "Resume");
+      const chosenRole = (setupMode === "non_resume" && roleTitle.trim())
+        ? roleTitle.trim()
+        : ((selectedType?.name && selectedType.name.toLowerCase() !== "candidate") ? selectedType.name : (candidateTargetRole || "Software Engineer"));
       if (!turnIdemKeyRef.current) {
         turnIdemKeyRef.current = `turn_${sessionId}_${questionNumber}_${Date.now()}`;
       }
@@ -1979,7 +1996,7 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
                     type="text"
                     value={roleTitle}
                     onChange={e => setRoleTitle(e.target.value)}
-                    placeholder="e.g. Senior Full Stack Engineer (React, Python, Microservices)"
+                    placeholder="e.g. Java Developer, Full Stack Engineer, Data Analyst"
                     style={{ width: "100%", padding: "12px 14px", borderRadius: "10px", background: "#f8fafc", border: "1px solid #cbd5e1", color: "#0f172a", fontSize: "13px" }}
                   />
                 </div>
@@ -2085,15 +2102,18 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
           </div>
         )}
 
-        {/* ── STEP 3: PRE-INTERVIEW DEVICE CHECK SCREEN ── */}
+        {/* ── STEP 3: SIMPLE INTERVIEW SETUP SCREEN ── */}
         {step === "device_check" && (
-          <div style={{ maxWidth: "960px", margin: "10px auto", background: "#ffffff", border: "1px solid #e5e8f2", borderRadius: "22px", padding: "30px" }}>
-            <div style={{ textAlign: "center", marginBottom: "24px" }}>
-              <h2 style={{ fontSize: "24px", fontWeight: 800, color: "#0f172a" }}>{selectedType?.name || (setupMode === "non_resume" ? roleTitle : "AI Mock")} Interview</h2>
+          <div style={{ maxWidth: "600px", margin: "18px auto", background: "#ffffff", border: "1px solid #e5e8f2", borderRadius: "22px", padding: "32px", boxShadow: "0 8px 30px rgba(15,23,42,0.06)" }}>
+            <div style={{ textAlign: "center", marginBottom: "22px" }}>
+              <h2 style={{ fontSize: "24px", fontWeight: 800, color: "#0f172a" }}>
+                {(() => {
+                  const raw = (setupMode === "non_resume" ? (roleTitle || category) : selectedType?.name) || roleTitle || "AI Mock";
+                  return String(raw).trim().toLowerCase() === "candidate" ? (roleTitle || "AI Mock") : raw;
+                })()} Interview
+              </h2>
               <p style={{ fontSize: "13px", color: "#64748b", marginTop: "4px" }}>
-                {textOnlyMode
-                  ? "Questions appear as text and you type your answers — no camera or mic needed."
-                  : "Enable and test your camera and microphone before joining."}
+                Choose your interviewer style and click Start.
               </p>
             </div>
 
@@ -2110,213 +2130,8 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
               </div>
             )}
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "28px", marginBottom: "32px" }}>
-              {/* Left: Text-Only Ready Card OR Camera Preview */}
-              {textOnlyMode ? (
-                <div style={{ background: "linear-gradient(145deg, #0b1120 0%, #16213e 100%)", border: "1.5px solid rgba(0,229,255,0.35)", borderRadius: "20px", height: "320px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "28px", textAlign: "center", color: "#ffffff" }}>
-                  <img src="/nextround-icon.svg" alt="NextRound" style={{ width: "64px", height: "64px", borderRadius: "16px", marginBottom: "16px", boxShadow: "0 8px 24px rgba(0,229,255,0.28)" }} />
-                  <div style={{ fontSize: "18px", fontWeight: 800, marginBottom: "8px", color: "#ffffff" }}>Text-Only Interview Ready</div>
-                  <div style={{ fontSize: "13px", color: "#cbd5e1", maxWidth: "280px", lineHeight: "1.6", marginBottom: "18px" }}>
-                    Camera and microphone stay completely <strong>OFF</strong>. Ava will show questions as text and you can type your answers comfortably.
-                  </div>
-                  <span style={{ background: "rgba(0,229,255,0.14)", border: "1px solid rgba(0,229,255,0.4)", color: "#00E5FF", fontSize: "11.5px", fontWeight: 700, padding: "6px 14px", borderRadius: "999px" }}>
-                    No Mic · No Camera Required
-                  </span>
-                </div>
-              ) : (
-              <div style={{ background: "#000", border: "1px solid rgba(0,196,167,0.3)", borderRadius: "20px", overflow: "hidden", position: "relative", height: "320px", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <video
-                  ref={videoRefDevice}
-                  autoPlay
-                  playsInline
-                  muted
-                  onLoadedMetadata={(e) => {
-                    e.target.muted = true;
-                  }}
-                  style={{ width: "100%", height: "100%", objectFit: "cover", transform: "scaleX(-1)", display: (cameraOn && hasCameraStream) ? "block" : "none" }}
-                />
-
-                {!cameraOn && (
-                  <div style={{ position: "absolute", inset: 0, background: "#0c1220", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
-                    <div style={{ width: "64px", height: "64px", borderRadius: "50%", background: "linear-gradient(135deg, #00f0c8, #7c3aed)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "24px", fontWeight: 800, marginBottom: "12px" }}>
-                      {safeUser?.name ? safeUser.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) : "ME"}
-                    </div>
-                    <div style={{ fontSize: "14px", fontWeight: 700, color: "#fff" }}>Camera Muted</div>
-                  </div>
-                )}
-
-                {cameraOn && (!hasCameraStream || cameraErrorMsg) && (
-                  <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, #0b1120 0%, #050811 100%)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "20px", textAlign: "center", zIndex: 5 }}>
-                    <div style={{ width: "52px", height: "52px", borderRadius: "50%", background: "rgba(0,196,167,0.12)", border: "1px solid rgba(0,196,167,0.3)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "24px", marginBottom: "12px" }}>
-                      📷
-                    </div>
-                    <div style={{ fontSize: "15px", fontWeight: 800, color: "#fff", marginBottom: "6px" }}>Webcam Access Required</div>
-                    <div style={{ fontSize: "12px", color: "#94a3b8", maxWidth: "260px", marginBottom: "14px", lineHeight: "1.4" }}>
-                      {cameraErrorMsg || "Camera stream is inactive. Please allow browser camera and microphone permissions."}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setupCamera(true)}
-                      style={{ padding: "8px 18px", borderRadius: "20px", background: "linear-gradient(135deg, #00c4a7, #00e5c3)", border: "none", color: "#050811", fontWeight: 800, fontSize: "12px", cursor: "pointer", boxShadow: "0 0 15px rgba(0,196,167,0.3)", display: "flex", alignItems: "center", gap: "6px" }}
-                    >
-                      <span>📹</span>
-                      <span>Allow Camera & Mic</span>
-                    </button>
-                  </div>
-                )}
-
-                {/* Floating Controls */}
-                <div style={{ position: "absolute", bottom: "16px", display: "flex", gap: "12px", background: "rgba(0,0,0,0.6)", backdropFilter: "blur(8px)", padding: "8px 16px", borderRadius: "30px", border: "1px solid rgba(255,255,255,0.15)", zIndex: 10 }}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const next = !cameraOn;
-                      setCameraOn(next);
-                      if (next) {
-                        setupCamera(true);
-                      } else {
-                        if (mediaStreamRef.current) {
-                          mediaStreamRef.current.getVideoTracks().forEach(t => t.enabled = false);
-                        }
-                      }
-                    }}
-                    style={{ background: cameraOn ? "rgba(0,196,167,0.2)" : "rgba(239,68,68,0.2)", border: "none", borderRadius: "50%", width: "40px", height: "40px", color: "#fff", cursor: "pointer" }}
-                    title={cameraOn ? "Mute Camera" : "Unmute Camera"}
-                  >
-                    {cameraOn ? "📷" : "🚫"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const next = !micOn;
-                      setMicOn(next);
-                      if (next) {
-                        const liveA = mediaStreamRef.current?.getAudioTracks().some(t => t.readyState === 'live');
-                        if (!liveA) {
-                          setupCamera(true);
-                        } else {
-                          mediaStreamRef.current.getAudioTracks().forEach(t => t.enabled = true);
-                        }
-                      } else {
-                        if (mediaStreamRef.current) {
-                          mediaStreamRef.current.getAudioTracks().forEach(t => t.enabled = false);
-                        }
-                      }
-                    }}
-                    style={{ background: micOn ? "rgba(0,196,167,0.2)" : "rgba(239,68,68,0.2)", border: "none", borderRadius: "50%", width: "40px", height: "40px", color: "#fff", cursor: "pointer" }}
-                    title={micOn ? "Mute Microphone" : "Unmute Microphone"}
-                  >
-                    {micOn ? "🎙️" : "🔇"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={showDeviceSettings}
-                    style={{ background: "rgba(255,255,255,0.1)", border: "none", borderRadius: "50%", width: "40px", height: "40px", color: "#fff", cursor: "pointer" }}
-                    title="Device Settings"
-                  >
-                    ⚙️
-                  </button>
-                </div>
-              </div>
-              )}
-
-              {/* Right: Checklist */}
-              <div style={{ background: "#f8fafc", border: "1px solid #e5e8f2", borderRadius: "20px", padding: "24px", display: "flex", flexDirection: "column", gap: "16px" }}>
-                {/* Interview Mode Selector: Text-Only vs Voice+Camera */}
-                <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: "14px", padding: "14px" }}>
-                  <div style={{ fontSize: "12px", fontWeight: 800, color: "#0f172a", marginBottom: "8px", textTransform: "uppercase", letterSpacing: "0.5px" }}>
-                    Interview Mode
-                  </div>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setTextOnlyMode(true);
-                        setInputMode("typed");
-                        turnInputModeRef.current = "typed";
-                        setCameraOn(false);
-                        setMicOn(false);
-                      }}
-                      style={{
-                        padding: "10px 8px",
-                        borderRadius: "10px",
-                        border: textOnlyMode ? "2px solid #6d28d9" : "1px solid #cbd5e1",
-                        background: textOnlyMode ? "#f5f3ff" : "#f8fafc",
-                        color: textOnlyMode ? "#5b21b6" : "#475569",
-                        fontWeight: 800,
-                        fontSize: "12px",
-                        cursor: "pointer"
-                      }}
-                    >
-                      Text Only (No Mic/Cam)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setTextOnlyMode(false);
-                        setInputMode("speech");
-                        turnInputModeRef.current = "speech";
-                        setCameraOn(true);
-                        setMicOn(true);
-                      }}
-                      style={{
-                        padding: "10px 8px",
-                        borderRadius: "10px",
-                        border: !textOnlyMode ? "2px solid #6d28d9" : "1px solid #cbd5e1",
-                        background: !textOnlyMode ? "#f5f3ff" : "#f8fafc",
-                        color: !textOnlyMode ? "#5b21b6" : "#475569",
-                        fontWeight: 800,
-                        fontSize: "12px",
-                        cursor: "pointer"
-                      }}
-                    >
-                      Voice + Camera
-                    </button>
-                  </div>
-                  <div style={{ fontSize: "11px", color: "#64748b", marginTop: "6px" }}>
-                    {textOnlyMode
-                      ? "Questions appear as text and you type your answers. Camera & microphone stay OFF."
-                      : "Ava speaks questions aloud and listens to your voice via mic & camera."}
-                  </div>
-                </div>
-
-                {!textOnlyMode && (
-                  <>
-                <h3 style={{ fontSize: "15px", fontWeight: 800, color: "#0f172a" }}>Things to know before starting</h3>
-
-                <div style={{ display: "flex", gap: "12px", alignItems: "flex-start" }}>
-                  <span style={{ fontSize: "20px" }}>🕒</span>
-                  <div>
-                    <div style={{ fontSize: "13px", fontWeight: 800, color: "#0f172a" }}>Expect to spend ~20 minutes</div>
-                    <div style={{ fontSize: "11px", color: "#64748b", marginTop: "2px" }}>Very short interviews may not be considered complete. Please answer thoughtfully.</div>
-                  </div>
-                </div>
-
-                <div style={{ display: "flex", gap: "12px", alignItems: "flex-start" }}>
-                  <span style={{ fontSize: "20px" }}>✋</span>
-                  <div>
-                    <div style={{ fontSize: "13px", fontWeight: 800, color: "#0f172a" }}>Need assistance? Just ask</div>
-                    <div style={{ fontSize: "11px", color: "#64748b", marginTop: "2px" }}>Tell the AI if you need a question repeated or more time.</div>
-                  </div>
-                </div>
-
-                <div style={{ display: "flex", gap: "12px", alignItems: "flex-start" }}>
-                  <span style={{ fontSize: "20px" }}>🔒</span>
-                  <div>
-                    <div style={{ fontSize: "13px", fontWeight: 800, color: "#0f172a" }}>Your data is in your control</div>
-                    <div style={{ fontSize: "11px", color: "#64748b", marginTop: "2px" }}>Your responses are used only to assess your candidacy and are never used to train AI models.</div>
-                  </div>
-                </div>
-
-                <div style={{ display: "flex", gap: "12px", alignItems: "flex-start" }}>
-                  <span style={{ fontSize: "20px" }}>🌐</span>
-                  <div>
-                    <div style={{ fontSize: "13px", fontWeight: 800, color: "#0f172a" }}>Supported browsers</div>
-                    <div style={{ fontSize: "11px", color: "#64748b", marginTop: "2px" }}>Chrome and Safari are preferred for the best experience.</div>
-                  </div>
-                </div>
-                  </>
-                )}
+            <div style={{ display: "flex", flexDirection: "column", gap: "16px", marginBottom: "22px" }}>
+              <div style={{ background: "#f8fafc", border: "1px solid #e5e8f2", borderRadius: "18px", padding: "20px", display: "flex", flexDirection: "column", gap: "14px" }}>
 
                 {/* Interviewer Personality Selection */}
                 <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: "16px", padding: "16px", textAlign: "left" }}>
@@ -2385,7 +2200,7 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
                     }}
                   />
                   <label htmlFor="affirmative-consent-checkbox" style={{ fontSize: "11px", color: "#334155", lineHeight: "1.5", cursor: "pointer" }}>
-                    <strong style={{ color: "#0f172a" }}>Affirmative Privacy &amp; AI Consent (DPDP Act 2023):</strong> I explicitly consent to the recording and real-time processing of my voice, interview responses, and resume by NextRound's AI interviewer (Ava) solely for candidate evaluation and scoring. I understand my data is confidential, is never used to train foundation models, and can be deleted upon request via my profile dashboard.
+                    <strong style={{ color: "#0f172a" }}>Affirmative Privacy &amp; AI Consent (DPDP Act 2023):</strong> I explicitly consent to the real-time processing of my interview responses and resume by NextRound's AI interviewer (Ava) solely for candidate evaluation and scoring. I understand my data is confidential, is never used to train foundation models, and can be deleted upon request via my profile dashboard.
                   </label>
                 </div>
               </div>
@@ -2831,19 +2646,7 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
                         <span>ıı|ı</span>
                         <span>{isHandsFree ? "Hands-Free (VAD): ON" : "Hands-Free: OFF"}</span>
                       </button>
-                    ) : (
-                      <span style={{
-                        background: isSunrise ? "rgba(109, 40, 217, 0.12)" : "rgba(0, 229, 255, 0.12)",
-                        border: isSunrise ? "1px solid rgba(109, 40, 217, 0.3)" : "1px solid rgba(0, 229, 255, 0.35)",
-                        color: isSunrise ? "#5b21b6" : "#00E5FF",
-                        padding: "4px 12px",
-                        borderRadius: "16px",
-                        fontSize: "11px",
-                        fontWeight: 700
-                      }}>
-                        Text Only · No Mic / Camera
-                      </span>
-                    )}
+                    ) : null}
                   </div>
 
                   <span style={{
@@ -2926,7 +2729,10 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
                       padding: "3px 12px",
                       borderRadius: "14px"
                     }}>
-                      {selectedType?.name || selectedType?.title || roleTitle || "AI / Machine Learning"}
+                      {(() => {
+                        const raw = (setupMode === "non_resume" ? (roleTitle || category) : (selectedType?.name || selectedType?.title)) || roleTitle || "AI Mock";
+                        return String(raw).trim().toLowerCase() === "candidate" ? (roleTitle || "AI Mock") : raw;
+                      })()}
                     </span>
                   </div>
 

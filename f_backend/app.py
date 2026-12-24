@@ -2548,13 +2548,28 @@ def create_session_no_resume():
         user_id = None
 
     role       = data.get("role", "").strip() or "Software Engineer"
-    tools      = data.get("tools", "").strip() or "Algorithms, System Design, React, Python, SQL"
+    tools      = data.get("tools", "").strip()
     experience = data.get("experience", "").strip() or "1-3 Years"
-    category   = data.get("category", "Core CS").strip() or "Core CS"
+    category   = data.get("category", "").strip() or role or "Core CS"
     difficulty = data.get("difficulty", "Medium").strip() or "Medium"
 
-    job_description = data.get("job_description", "").strip() or data.get("tools", "").strip() or "Algorithms, System Design, React, Python, SQL"
-    resume_text = f"TARGET JOB DESCRIPTION & ROLE PROFILE (No Resume Provided):\nTarget Role: {role}\nExperience Level: {experience}\nCategory: {category}\nDifficulty: {difficulty}\n\nJob Description & Key Requirements:\n{job_description}"
+    raw_jd = data.get("job_description", "").strip()
+    jd_parts = []
+    if tools:
+        jd_parts.append(f"Primary Technologies / Skills (ASK QUESTIONS STRICTLY ON THESE): {tools}")
+    if raw_jd:
+        jd_parts.append(raw_jd)
+    job_description = "\n".join(jd_parts).strip() or f"{role} core concepts, problem solving, and fundamentals"
+    resume_text = (
+        f"TARGET JOB DESCRIPTION & ROLE PROFILE (No Resume Provided):\n"
+        f"Target Role: {role}\n"
+        f"Primary Skills/Stack: {tools or role}\n"
+        f"Experience Level: {experience}\n"
+        f"Category: {category}\n"
+        f"Difficulty: {difficulty}\n\n"
+        f"STRICT INSTRUCTION: Ask ALL interview questions strictly about '{tools or role}' and the requirements below. Do NOT switch to unrelated languages like Python unless explicitly listed below.\n\n"
+        f"Job Description & Key Requirements:\n{job_description}"
+    )
     session_id  = str(uuid.uuid4())
 
     raw_consent = data.get("consent") or data.get("consent_given")
@@ -2792,7 +2807,7 @@ def start_interview():
         save_cat = category or session.get("category") or "General Technical"
         save_diff = difficulty or session.get("difficulty") or "Medium"
         save_role = data.get("role") or session.get("role") or (f"{save_cat} Specialist" if save_cat not in ("Resume", "General Technical") else "Software Engineer")
-        if not save_role or str(save_role).strip().lower() in ("none", ""):
+        if not save_role or str(save_role).strip().lower() in ("none", "", "candidate", "student"):
             save_role = "Software Engineer"
         jd_context = session.get("job_description") or session.get("resume_text") or ""
 
