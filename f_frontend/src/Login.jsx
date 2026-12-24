@@ -3,6 +3,7 @@ import axios from "axios";
 import "./Login.css";
 import { useNavigate } from "react-router-dom";
 import { ThemeToggleButton } from "./components/ui/ThemeContext";
+import AuthSwitch from "./components/ui/auth-switch";
 import { validateOAuthPostMessage } from "./utils/mediaPlayback";
 import { BACKEND_URL } from "./config/apiConfig";
 
@@ -66,14 +67,66 @@ export default function Login() {
       document.head.appendChild(st);
     }
     stars.forEach(s => container.appendChild(s));
-    return () => stars.forEach(s => s.remove());
+    // ─── MAIN AUTH SWITCH VIEW (LOGIN / SIGNUP) ──────────────────────────────────
+  if (view === "login" || view === "signup") {
+    return (
+      <AuthSwitch
+        isSignUp={view === "signup"}
+        onToggleMode={(signUp) => {
+          setMessage({ text: "", type: "" });
+          setView(signUp ? "signup" : "login");
+        }}
+        formData={formData}
+        onChange={handleChange}
+        onSignIn={handleLogin}
+        onSignUp={handleSignup}
+        onGoogleLogin={handleGoogleLogin}
+        onForgotPassword={() => {
+          setMessage({ text: "", type: "" });
+          setView("forgot-email");
+        }}
+        onAdminLogin={() => navigate("/admin/login")}
+        onSuperAdminLogin={() => navigate("/superadmin/login")}
+        loading={isLoading}
+        message={message}
+      />
+    );
+  }
+
+  return () => stars.forEach(s => s.remove());
   }, []);
 
   /* ── OTP countdown ── */
   useEffect(() => {
     if (otpCountdown <= 0) return;
     const t = setTimeout(() => setOtpCountdown(c => c - 1), 1000);
-    return () => clearTimeout(t);
+    // ─── MAIN AUTH SWITCH VIEW (LOGIN / SIGNUP) ──────────────────────────────────
+  if (view === "login" || view === "signup") {
+    return (
+      <AuthSwitch
+        isSignUp={view === "signup"}
+        onToggleMode={(signUp) => {
+          setMessage({ text: "", type: "" });
+          setView(signUp ? "signup" : "login");
+        }}
+        formData={formData}
+        onChange={handleChange}
+        onSignIn={handleLogin}
+        onSignUp={handleSignup}
+        onGoogleLogin={handleGoogleLogin}
+        onForgotPassword={() => {
+          setMessage({ text: "", type: "" });
+          setView("forgot-email");
+        }}
+        onAdminLogin={() => navigate("/admin/login")}
+        onSuperAdminLogin={() => navigate("/superadmin/login")}
+        loading={isLoading}
+        message={message}
+      />
+    );
+  }
+
+  return () => clearTimeout(t);
   }, [otpCountdown]);
 
   const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -84,7 +137,33 @@ export default function Login() {
     s.src = "https://accounts.google.com/gsi/client";
     s.async = true; s.defer = true;
     document.body.appendChild(s);
-    return () => document.body.removeChild(s);
+    // ─── MAIN AUTH SWITCH VIEW (LOGIN / SIGNUP) ──────────────────────────────────
+  if (view === "login" || view === "signup") {
+    return (
+      <AuthSwitch
+        isSignUp={view === "signup"}
+        onToggleMode={(signUp) => {
+          setMessage({ text: "", type: "" });
+          setView(signUp ? "signup" : "login");
+        }}
+        formData={formData}
+        onChange={handleChange}
+        onSignIn={handleLogin}
+        onSignUp={handleSignup}
+        onGoogleLogin={handleGoogleLogin}
+        onForgotPassword={() => {
+          setMessage({ text: "", type: "" });
+          setView("forgot-email");
+        }}
+        onAdminLogin={() => navigate("/admin/login")}
+        onSuperAdminLogin={() => navigate("/superadmin/login")}
+        loading={isLoading}
+        message={message}
+      />
+    );
+  }
+
+  return () => document.body.removeChild(s);
   }, []);
 
   /* ── helpers ── */
@@ -214,7 +293,33 @@ export default function Login() {
       }
     };
     window.addEventListener("message", onOAuthMessage);
-    return () => window.removeEventListener("message", onOAuthMessage);
+    // ─── MAIN AUTH SWITCH VIEW (LOGIN / SIGNUP) ──────────────────────────────────
+  if (view === "login" || view === "signup") {
+    return (
+      <AuthSwitch
+        isSignUp={view === "signup"}
+        onToggleMode={(signUp) => {
+          setMessage({ text: "", type: "" });
+          setView(signUp ? "signup" : "login");
+        }}
+        formData={formData}
+        onChange={handleChange}
+        onSignIn={handleLogin}
+        onSignUp={handleSignup}
+        onGoogleLogin={handleGoogleLogin}
+        onForgotPassword={() => {
+          setMessage({ text: "", type: "" });
+          setView("forgot-email");
+        }}
+        onAdminLogin={() => navigate("/admin/login")}
+        onSuperAdminLogin={() => navigate("/superadmin/login")}
+        loading={isLoading}
+        message={message}
+      />
+    );
+  }
+
+  return () => window.removeEventListener("message", onOAuthMessage);
   }, []);
 
   /* ══════════════════════════════════════════════════════════════════
@@ -473,6 +578,32 @@ export default function Login() {
     "reset-password": { title: "Set new password",       sub: "Choose a strong password" },
   };
   const { title, sub } = screenMeta[screen] || screenMeta.login;
+
+  // ─── MAIN AUTH SWITCH VIEW (LOGIN / SIGNUP) ──────────────────────────────────
+  if (view === "login" || view === "signup") {
+    return (
+      <AuthSwitch
+        isSignUp={view === "signup"}
+        onToggleMode={(signUp) => {
+          setMessage({ text: "", type: "" });
+          setView(signUp ? "signup" : "login");
+        }}
+        formData={formData}
+        onChange={handleChange}
+        onSignIn={handleLogin}
+        onSignUp={handleSignup}
+        onGoogleLogin={handleGoogleLogin}
+        onForgotPassword={() => {
+          setMessage({ text: "", type: "" });
+          setView("forgot-email");
+        }}
+        onAdminLogin={() => navigate("/admin/login")}
+        onSuperAdminLogin={() => navigate("/superadmin/login")}
+        loading={isLoading}
+        message={message}
+      />
+    );
+  }
 
   return (
     <div className="auth-root">
