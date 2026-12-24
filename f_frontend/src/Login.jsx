@@ -67,27 +67,6 @@ export default function Login() {
       document.head.appendChild(st);
     }
     stars.forEach(s => container.appendChild(s));
-    // ─── MAIN AUTH SWITCH VIEW (LOGIN / SIGNUP) ──────────────────────────────────
-  if (screen === "login" || screen === "signup") {
-    return (
-      <AuthSwitch
-        isSignUp={screen === "signup"}
-        onToggleMode={(signUp) => {
-          setMessage({ text: "", type: "" });
-          setScreen(signUp ? "signup" : "login");
-        }}
-        formData={formData}
-        onChange={handleChange}
-        onSignIn={handleLogin}
-        onSignUp={handleSignup}
-        onGoogleLogin={handleGoogleLogin}
-        onAdminLogin={() => navigate("/admin/login")}
-        onSuperAdminLogin={() => navigate("/superadmin/login")}
-        loading={isLoading}
-        message={message}
-      />
-    );
-  }
 
   return () => stars.forEach(s => s.remove());
   }, []);
@@ -96,27 +75,6 @@ export default function Login() {
   useEffect(() => {
     if (otpCountdown <= 0) return;
     const t = setTimeout(() => setOtpCountdown(c => c - 1), 1000);
-    // ─── MAIN AUTH SWITCH VIEW (LOGIN / SIGNUP) ──────────────────────────────────
-  if (screen === "login" || screen === "signup") {
-    return (
-      <AuthSwitch
-        isSignUp={screen === "signup"}
-        onToggleMode={(signUp) => {
-          setMessage({ text: "", type: "" });
-          setScreen(signUp ? "signup" : "login");
-        }}
-        formData={formData}
-        onChange={handleChange}
-        onSignIn={handleLogin}
-        onSignUp={handleSignup}
-        onGoogleLogin={handleGoogleLogin}
-        onAdminLogin={() => navigate("/admin/login")}
-        onSuperAdminLogin={() => navigate("/superadmin/login")}
-        loading={isLoading}
-        message={message}
-      />
-    );
-  }
 
   return () => clearTimeout(t);
   }, [otpCountdown]);
@@ -129,27 +87,6 @@ export default function Login() {
     s.src = "https://accounts.google.com/gsi/client";
     s.async = true; s.defer = true;
     document.body.appendChild(s);
-    // ─── MAIN AUTH SWITCH VIEW (LOGIN / SIGNUP) ──────────────────────────────────
-  if (screen === "login" || screen === "signup") {
-    return (
-      <AuthSwitch
-        isSignUp={screen === "signup"}
-        onToggleMode={(signUp) => {
-          setMessage({ text: "", type: "" });
-          setScreen(signUp ? "signup" : "login");
-        }}
-        formData={formData}
-        onChange={handleChange}
-        onSignIn={handleLogin}
-        onSignUp={handleSignup}
-        onGoogleLogin={handleGoogleLogin}
-        onAdminLogin={() => navigate("/admin/login")}
-        onSuperAdminLogin={() => navigate("/superadmin/login")}
-        loading={isLoading}
-        message={message}
-      />
-    );
-  }
 
   return () => document.body.removeChild(s);
   }, []);
@@ -281,27 +218,6 @@ export default function Login() {
       }
     };
     window.addEventListener("message", onOAuthMessage);
-    // ─── MAIN AUTH SWITCH VIEW (LOGIN / SIGNUP) ──────────────────────────────────
-  if (screen === "login" || screen === "signup") {
-    return (
-      <AuthSwitch
-        isSignUp={screen === "signup"}
-        onToggleMode={(signUp) => {
-          setMessage({ text: "", type: "" });
-          setScreen(signUp ? "signup" : "login");
-        }}
-        formData={formData}
-        onChange={handleChange}
-        onSignIn={handleLogin}
-        onSignUp={handleSignup}
-        onGoogleLogin={handleGoogleLogin}
-        onAdminLogin={() => navigate("/admin/login")}
-        onSuperAdminLogin={() => navigate("/superadmin/login")}
-        loading={isLoading}
-        message={message}
-      />
-    );
-  }
 
   return () => window.removeEventListener("message", onOAuthMessage);
   }, []);
