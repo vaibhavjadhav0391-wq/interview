@@ -81,10 +81,6 @@ export default function Login() {
         onSignIn={handleLogin}
         onSignUp={handleSignup}
         onGoogleLogin={handleGoogleLogin}
-        onForgotPassword={() => {
-          setMessage({ text: "", type: "" });
-          setScreen("forgot-email");
-        }}
         onAdminLogin={() => navigate("/admin/login")}
         onSuperAdminLogin={() => navigate("/superadmin/login")}
         loading={isLoading}
@@ -114,10 +110,6 @@ export default function Login() {
         onSignIn={handleLogin}
         onSignUp={handleSignup}
         onGoogleLogin={handleGoogleLogin}
-        onForgotPassword={() => {
-          setMessage({ text: "", type: "" });
-          setScreen("forgot-email");
-        }}
         onAdminLogin={() => navigate("/admin/login")}
         onSuperAdminLogin={() => navigate("/superadmin/login")}
         loading={isLoading}
@@ -151,10 +143,6 @@ export default function Login() {
         onSignIn={handleLogin}
         onSignUp={handleSignup}
         onGoogleLogin={handleGoogleLogin}
-        onForgotPassword={() => {
-          setMessage({ text: "", type: "" });
-          setScreen("forgot-email");
-        }}
         onAdminLogin={() => navigate("/admin/login")}
         onSuperAdminLogin={() => navigate("/superadmin/login")}
         loading={isLoading}
@@ -307,10 +295,6 @@ export default function Login() {
         onSignIn={handleLogin}
         onSignUp={handleSignup}
         onGoogleLogin={handleGoogleLogin}
-        onForgotPassword={() => {
-          setMessage({ text: "", type: "" });
-          setScreen("forgot-email");
-        }}
         onAdminLogin={() => navigate("/admin/login")}
         onSuperAdminLogin={() => navigate("/superadmin/login")}
         loading={isLoading}
@@ -593,10 +577,6 @@ export default function Login() {
         onSignIn={handleLogin}
         onSignUp={handleSignup}
         onGoogleLogin={handleGoogleLogin}
-        onForgotPassword={() => {
-          setMessage({ text: "", type: "" });
-          setScreen("forgot-email");
-        }}
         onAdminLogin={() => navigate("/admin/login")}
         onSuperAdminLogin={() => navigate("/superadmin/login")}
         loading={isLoading}
