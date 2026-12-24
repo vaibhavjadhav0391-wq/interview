@@ -6,17 +6,14 @@ export default function Sidebar({ activeTab, setActiveTab, isCollapsed, setIsCol
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: '⚡' },
     { id: 'organizations', label: 'Organizations', icon: '🏢' },
-    { id: 'admins', label: 'Admins', icon: '👔' },
     { id: 'students', label: 'Students', icon: '🎓' },
     { id: 'subscriptions', label: 'Subscriptions', icon: '👑' },
     { id: 'payments', label: 'Payments', icon: '💳' },
-    { id: 'aiconfig', label: 'AI Configuration', icon: '🤖' },
     { id: 'analytics', label: 'Analytics', icon: '📈' },
     { id: 'integrity', label: 'Data Integrity', icon: '⚖️' },
     { id: 'activitylogs', label: 'Activity Logs', icon: '📜' },
     { id: 'notifications', label: 'Notifications', icon: '📢' },
     { id: 'feedback', label: 'Feedback', icon: '💬' },
-    { id: 'settings', label: 'Platform Settings', icon: '⚙️' },
     { id: 'profile', label: 'Profile', icon: '👤' }
   ];
 
