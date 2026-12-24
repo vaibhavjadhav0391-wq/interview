@@ -804,6 +804,8 @@ def send_login_confirmation_email(email, name, login_time):
 
 
 def send_student_welcome_email(email: str, name: str, password: str = "", org_name: str = "NextRound", roll_number: str = "", department: str = ""):
+    if os.getenv("SEND_WELCOME_EMAIL", "false").strip().lower() != "true":
+        return False
     import html as _html
     login_url = (os.getenv("FRONTEND_URL") or "https://nextround-frontend.onrender.com").strip().rstrip("/")
     safe_name = _html.escape(str(name or "Student"))
@@ -1534,7 +1536,7 @@ def register():
         if existing and existing.data:
             return jsonify({"error": "Email already registered"}), 400
 
-        if os.getenv("LOGIN_OTP_REQUIRED", "true").strip().lower() != "true":
+        if os.getenv("LOGIN_OTP_REQUIRED", "false").strip().lower() != "true":
             access_token = jwt.encode({
                 "sub": user["id"],
                 "role": user.get("role", "candidate"),
@@ -1669,7 +1671,7 @@ def login():
             log_authentication(email, "email_password", False, get_client_ip())
             return jsonify({"error": "Invalid credentials"}), 401
 
-        if os.getenv("LOGIN_OTP_REQUIRED", "true").strip().lower() != "true":
+        if os.getenv("LOGIN_OTP_REQUIRED", "false").strip().lower() != "true":
             access_token = jwt.encode({
                 "sub": user["id"],
                 "role": user.get("role", "candidate"),
