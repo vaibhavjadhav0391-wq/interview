@@ -9282,7 +9282,7 @@ def admin_reports():
 
     # If no students in DB yet, construct realistic CS department cohort data
     if not student_matrix:
-    # No fake sample_names fallback — show real org students only (empty if none yet)
+        pass  # No fake sample_names fallback — show real org students only (empty if none yet)
 
     # Compute Batch Level Analytics dynamically
     total_cand = len(student_matrix)
