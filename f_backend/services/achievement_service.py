@@ -142,11 +142,80 @@ class AchievementService:
         unlocked_map = {row["achievement_id"]: row for row in (unlocked_res.data or [])}
 
         # Fetch event counts for progress calculation
-        ev_res = supabase.table("preparation_events").select("event_type").eq("user_id", user_id).execute()
+        ev_res = None
+        try:
+            ev_res = supabase.table("preparation_events").select("event_type").eq("user_id", user_id).execute()
+        except Exception:
+            ev_res = None
         event_counts = {}
-        for ev in (ev_res.data or []):
-            et = ev["event_type"]
-            event_counts[et] = event_counts.get(et, 0) + 1
+        for ev in ((ev_res.data if ev_res else None) or []):
+            et = ev.get("event_type")
+            if et:
+                event_counts[et] = event_counts.get(et, 0) + 1
+
+        # Enrich live progress directly from real tables so badges always reflect actual user activity
+        interview_count = 0
+        best_score_100 = 0.0
+        score_delta = 0.0
+        has_jd_or_resume = False
+        try:
+            s_res = supabase.table("sessions").select("active, status, report_status, final_score, final_score_100, overall_score_100, feedbacks, mode, created_at").eq("user_id", user_id).order("created_at", desc=False).execute()
+            scores_chrono = []
+            for s in (s_res.data or []):
+                if s.get("mode") == "job_description":
+                    has_jd_or_resume = True
+                if s.get("active"):
+                    continue
+                fbs = s.get("feedbacks") or []
+                fs = float(s.get("final_score") or 0.0) if s.get("final_score") is not None else 0.0
+                raw100 = s.get("final_score_100")
+                if raw100 is None:
+                    raw100 = s.get("overall_score_100")
+                fs100 = float(raw100 or 0.0) if raw100 is not None else 0.0
+                if fs100 <= 0 and fs > 0:
+                    fs100 = round(fs * 10.0, 1)
+                if fs100 <= 0 and fbs:
+                    fb_vals = [float(f.get("score")) for f in fbs if isinstance(f, dict) and f.get("score") is not None]
+                    if fb_vals:
+                        fs100 = round((sum(fb_vals) / len(fb_vals)) * 10.0, 1)
+                sess_status = str(s.get("status") or "").lower()
+                rep_status = str(s.get("report_status") or "").lower()
+                if fbs or fs100 > 0 or sess_status == "completed" or rep_status in ("evaluated", "partial"):
+                    interview_count += 1
+                    if fs100 > best_score_100:
+                        best_score_100 = fs100
+                    if fs100 > 0:
+                        scores_chrono.append(fs100)
+            if len(scores_chrono) >= 2:
+                score_delta = max(0.0, round(max(scores_chrono) - scores_chrono[0], 1))
+        except Exception:
+            pass
+
+        coding_count = 0
+        try:
+            c_res = supabase.table("coding_submissions").select("id").eq("user_id", user_id).execute()
+            coding_count = len(c_res.data or [])
+        except Exception:
+            pass
+
+        try:
+            r_res = supabase.table("resume_scores").select("id").eq("user_id", user_id).limit(1).execute()
+            if r_res and r_res.data:
+                has_jd_or_resume = True
+        except Exception:
+            pass
+        if not has_jd_or_resume:
+            try:
+                pr_res = supabase.table("parsed_resumes").select("id").eq("user_id", user_id).limit(1).execute()
+                if pr_res and pr_res.data:
+                    has_jd_or_resume = True
+            except Exception:
+                pass
+
+        event_counts["interview_completed"] = max(event_counts.get("interview_completed", 0), interview_count)
+        event_counts["coding_attempt_completed"] = max(event_counts.get("coding_attempt_completed", 0), coding_count)
+        if has_jd_or_resume:
+            event_counts["job_description_analyzed"] = max(event_counts.get("job_description_analyzed", 0), 1)
 
         total_earned_points = 0
         total_possible_points = 0
@@ -161,24 +230,48 @@ class AchievementService:
 
             is_unlocked = ach_id in unlocked_map
             unlocked_row = unlocked_map.get(ach_id)
-            if is_unlocked:
-                unlocked_count += 1
-                total_earned_points += pts
 
-            # Calculate progress percentage
+            # Calculate progress percentage from real activity
             threshold = float(ach.get("threshold_value", 1.0))
             cond_type = ach.get("condition_type", "count_gte")
             ev_type = ach.get("trigger_event")
 
-            if is_unlocked:
-                current_val = threshold
-                pct = 100.0
-            elif cond_type == "count_gte":
+            if cond_type == "count_gte":
                 current_val = float(event_counts.get(ev_type, 0))
-                pct = min(100.0, round((current_val / threshold) * 100.0, 1)) if threshold > 0 else 0.0
+            elif cond_type == "score_gte":
+                current_val = round(best_score_100, 1)
+            elif cond_type == "delta_gte":
+                current_val = round(score_delta, 1)
             else:
                 current_val = 0.0
-                pct = 0.0
+
+            # Auto-unlock qualified achievements idempotently so user sees real badges immediately
+            if not is_unlocked and threshold > 0 and current_val >= threshold:
+                now_iso = datetime.now(timezone.utc).isoformat()
+                new_row = {
+                    "id": f"uach_{uuid.uuid4().hex[:12]}",
+                    "user_id": user_id,
+                    "achievement_id": ach_id,
+                    "triggering_event_id": f"live_sync_{ev_type}",
+                    "unlocked_at": now_iso,
+                    "reward_claimed": 0,
+                    "metadata_json": json.dumps({"progress": current_val, "threshold": threshold})
+                }
+                try:
+                    supabase.table("user_achievements").insert(new_row).execute()
+                    unlocked_map[ach_id] = new_row
+                    unlocked_row = new_row
+                except Exception:
+                    pass
+                is_unlocked = True
+
+            if is_unlocked:
+                unlocked_count += 1
+                total_earned_points += pts
+                current_val = max(current_val, threshold)
+                pct = 100.0
+            else:
+                pct = min(100.0, round((current_val / threshold) * 100.0, 1)) if threshold > 0 else 0.0
 
             achievements_list.append({
                 "id": ach_id,
