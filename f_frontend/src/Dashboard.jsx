@@ -158,6 +158,9 @@ export default function Dashboard() {
 
   const [notifications, setNotifications] = useState(() => {
     try {
+      const uid = localStorage.getItem("user_id") || "";
+      const owner = localStorage.getItem("prepfly_cache_owner_id") || "";
+      if (!uid || owner !== uid) return [];
       const cached = localStorage.getItem("prepfly_cached_notifications");
       return cached ? JSON.parse(cached) : [];
     } catch {
@@ -184,6 +187,9 @@ export default function Dashboard() {
 
   const [history, setHistory] = useState(() => {
     try {
+      const uid = localStorage.getItem("user_id") || "";
+      const owner = localStorage.getItem("prepfly_cache_owner_id") || "";
+      if (!uid || owner !== uid) return [];
       const cached = localStorage.getItem("prepfly_cached_history");
       return cached ? JSON.parse(cached) : [];
     } catch {
@@ -193,6 +199,9 @@ export default function Dashboard() {
 
   const [userStats, setUserStats] = useState(() => {
     try {
+      const uid = localStorage.getItem("user_id") || "";
+      const owner = localStorage.getItem("prepfly_cache_owner_id") || "";
+      if (!uid || owner !== uid) return null;
       const cached = localStorage.getItem("prepfly_cached_stats");
       return cached ? JSON.parse(cached) : null;
     } catch {
@@ -228,17 +237,15 @@ export default function Dashboard() {
         if (histRes.ok) {
           const histData = await histRes.json();
           setHistory(histData || []);
-          if (histData && histData.length > 0) {
-            localStorage.setItem("prepfly_cached_history", JSON.stringify(histData));
-          }
+          if (targetUserId) localStorage.setItem("prepfly_cache_owner_id", String(targetUserId));
+          localStorage.setItem("prepfly_cached_history", JSON.stringify(histData || []));
         } else if (targetUserId) {
           const fbRes = await apiFetch(`/history/${targetUserId}`);
           if (fbRes.ok) {
             const fbData = await fbRes.json();
             setHistory(fbData || []);
-            if (fbData && fbData.length > 0) {
-              localStorage.setItem("prepfly_cached_history", JSON.stringify(fbData));
-            }
+            localStorage.setItem("prepfly_cache_owner_id", String(targetUserId));
+            localStorage.setItem("prepfly_cached_history", JSON.stringify(fbData || []));
           }
         }
       } catch (e) {
@@ -250,17 +257,15 @@ export default function Dashboard() {
         if (statsRes.ok) {
           const statsData = await statsRes.json();
           setUserStats(statsData);
-          if (statsData) {
-            localStorage.setItem("prepfly_cached_stats", JSON.stringify(statsData));
-          }
+          if (targetUserId) localStorage.setItem("prepfly_cache_owner_id", String(targetUserId));
+          localStorage.setItem("prepfly_cached_stats", JSON.stringify(statsData || null));
         } else if (targetUserId) {
           const fbStatsRes = await apiFetch(`/user-stats/${targetUserId}`);
           if (fbStatsRes.ok) {
             const fbStatsData = await fbStatsRes.json();
             setUserStats(fbStatsData);
-            if (fbStatsData) {
-              localStorage.setItem("prepfly_cached_stats", JSON.stringify(fbStatsData));
-            }
+            localStorage.setItem("prepfly_cache_owner_id", String(targetUserId));
+            localStorage.setItem("prepfly_cached_stats", JSON.stringify(fbStatsData || null));
           }
         }
       } catch (e) {
@@ -328,6 +333,7 @@ export default function Dashboard() {
 
   const handleLogout = () => {
     localStorage.clear();
+    sessionStorage.clear();
     navigate("/");
   };
 

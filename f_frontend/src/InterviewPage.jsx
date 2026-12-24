@@ -890,7 +890,7 @@ const InterviewPage = () => {
               <ul className="iv-dropdown">
                 <li onClick={() => navigate("/profile")}>My Profile</li>
                 <li onClick={() => navigate("/dashboard")}>Dashboard</li>
-                <li onClick={() => { localStorage.clear(); navigate("/"); }}>Logout</li>
+                <li onClick={() => { localStorage.clear(); sessionStorage.clear(); navigate("/"); }}>Logout</li>
               </ul>
             )}
           </div>

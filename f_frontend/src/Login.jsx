@@ -93,12 +93,31 @@ export default function Login() {
   const err  = (e, fallback = "Something went wrong.") =>
     msg(e?.response?.data?.error || fallback);
   const saveUser = (data) => {
-    const isSuperAdmin = data.role === "SUPER_ADMIN" || data.email === "saxenaanushka9645@gmail.com";
-    const isAdmin = data.role === "ADMIN" || data.role === "admin" || data.role === "Organization Admin" || data.email === "aditya20522113@gmail.com";
+    // Wipe previous user's transient session/report/history caches so accounts never leak data
+    sessionStorage.clear();
+    [
+      "prepfly_avatab_session",
+      "prepfly_cached_history",
+      "prepfly_cached_stats",
+      "prepfly_cached_notifications",
+      "prepfly_cache_owner_id",
+      "selected_problem_id",
+      "linkedin_url",
+      "full_name",
+      "admin_access_token",
+      "admin_user",
+      "superadmin_access_token",
+      "superadmin_user",
+    ].forEach((k) => localStorage.removeItem(k));
+
+    const isSuperAdmin = data.role === "SUPER_ADMIN";
+    const isAdmin = data.role === "ADMIN" || data.role === "admin" || data.role === "Organization Admin";
     const userRole = isSuperAdmin ? "SUPER_ADMIN" : isAdmin ? "ADMIN" : (data.role || "candidate");
+    const uid = String(data.user_id || data.id || data.email || "user_default");
     
     localStorage.setItem("email", data.email);
-    localStorage.setItem("user_id", data.user_id || data.id || "user_default");
+    localStorage.setItem("user_id", uid);
+    localStorage.setItem("prepfly_cache_owner_id", uid);
     if (data.access_token) {
       localStorage.setItem("access_token", data.access_token);
       if (isSuperAdmin) {
@@ -115,11 +134,11 @@ export default function Login() {
     }
     const userObj = {
       email: data.email,
-      name: data.name || (isAdmin ? "Aditya" : ""),
+      name: data.name || "",
       role: userRole,
       phone: data.phone || "",
       avatar: data.avatar || "",
-      _id: data.user_id || data.id || "user_default",
+      _id: uid,
       organization_id: data.organization_id || null
     };
     localStorage.setItem("user", JSON.stringify(userObj));
@@ -133,8 +152,8 @@ export default function Login() {
   };
 
   const handleRoleRedirect = (data) => {
-    const isSuperAdmin = data.role === "SUPER_ADMIN" || data.email === "saxenaanushka9645@gmail.com";
-    const isAdmin = data.role === "ADMIN" || data.role === "admin" || data.role === "Organization Admin" || data.email === "aditya20522113@gmail.com";
+    const isSuperAdmin = data.role === "SUPER_ADMIN";
+    const isAdmin = data.role === "ADMIN" || data.role === "admin" || data.role === "Organization Admin";
     if (isSuperAdmin) {
       navigate("/superadmin/dashboard");
     } else if (isAdmin) {

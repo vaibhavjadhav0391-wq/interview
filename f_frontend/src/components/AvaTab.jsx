@@ -713,13 +713,19 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
     alert(`Selected Capture Devices:\n\n📷 Camera: ${videoLabel}\n🎙️ Microphone: ${audioLabel}\n\nUsing system-default selection.`);
   };
 
-  // Restore active interview step or report from localStorage / sessionStorage & backend persistence on reload
+  // Restore active interview step or report ONLY if it belongs to the currently signed-in user
   useEffect(() => {
     try {
+      const currentOwnerId = String(user?._id || user?.user_id || user?.id || localStorage.getItem("user_id") || "").trim();
       const saved = localStorage.getItem("prepfly_avatab_session") || sessionStorage.getItem("prepfly_avatab_session");
       if (saved) {
         const p = JSON.parse(saved);
-        if (p && p.sessionId && p.step === "report") {
+        if (!p || !p.owner_id || !currentOwnerId || String(p.owner_id) !== currentOwnerId) {
+          localStorage.removeItem("prepfly_avatab_session");
+          sessionStorage.removeItem("prepfly_avatab_session");
+          return;
+        }
+        if (p.sessionId && p.step === "report") {
           setSessionId(p.sessionId);
           setStep("report");
           if (p.reportData) setReportData(p.reportData);
@@ -733,19 +739,34 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
               if (r.ok) {
                 setReportData(d);
                 setReportError(null);
+              } else if (r.status === 401 || r.status === 403 || r.status === 404) {
+                // Session does not belong to this user or no longer exists — reset cleanly
+                localStorage.removeItem("prepfly_avatab_session");
+                sessionStorage.removeItem("prepfly_avatab_session");
+                setReportData(null);
+                setSessionId(null);
+                setAllFeedbacks([]);
+                setStep("resume_upload");
               } else {
                 setReportError(d.error || "Could not load saved report.");
               }
             })
             .catch((err) => setReportError(err.message || "Network error loading report."))
             .finally(() => setReportLoading(false));
-        } else if (p && p.sessionId && p.step === "live_call") {
+        } else if (p.sessionId && p.step === "live_call") {
           setSessionId(p.sessionId);
           setStep("live_call");
           if (p.question) setQuestion(p.question);
           if (p.questionNumber) setQuestionNumber(p.questionNumber);
           apiFetch(`/interview/${p.sessionId}/state`)
             .then(async (r) => {
+              if (r.status === 401 || r.status === 403 || r.status === 404) {
+                localStorage.removeItem("prepfly_avatab_session");
+                sessionStorage.removeItem("prepfly_avatab_session");
+                setSessionId(null);
+                setStep("resume_upload");
+                return;
+              }
               if (!r.ok) return;
               const st = await r.json();
               if (st.current_question) setQuestion(st.current_question);
@@ -764,11 +785,13 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
     }
   }, []);
 
-  // Persist session state on change to localStorage and sessionStorage
+  // Persist session state on change to localStorage and sessionStorage scoped to the signed-in user
   useEffect(() => {
-    if (step && step !== "resume_upload" && step !== "loading") {
+    const currentOwnerId = String(user?._id || user?.user_id || user?.id || localStorage.getItem("user_id") || "").trim();
+    if (currentOwnerId && step && step !== "resume_upload" && step !== "loading") {
       try {
         const payload = JSON.stringify({
+          owner_id: currentOwnerId,
           step,
           selectedType,
           sessionId,
@@ -782,7 +805,7 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
         sessionStorage.setItem("prepfly_avatab_session", payload);
       } catch (e) { }
     }
-  }, [step, sessionId, reportData, allFeedbacks, atsScore, question, questionNumber]);
+  }, [step, sessionId, reportData, allFeedbacks, atsScore, question, questionNumber, user?._id, user?.id]);
 
   useEffect(() => {
     if ('speechSynthesis' in window) {

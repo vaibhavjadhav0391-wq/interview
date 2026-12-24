@@ -397,7 +397,7 @@ const Profile = ({ onBackToDashboard, setActiveTab, apiFetch, initialSubTab = "i
                     <div className="pr-danger-label">Sign out of your account</div>
                     <div className="pr-danger-sub">You will be redirected to the login page.</div>
                   </div>
-                  <button className="pr-btn pr-btn--danger" onClick={() => { localStorage.clear(); navigate("/"); }}>
+                  <button className="pr-btn pr-btn--danger" onClick={() => { localStorage.clear(); sessionStorage.clear(); navigate("/"); }}>
                     Sign Out
                   </button>
                 </div>
