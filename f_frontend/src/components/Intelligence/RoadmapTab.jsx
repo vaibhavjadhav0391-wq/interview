@@ -96,8 +96,7 @@ export default function RoadmapTab({ onNavigateTab }) {
     setIsRecalculating(true);
     setError("");
     try {
-      await intelligenceAPI.replanSpecPlan({
-        trigger: "DAILY_MINUTES_CHANGED",
+      await intelligenceAPI.replanSpecPlan("DAILY_MINUTES_CHANGED", {
         daily_minutes: profile?.daily_minutes || 90
       });
       await loadAllData();
@@ -530,11 +529,16 @@ export default function RoadmapTab({ onNavigateTab }) {
               onChange={(e) => setSelectedVersionNum(Number(e.target.value))}
               className="bg-slate-950 border border-slate-700 text-xs font-bold text-cyan-400 rounded-lg px-3 py-1.5 focus:outline-none"
             >
-              {displayVersions.map((v, idx) => (
-                <option key={idx} value={v.version || (idx + 1)}>
-                  Version {v.version || (idx + 1)}: {v.trigger || "Curriculum"}
-                </option>
-              ))}
+              {displayVersions.map((v, idx) => {
+                const triggerLabel = typeof v?.trigger === "string"
+                  ? v.trigger
+                  : (typeof v?.trigger?.trigger === "string" ? v.trigger.trigger : "Curriculum");
+                return (
+                  <option key={idx} value={v.version || (idx + 1)}>
+                    Version {v.version || (idx + 1)}: {triggerLabel}
+                  </option>
+                );
+              })}
             </select>
           </div>
 
