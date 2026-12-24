@@ -16,6 +16,7 @@ import RoadmapTab from "./components/Intelligence/RoadmapTab";
 import ProgressDashboard from "./components/Intelligence/ProgressDashboard";
 import JobPreparationTab from "./components/Intelligence/JobPreparationTab";
 import AchievementsTab from "./components/Intelligence/AchievementsTab";
+import ErrorBoundary from "./components/ErrorBoundary";
 import "./components/Intelligence/intelligence.css";
 import { BACKEND_URL } from "./config/apiConfig";
 
@@ -162,7 +163,8 @@ export default function Dashboard() {
       const owner = localStorage.getItem("prepfly_cache_owner_id") || "";
       if (!uid || owner !== uid) return [];
       const cached = localStorage.getItem("prepfly_cached_notifications");
-      return cached ? JSON.parse(cached) : [];
+      const parsed = cached ? JSON.parse(cached) : [];
+      return Array.isArray(parsed) ? parsed : [];
     } catch {
       return [];
     }
@@ -191,7 +193,8 @@ export default function Dashboard() {
       const owner = localStorage.getItem("prepfly_cache_owner_id") || "";
       if (!uid || owner !== uid) return [];
       const cached = localStorage.getItem("prepfly_cached_history");
-      return cached ? JSON.parse(cached) : [];
+      const parsed = cached ? JSON.parse(cached) : [];
+      return Array.isArray(parsed) ? parsed : [];
     } catch {
       return [];
     }
@@ -755,6 +758,7 @@ export default function Dashboard() {
             />
             <main className="pf-body-surface">
               <div className="pf-body-inner">
+                <ErrorBoundary key={activeTab} onReset={() => handleTabChange("dashboard")}>
                 {activeTab === "dashboard" && (
                   <DashboardTab
                     setActiveTab={handleTabChange}
@@ -798,6 +802,7 @@ export default function Dashboard() {
                   />
                 )}
                 {activeTab === "profile" && <Profile onBackToDashboard={() => handleTabChange("dashboard")} setActiveTab={handleTabChange} apiFetch={apiFetch} initialSubTab={profileInitialSubTab} />}
+                </ErrorBoundary>
               </div>
             </main>
           </>

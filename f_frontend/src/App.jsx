@@ -11,6 +11,7 @@ import SuperAdminLogin from './pages/SuperAdmin/SuperAdminLogin';
 import SuperAdminContainer from './pages/SuperAdmin/SuperAdminContainer';
 import { ProtectedRoute, AdminRoute, SuperAdminRoute } from './components/ProtectedRoute';
 import { ThemeProvider } from './components/ui/ThemeContext';
+import ErrorBoundary from './components/ErrorBoundary';
 import { BACKEND_URL } from './config/apiConfig';
 
 function App() {
@@ -20,6 +21,7 @@ function App() {
   }, []);
 
   return (
+    <ErrorBoundary>
     <ThemeProvider>
       <Router>
         <Routes>
@@ -43,6 +45,7 @@ function App() {
         </Routes>
       </Router>
     </ThemeProvider>
+    </ErrorBoundary>
   );
 }
 

@@ -34,27 +34,27 @@ export default function DashboardTab({ setActiveTab, onOpenReport = null, user =
     return hasFb || fs > 0 || fs100 > 0 || hasScores || statusOk;
   };
 
-  const completedSessions = (history || []).filter(s => !s.active && isValidSession(s));
+  const safeHistory = Array.isArray(history) ? history : [];
+  const completedSessions = safeHistory.filter(s => s && !s.active && isValidSession(s));
   const isLoggedIn = user?._id || user?.user_id;
   const hasData = userStats ? userStats.has_data : completedSessions.length > 0;
 
   // 1. Total sessions (prefer the higher live count so saved mocks always reflect)
   const displayTotal = Math.max(
-    userStats?.interviews?.total ?? 0,
+    Number(userStats?.interviews?.total ?? 0) || 0,
     completedSessions.length
   );
 
   // 2. Average score
   const computedAvg = completedSessions.length > 0
     ? (completedSessions.reduce((acc, s) => {
-        const fs100 = Number(s.final_score_100 ?? s.overall_score_100 ?? 0);
-        const fs = Number(s.final_score ?? 0);
+        const fs100 = Number(s.final_score_100 ?? s.overall_score_100 ?? 0) || 0;
+        const fs = Number(s.final_score ?? 0) || 0;
         return acc + (fs > 0 ? fs : (fs100 > 0 ? fs100 / 10 : 0));
       }, 0) / completedSessions.length)
     : 0;
-  const displayAvgScore = (userStats?.interviews?.avg_score && userStats.interviews.avg_score > 0)
-    ? userStats.interviews.avg_score.toFixed(1)
-    : computedAvg.toFixed(1);
+  const statsAvg = Number(userStats?.interviews?.avg_score);
+  const displayAvgScore = (Number.isFinite(statsAvg) && statsAvg > 0 ? statsAvg : computedAvg).toFixed(1);
 
   // 3. Interview readiness (Single source of truth from /api/readiness)
   const specReadiness = unifiedReadiness?.projected_readiness ?? unifiedReadiness?.overall_readiness;
