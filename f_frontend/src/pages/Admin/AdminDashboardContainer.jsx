@@ -13,6 +13,7 @@ import Announcements from './Announcements';
 import Organization from './Organization';
 import Subscription from './Subscription';
 import Settings from './Settings';
+import AdminFeedback from './Feedback';
 import SupportChat from '../../components/Support/SupportChat';
 import { fetchSubscriptionStatus } from '../../components/subscription/subscriptionAPI';
 import { adminFetch } from '../../services/adminAPI';
@@ -108,6 +109,8 @@ export default function AdminDashboardContainer() {
         return <Analytics />;
       case 'announcements':
         return <Announcements />;
+      case 'feedback':
+        return <AdminFeedback />;
       case 'support':
         return <SupportChat role="Organization Admin" />;
       case 'organization':
