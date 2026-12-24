@@ -1534,7 +1534,7 @@ def register():
         if existing and existing.data:
             return jsonify({"error": "Email already registered"}), 400
 
-        if os.getenv("LOGIN_OTP_REQUIRED", "false").strip().lower() != "true":
+        if os.getenv("LOGIN_OTP_REQUIRED", "true").strip().lower() != "true":
             access_token = jwt.encode({
                 "sub": user["id"],
                 "role": user.get("role", "candidate"),
@@ -1669,7 +1669,7 @@ def login():
             log_authentication(email, "email_password", False, get_client_ip())
             return jsonify({"error": "Invalid credentials"}), 401
 
-        if os.getenv("LOGIN_OTP_REQUIRED", "false").strip().lower() != "true":
+        if os.getenv("LOGIN_OTP_REQUIRED", "true").strip().lower() != "true":
             access_token = jwt.encode({
                 "sub": user["id"],
                 "role": user.get("role", "candidate"),
