@@ -344,7 +344,7 @@ const renderMarkdown = (text) => {
   });
 };
 
-export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
+export default function AvaTab({ apiFetch, isLoggedIn, user = {}, openReportSessionId = null, onClearOpenReportSessionId = null }) {
   const safeUser = user || {};
 
   let isSunrise = false;
@@ -713,8 +713,35 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
     alert(`Selected Capture Devices:\n\n📷 Camera: ${videoLabel}\n🎙️ Microphone: ${audioLabel}\n\nUsing system-default selection.`);
   };
 
+  // Open a specific saved mock report directly when clicked from Dashboard
+  useEffect(() => {
+    if (!openReportSessionId) return;
+    const targetSid = openReportSessionId;
+    setSessionId(targetSid);
+    setReportData(null);
+    setReportError(null);
+    setReportLoading(true);
+    setStep("report");
+    if (onClearOpenReportSessionId) onClearOpenReportSessionId();
+
+    apiFetch(`/interview/${targetSid}/report`)
+      .then(async (r) => {
+        const d = await r.json();
+        if (r.ok) {
+          setReportData(d);
+          setReportError(null);
+        } else {
+          setReportError(d.error || "Could not load saved report.");
+        }
+      })
+      .catch((err) => setReportError(err.message || "Network error loading report."))
+      .finally(() => setReportLoading(false));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openReportSessionId]);
+
   // Restore active interview step or report ONLY if it belongs to the currently signed-in user
   useEffect(() => {
+    if (openReportSessionId) return;
     try {
       const currentOwnerId = String(user?._id || user?.user_id || user?.id || localStorage.getItem("user_id") || "").trim();
       const saved = localStorage.getItem("prepfly_avatab_session") || sessionStorage.getItem("prepfly_avatab_session");

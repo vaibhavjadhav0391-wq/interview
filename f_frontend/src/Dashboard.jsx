@@ -210,6 +210,7 @@ export default function Dashboard() {
   });
 
   const [profileInitialSubTab, setProfileInitialSubTab] = useState("info");
+  const [openReportSessionId, setOpenReportSessionId] = useState(null);
 
   const apiFetch = async (endpoint, options = {}) => {
     const token = localStorage.getItem("access_token");
@@ -754,12 +755,35 @@ export default function Dashboard() {
             />
             <main className="pf-body-surface">
               <div className="pf-body-inner">
-                {activeTab === "dashboard" && <DashboardTab setActiveTab={handleTabChange} user={user} history={history} userStats={userStats} />}
+                {activeTab === "dashboard" && (
+                  <DashboardTab
+                    setActiveTab={handleTabChange}
+                    onOpenReport={(sid) => {
+                      if (sid) {
+                        setOpenReportSessionId(sid);
+                        handleTabChange("ava");
+                      } else {
+                        handleTabChange("interviews");
+                      }
+                    }}
+                    user={user}
+                    history={history}
+                    userStats={userStats}
+                  />
+                )}
                 {activeTab === "roadmap" && <RoadmapTab onNavigateTab={(tab) => handleTabChange(tab)} />}
                 {activeTab === "coding" && <CodingTab apiFetch={apiFetch} isLoggedIn={isLoggedIn} user={user} />}
                 {/* Speech AI removed */}
                 {activeTab === "resume" && <ResumeTab apiFetch={apiFetch} isLoggedIn={isLoggedIn} user={user} />}
-                {activeTab === "ava" && <AvaTab apiFetch={apiFetch} isLoggedIn={isLoggedIn} user={user} />}
+                {activeTab === "ava" && (
+                  <AvaTab
+                    apiFetch={apiFetch}
+                    isLoggedIn={isLoggedIn}
+                    user={user}
+                    openReportSessionId={openReportSessionId}
+                    onClearOpenReportSessionId={() => setOpenReportSessionId(null)}
+                  />
+                )}
                 {activeTab === "interviews" && <InterviewsTab setActiveTab={handleTabChange} apiFetch={apiFetch} isLoggedIn={isLoggedIn} user={user} />}
                 {activeTab === "analytics" && <ProgressDashboard onNavigateTab={(tab) => handleTabChange(tab)} />}
                 {activeTab === "jobs" && (

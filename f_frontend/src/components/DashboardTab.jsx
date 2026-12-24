@@ -6,7 +6,7 @@ import journeyHikerImg from '../assets/journey-hiker.jpg';
 import { intelligenceAPI } from '../services/intelligenceAPI';
 import { sanitizeUIString } from '../utils/templateGuard';
 
-export default function DashboardTab({ setActiveTab, user = {}, history = [], userStats = null }) {
+export default function DashboardTab({ setActiveTab, onOpenReport = null, user = {}, history = [], userStats = null }) {
   const { isSunrise } = usePrepFlyTheme();
   const userName = sanitizeUIString(user?.full_name || user?.name || "Anushka", "Candidate");
 
@@ -679,28 +679,42 @@ export default function DashboardTab({ setActiveTab, user = {}, history = [], us
                     const score100 = Math.round(
                       Number(s.final_score_100 ?? s.overall_score_100 ?? ((Number(s.final_score || 0)) * 10))
                     );
+                    const rawRole = String(s.role || "").trim();
+                    const displayRole = (!rawRole || ["candidate", "student", "user"].includes(rawRole.toLowerCase()))
+                      ? "AI Mock Interview"
+                      : rawRole;
                     const gradeInfo = getGradeInfo(score100);
                     return (
                       <div
                         key={s.session_id || idx}
                         className="tl-item"
-                        role="listitem"
-                        onClick={() => setActiveTab('interviews')}
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => (onOpenReport && s.session_id) ? onOpenReport(s.session_id) : setActiveTab('interviews')}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            (onOpenReport && s.session_id) ? onOpenReport(s.session_id) : setActiveTab('interviews');
+                          }
+                        }}
                         style={{ cursor: "pointer" }}
-                        title="Click to view your interviews"
+                        title="Click to open full report & answers"
                       >
                         <div className="tl-dot" style={{background:"rgba(0,240,200,0.1)",border:"1px solid rgba(0,240,200,0.25)", fontSize:"11px", fontWeight:900}}>
                           M{mockNum}
                         </div>
                         <div className="tl-content">
-                          <div className="tl-title">Mock {mockNum} · {s.role || "AI Mock Interview"}</div>
+                          <div className="tl-title">Mock {mockNum} · {displayRole}</div>
                           <div className="tl-desc">
                             Score {score100}/100
                             <span style={{ marginLeft: "6px", padding: "2px 8px", borderRadius: "10px", background: gradeInfo.bgColor, color: gradeInfo.color, fontWeight: 800 }}>
                               Grade {gradeInfo.grade}
                             </span>
                           </div>
-                          <div className="tl-time">{s.created_at ? s.created_at.split('T')[0] : 'Recently'}</div>
+                          <div className="tl-time" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
+                            <span>{s.created_at ? s.created_at.split('T')[0] : 'Recently'}</span>
+                            <span style={{ color: "#6d28d9", fontWeight: 700, fontSize: "11px" }}>View report →</span>
+                          </div>
                         </div>
                       </div>
                     );
