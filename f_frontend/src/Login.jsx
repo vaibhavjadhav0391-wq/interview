@@ -104,10 +104,6 @@ export default function Login() {
       "selected_problem_id",
       "linkedin_url",
       "full_name",
-      "admin_access_token",
-      "admin_user",
-      "superadmin_access_token",
-      "superadmin_user",
     ].forEach((k) => localStorage.removeItem(k));
 
     const isSuperAdmin = data.role === "SUPER_ADMIN";
