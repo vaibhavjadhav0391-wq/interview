@@ -57,6 +57,11 @@ export default function ScheduledInterviewBanner({ scheduledInterviews = [], onS
         <div style={{ fontSize: "12px", color: "#475569", marginTop: "2px" }}>
           {upcoming.category || "Technical"} · {upcoming.difficulty || "Medium"} · {upcoming.scheduled_date}
         </div>
+        {upcoming.description && (
+          <div style={{ fontSize: "11.5px", color: "#64748b", marginTop: "4px", maxWidth: "560px" }}>
+            Topics: {upcoming.description}
+          </div>
+        )}
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
         <div style={{
@@ -74,19 +79,25 @@ export default function ScheduledInterviewBanner({ scheduledInterviews = [], onS
         </div>
         <button
           type="button"
-          onClick={() => onStartInterview && onStartInterview(upcoming)}
+          disabled={!live}
+          onClick={() => {
+            if (!live) return;
+            if (onStartInterview) onStartInterview(upcoming);
+          }}
           style={{
             padding: "10px 18px",
             borderRadius: "10px",
-            background: "linear-gradient(135deg, #6d28d9, #7c3aed)",
-            color: "#ffffff",
+            background: live ? "linear-gradient(135deg, #059669, #10b981)" : "#e2e8f0",
+            color: live ? "#ffffff" : "#64748b",
             border: "none",
             fontWeight: 800,
             fontSize: "13px",
-            cursor: "pointer"
+            cursor: live ? "pointer" : "not-allowed",
+            opacity: live ? 1 : 0.85
           }}
+          title={live ? "Start your scheduled interview now" : "You can start once the timer reaches 00:00:00"}
         >
-          Start Interview →
+          {live ? "Start Interview →" : "Locked until time"}
         </button>
       </div>
     </div>

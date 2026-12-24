@@ -45,16 +45,22 @@ export default function DashboardTab({ setActiveTab, onOpenReport = null, user =
     completedSessions.length
   );
 
-  // 2. Average score
+  // 2. Average score (always normalized to 0.0..10.0)
+  const norm10 = (rawFs, rawFs100) => {
+    const fs100 = Number(rawFs100 || 0) || 0;
+    const fs = Number(rawFs || 0) || 0;
+    if (fs100 > 0) return Math.min(10, fs100 / 10);
+    if (fs > 10) return Math.min(10, fs / 10);
+    return Math.max(0, fs);
+  };
   const computedAvg = completedSessions.length > 0
-    ? (completedSessions.reduce((acc, s) => {
-      const fs100 = Number(s.final_score_100 ?? s.overall_score_100 ?? 0) || 0;
-      const fs = Number(s.final_score ?? 0) || 0;
-      return acc + (fs > 0 ? fs : (fs100 > 0 ? fs100 / 10 : 0));
-    }, 0) / completedSessions.length)
+    ? (completedSessions.reduce((acc, s) => acc + norm10(s.final_score, s.final_score_100 ?? s.overall_score_100), 0) / completedSessions.length)
     : 0;
-  const statsAvg = Number(userStats?.interviews?.avg_score);
-  const displayAvgScore = (Number.isFinite(statsAvg) && statsAvg > 0 ? statsAvg : computedAvg).toFixed(1);
+  const rawStatsAvg = Number(userStats?.interviews?.avg_score);
+  const statsAvg = Number.isFinite(rawStatsAvg) && rawStatsAvg > 0
+    ? (rawStatsAvg > 10 ? Math.min(10, rawStatsAvg / 10) : rawStatsAvg)
+    : 0;
+  const displayAvgScore = (statsAvg > 0 ? statsAvg : computedAvg).toFixed(1);
 
   // 3. Interview readiness (Single source of truth from /api/readiness)
   const specReadiness = unifiedReadiness?.projected_readiness ?? unifiedReadiness?.overall_readiness;

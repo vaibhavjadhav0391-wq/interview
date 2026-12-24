@@ -344,7 +344,7 @@ const renderMarkdown = (text) => {
   });
 };
 
-export default function AvaTab({ apiFetch, isLoggedIn, user = {}, openReportSessionId = null, onClearOpenReportSessionId = null }) {
+export default function AvaTab({ apiFetch, isLoggedIn, user = {}, openReportSessionId = null, onClearOpenReportSessionId = null, scheduledInterview = null, onClearScheduledInterview = null }) {
   const safeUser = user || {};
 
   let isSunrise = false;
@@ -739,9 +739,84 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {}, openReportSess
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openReportSessionId]);
 
+  // Direct launch for Admin-scheduled interviews: skip resume upload & setup screens completely
+  useEffect(() => {
+    if (!scheduledInterview) return;
+    const iv = scheduledInterview;
+    if (onClearScheduledInterview) onClearScheduledInterview();
+
+    const schedRole = String(iv.title || iv.category || "Technical Interview").trim();
+    const schedCat = String(iv.category || schedRole || "Core CS").trim();
+    const schedDiff = String(iv.difficulty || "Medium").trim();
+    const schedJd = String(iv.description || "").trim()
+      || `Scheduled interview for ${schedRole} (${schedCat}, ${schedDiff}). Focus strictly on ${schedRole} fundamentals and practical concepts.`;
+
+    setSetupMode("non_resume");
+    setRoleTitle(schedRole);
+    setCategory(schedCat);
+    setDifficulty(schedDiff);
+    setJobDescription(schedJd);
+    setConsentGiven(true);
+    setSetupError(null);
+    setReportData(null);
+    setAllFeedbacks([]);
+    setStep("loading");
+    setLoadingStepIndex(0);
+
+    (async () => {
+      try {
+        const res = await apiFetch("/create-session-no-resume", {
+          method: "POST",
+          body: JSON.stringify({
+            user_id: null,
+            role: schedRole,
+            tools: schedRole,
+            experience: "1-3 Years",
+            category: schedCat,
+            difficulty: schedDiff,
+            job_description: schedJd,
+            consent: true
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.session_id) {
+          throw new Error(data.message || data.error || "Could not start scheduled interview.");
+        }
+        const sid = data.session_id;
+        setSessionId(sid);
+        const startRes = await apiFetch("/start-interview", {
+          method: "POST",
+          body: JSON.stringify({
+            session_id: sid,
+            category: schedCat,
+            role: schedRole,
+            difficulty: schedDiff,
+            personality: "professional",
+            job_description: schedJd,
+            idempotency_key: `sched_${iv.id || sid}`
+          })
+        });
+        const startData = await startRes.json();
+        if (!startRes.ok) {
+          throw new Error(startData.message || startData.error || "Could not load first question.");
+        }
+        setQuestion(startData.question || "");
+        setQuestionNumber(startData.question_number || 1);
+        setElapsedSeconds(0);
+        setAnswer("");
+        turnStartIsoRef.current = new Date().toISOString();
+        setStep("live_call");
+      } catch (err) {
+        setSetupError({ message: err.message || "Failed to launch scheduled interview.", retryable: true, step: "session_create" });
+        setStep("resume_upload");
+      }
+    })();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scheduledInterview]);
+
   // Restore active interview step or report ONLY if it belongs to the currently signed-in user
   useEffect(() => {
-    if (openReportSessionId) return;
+    if (openReportSessionId || scheduledInterview) return;
     try {
       const currentOwnerId = String(user?._id || user?.user_id || user?.id || localStorage.getItem("user_id") || "").trim();
       const saved = localStorage.getItem("prepfly_avatab_session") || sessionStorage.getItem("prepfly_avatab_session");

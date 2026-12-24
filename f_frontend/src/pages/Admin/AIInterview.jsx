@@ -18,6 +18,7 @@ export default function AIInterview() {
   };
   const [newIv, setNewIv] = useState({
     title: '',
+    description: '',
     category: 'Full Stack',
     difficulty: 'Medium',
     questions_count: 5,
@@ -156,6 +157,11 @@ export default function AIInterview() {
               </div>
 
               <h3 style={{ fontSize: "16px", fontWeight: 800, color: "#0f172a", margin: "0 0 6px 0" }}>{iv.title}</h3>
+              {iv.description && (
+                <div style={{ fontSize: "12px", color: "#475569", marginBottom: "8px", lineHeight: "1.4" }}>
+                  {iv.description}
+                </div>
+              )}
               <div style={{ fontSize: "12px", color: "var(--text2)", marginBottom: "12px" }}>
                 Candidate: <strong style={{ color: "#0f172a" }}>{iv.student_name || "Assigned Student"}</strong>
               </div>
@@ -189,7 +195,12 @@ export default function AIInterview() {
             <form onSubmit={handleSchedule} style={{ display: "flex", flexDirection: "column", gap: "14px", fontSize: "13px" }}>
               <div>
                 <label style={{ display: "block", color: "var(--text2)", marginBottom: "4px", fontWeight: 700 }}>Session Title *</label>
-                <input type="text" required value={newIv.title} onChange={e => setNewIv({ ...newIv, title: e.target.value })} placeholder="e.g. SDE Mock Interview Round 1" style={{ width: "100%", background: "#f1f5f9", border: "1px solid #cbd5e1", borderRadius: "8px", padding: "8px 12px", color: "#0f172a" }} />
+                <input type="text" required value={newIv.title} onChange={e => setNewIv({ ...newIv, title: e.target.value })} placeholder="e.g. Java Developer Round 1" style={{ width: "100%", background: "#f1f5f9", border: "1px solid #cbd5e1", borderRadius: "8px", padding: "8px 12px", color: "#0f172a" }} />
+              </div>
+
+              <div>
+                <label style={{ display: "block", color: "var(--text2)", marginBottom: "4px", fontWeight: 700 }}>Interview Description / Topics (AI will ask ONLY from this)</label>
+                <textarea rows={3} value={newIv.description} onChange={e => setNewIv({ ...newIv, description: e.target.value })} placeholder="e.g. Core Java, OOP, Collections, HashMap internals, Multithreading, Spring Boot REST APIs" style={{ width: "100%", background: "#f1f5f9", border: "1px solid #cbd5e1", borderRadius: "8px", padding: "8px 12px", color: "#0f172a", fontFamily: "inherit", resize: "vertical" }} />
               </div>
 
               {/* MULTI-CANDIDATE SELECTION CONTAINER */}

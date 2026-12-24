@@ -215,6 +215,7 @@ export default function Dashboard() {
 
   const [profileInitialSubTab, setProfileInitialSubTab] = useState("info");
   const [openReportSessionId, setOpenReportSessionId] = useState(null);
+  const [pendingScheduledInterview, setPendingScheduledInterview] = useState(null);
   const [scheduledInterviews, setScheduledInterviews] = useState([]);
 
   const apiFetch = async (endpoint, options = {}) => {
@@ -787,7 +788,10 @@ export default function Dashboard() {
                 {(activeTab === "dashboard" || activeTab === "interviews") && (
                   <ScheduledInterviewBanner
                     scheduledInterviews={scheduledInterviews}
-                    onStartInterview={() => handleTabChange("ava")}
+                    onStartInterview={(iv) => {
+                      setPendingScheduledInterview(iv);
+                      handleTabChange("ava");
+                    }}
                   />
                 )}
                 {activeTab === "dashboard" && (
@@ -818,6 +822,8 @@ export default function Dashboard() {
                     user={user}
                     openReportSessionId={openReportSessionId}
                     onClearOpenReportSessionId={() => setOpenReportSessionId(null)}
+                    scheduledInterview={pendingScheduledInterview}
+                    onClearScheduledInterview={() => setPendingScheduledInterview(null)}
                   />
                 )}
                 {activeTab === "interviews" && (

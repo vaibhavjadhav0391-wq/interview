@@ -7100,6 +7100,10 @@ def get_user_stats(user_id):
                     if fb_scores:
                         fs_val = round(sum(fb_scores) / len(fb_scores), 1)
                         i["final_score"] = fs_val
+                # Normalize scores stored on 0..100 vs 0..10 scale so Avg Score is always 0.0..10.0
+                if fs_val > 10.0:
+                    fs_val = round(fs_val / 10.0, 1)
+                    i["final_score"] = fs_val
                 if fs100_val > 0 and fs_val <= 0:
                     fs_val = round(fs100_val / 10.0, 1)
                     i["final_score"] = fs_val
@@ -8475,8 +8479,10 @@ def admin_interviews():
         raw_time = str(data.get("scheduled_time") or "").strip()
         scheduled_str = f"{raw_date} {raw_time}".strip() if (raw_time and " " not in raw_date and "T" not in raw_date) else raw_date
         iv_title = str(data.get("title") or "AI Technical Assessment").strip()
+        iv_desc = str(data.get("description") or "").strip()
         iv_cat = str(data.get("category") or "Full Stack").strip()
         iv_diff = str(data.get("difficulty") or "Medium").strip()
+        stored_title = f"{iv_title}\n---\n{iv_desc}" if iv_desc else iv_title
 
         roster_by_id = {}
         try:
@@ -8519,7 +8525,7 @@ def admin_interviews():
             new_iv = {
                 "id": test_id,
                 "organization_id": org_id,
-                "title": iv_title,
+                "title": stored_title,
                 "category": iv_cat,
                 "difficulty": iv_diff,
                 "questions_count": int(data.get("questions_count", 5)),
@@ -8538,10 +8544,15 @@ def admin_interviews():
                 print("Insert admin interview notice:", e)
                 return jsonify({"error": f"Failed to save scheduled interview: {e}"}), 500
             new_iv_resp = dict(new_iv)
+            new_iv_resp["title"] = iv_title
+            new_iv_resp["description"] = iv_desc
             new_iv_resp["student_name"] = s_name or "Enrolled Candidate"
             created_interviews.append(new_iv_resp)
 
             # Targeted notification for each selected student
+            notif_msg = f"{iv_cat} ({iv_diff}) scheduled for {scheduled_str}."
+            if iv_desc:
+                notif_msg += f" Topics: {iv_desc[:140]}"
             notif_item = {
                 "id": f"notif_{uuid.uuid4().hex[:8]}",
                 "sender_type": "ADMIN",
@@ -8550,7 +8561,7 @@ def admin_interviews():
                 "user_id": resolved_uid or s_id,
                 "target_group": "Scheduled Interview",
                 "title": f"Interview Scheduled: {iv_title}",
-                "message": f"{iv_cat} ({iv_diff}) scheduled for {scheduled_str}. Open Dashboard to see the live countdown timer.",
+                "message": notif_msg,
                 "target_dept": "All",
                 "target_sem": "All",
                 "created_at": datetime.utcnow().isoformat(),
@@ -8582,6 +8593,13 @@ def admin_interviews():
                 if r.get("name"):
                     by_name[str(r["name"]).strip().lower()] = r
             for iv in interviews:
+                raw_t = str(iv.get("title") or "")
+                if "\n---\n" in raw_t:
+                    t_part, d_part = raw_t.split("\n---\n", 1)
+                    iv["title"] = t_part.strip()
+                    iv["description"] = d_part.strip()
+                else:
+                    iv.setdefault("description", "")
                 match = by_uid.get(str(iv.get("student_id") or "")) or by_name.get(str(iv.get("student_name") or "").strip().lower())
                 if match:
                     iv["student_name"] = match.get("name") or iv.get("student_name") or "Enrolled Candidate"
@@ -12415,6 +12433,13 @@ def get_student_scheduled_interviews():
                     else:
                         sched_iso = f"{raw_sd}T09:00:00+05:30"
                 iv["scheduled_at"] = sched_iso
+                raw_t = str(iv.get("title") or "")
+                if "\n---\n" in raw_t:
+                    t_part, d_part = raw_t.split("\n---\n", 1)
+                    iv["title"] = t_part.strip()
+                    iv["description"] = d_part.strip()
+                else:
+                    iv.setdefault("description", "")
                 interviews.append(iv)
     except Exception as e:
         print("Student scheduled interviews notice:", e)
