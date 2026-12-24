@@ -31,6 +31,7 @@ export default class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       const msg = this.state.error?.message || String(this.state.error || 'Unexpected UI error');
+      const stack = (this.state.error?.stack || '').split('\n').slice(0, 4).join('\n');
       return (
         <div style={{
           maxWidth: '580px',
@@ -60,6 +61,7 @@ export default class ErrorBoundary extends React.Component {
             fontFamily: 'monospace'
           }}>
             {msg}
+            {stack && <div style={{ marginTop: '6px', fontSize: '10.5px', opacity: 0.75, whiteSpace: 'pre-wrap' }}>{stack}</div>}
           </div>
           <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
             <button
