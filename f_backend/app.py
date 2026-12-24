@@ -6961,22 +6961,38 @@ def get_user_history_by_id_endpoint(user_id):
     try:
         res = supabase.table("sessions").select("*").eq("user_id", target_id).order("created_at", desc=True).execute()
         sessions = res.data or []
+        total_sess = len(sessions)
 
-        for session in sessions:
+        for idx, session in enumerate(sessions):
+            session["mock_number"] = total_sess - idx
             feedbacks = session.get("feedbacks") or []
             if not session.get("scores") and feedbacks:
                 session["scores"] = [f.get("score", 0) for f in feedbacks if isinstance(f, dict)]
             curr_fs = session.get("final_score")
+            curr_fs100 = session.get("final_score_100")
+            if curr_fs100 is None:
+                curr_fs100 = session.get("overall_score_100")
             try:
                 curr_fs_val = float(curr_fs) if curr_fs is not None else 0.0
             except (ValueError, TypeError):
                 curr_fs_val = 0.0
+            try:
+                curr_fs100_val = float(curr_fs100) if curr_fs100 is not None else 0.0
+            except (ValueError, TypeError):
+                curr_fs100_val = 0.0
             if (curr_fs is None or curr_fs_val == 0.0) and feedbacks:
                 scores = [float(f.get("score", 0)) for f in feedbacks if isinstance(f, dict) and f.get("score") is not None]
                 if scores:
-                    session["final_score"] = round(sum(scores) / len(scores), 1)
-            if not session.get("final_grade") and session.get("final_score") is not None:
-                fs = session["final_score"]
+                    curr_fs_val = round(sum(scores) / len(scores), 1)
+                    session["final_score"] = curr_fs_val
+            if curr_fs100_val > 0 and curr_fs_val <= 0:
+                curr_fs_val = round(curr_fs100_val / 10.0, 1)
+                session["final_score"] = curr_fs_val
+            elif curr_fs_val > 0 and curr_fs100_val <= 0:
+                curr_fs100_val = round(curr_fs_val * 10.0, 1)
+            session["final_score_100"] = curr_fs100_val
+            if not session.get("final_grade") and (curr_fs_val > 0 or curr_fs100_val > 0):
+                fs = curr_fs_val
                 if fs >= 9.0: session["final_grade"] = "S"
                 elif fs >= 8.0: session["final_grade"] = "A"
                 elif fs >= 7.0: session["final_grade"] = "B"
@@ -7043,6 +7059,8 @@ def get_user_stats(user_id):
                 fbs = i.get("feedbacks") or []
                 fs = i.get("final_score")
                 fs100 = i.get("final_score_100")
+                if fs100 is None:
+                    fs100 = i.get("overall_score_100")
                 try:
                     fs_val = float(fs) if fs is not None else 0.0
                 except (ValueError, TypeError):
@@ -7058,9 +7076,17 @@ def get_user_stats(user_id):
                     if fb_scores:
                         fs_val = round(sum(fb_scores) / len(fb_scores), 1)
                         i["final_score"] = fs_val
+                if fs100_val > 0 and fs_val <= 0:
+                    fs_val = round(fs100_val / 10.0, 1)
+                    i["final_score"] = fs_val
+                elif fs_val > 0 and fs100_val <= 0:
+                    fs100_val = round(fs_val * 10.0, 1)
+                    i["final_score_100"] = fs100_val
                 
-                # A session is genuinely evaluated if it has feedbacks or a valid score
-                if len(fbs) > 0 or fs_val > 0 or fs100_val > 0:
+                # Include ended/evaluated sessions even with partial rubric evidence
+                sess_status = str(i.get("status") or "").lower()
+                rep_status = str(i.get("report_status") or "").lower()
+                if len(fbs) > 0 or fs_val > 0 or fs100_val > 0 or sess_status == "completed" or rep_status in ("evaluated", "partial"):
                     interviews.append(i)
         except Exception as e:
             print("Fetch interviews stats notice:", e)

@@ -3629,7 +3629,7 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
                           <div onClick={() => setExpandedTurn(isExpanded ? null : tIdx)} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer", gap: "10px" }}>
                             <div style={{ display: "flex", alignItems: "center", gap: "8px", flex: 1 }}>
                               <span style={{ background: "#ede9fe", color: "#5b21b6", fontSize: "11px", fontWeight: 800, padding: "2px 8px", borderRadius: "8px" }}>
-                                Q{turn.question_number || tIdx + 1}
+                                Q{tIdx + 1}
                               </span>
                               <span style={{ fontSize: "13px", fontWeight: 700, color: "#0f172a" }}>{turn.question || "Interview Question"}</span>
                               {turn.is_small_talk && (

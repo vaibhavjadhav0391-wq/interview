@@ -28,26 +28,33 @@ export default function DashboardTab({ setActiveTab, user = {}, history = [], us
     if (!s) return false;
     const hasFb = Array.isArray(s.feedbacks) && s.feedbacks.length > 0;
     const fs = typeof s.final_score === 'number' ? s.final_score : parseFloat(s.final_score || 0);
-    const fs100 = typeof s.final_score_100 === 'number' ? s.final_score_100 : parseFloat(s.final_score_100 || 0);
+    const fs100 = typeof s.final_score_100 === 'number' ? s.final_score_100 : parseFloat(s.final_score_100 || s.overall_score_100 || 0);
     const hasScores = Array.isArray(s.scores) && s.scores.length > 0;
-    return hasFb || fs > 0 || fs100 > 0 || hasScores;
+    const statusOk = String(s.status || "").toLowerCase() === "completed" || ["evaluated", "partial"].includes(String(s.report_status || "").toLowerCase());
+    return hasFb || fs > 0 || fs100 > 0 || hasScores || statusOk;
   };
 
   const completedSessions = (history || []).filter(s => !s.active && isValidSession(s));
   const isLoggedIn = user?._id || user?.user_id;
   const hasData = userStats ? userStats.has_data : completedSessions.length > 0;
 
-  // 1. Total sessions
-  const displayTotal = userStats?.interviews
-    ? (userStats.interviews.total ?? 0)
-    : (hasData ? completedSessions.length : (isLoggedIn ? 0 : 24));
+  // 1. Total sessions (prefer the higher live count so saved mocks always reflect)
+  const displayTotal = Math.max(
+    userStats?.interviews?.total ?? 0,
+    completedSessions.length
+  );
 
   // 2. Average score
-  const displayAvgScore = userStats?.interviews
-    ? (userStats.interviews.avg_score != null ? userStats.interviews.avg_score.toFixed(1) : "0.0")
-    : (hasData && completedSessions.length > 0
-        ? (completedSessions.reduce((acc, s) => acc + (s.final_score || 0), 0) / completedSessions.length).toFixed(1)
-        : "0.0");
+  const computedAvg = completedSessions.length > 0
+    ? (completedSessions.reduce((acc, s) => {
+        const fs100 = Number(s.final_score_100 ?? s.overall_score_100 ?? 0);
+        const fs = Number(s.final_score ?? 0);
+        return acc + (fs > 0 ? fs : (fs100 > 0 ? fs100 / 10 : 0));
+      }, 0) / completedSessions.length)
+    : 0;
+  const displayAvgScore = (userStats?.interviews?.avg_score && userStats.interviews.avg_score > 0)
+    ? userStats.interviews.avg_score.toFixed(1)
+    : computedAvg.toFixed(1);
 
   // 3. Interview readiness (Single source of truth from /api/readiness)
   const specReadiness = unifiedReadiness?.projected_readiness ?? unifiedReadiness?.overall_readiness;
@@ -667,21 +674,37 @@ export default function DashboardTab({ setActiveTab, user = {}, history = [], us
                     No activity yet. Start an AI interview or solve a coding problem to see your progress here.
                   </div>
                 ) : (
-                  completedSessions.slice(0, 4).map((s, idx) => (
-                    <div key={idx} className="tl-item" role="listitem">
-                      <div className="tl-dot" style={{background:"rgba(0,240,200,0.1)",border:"1px solid rgba(0,240,200,0.25)"}}>{s.icon || "🎯"}</div>
-                      <div className="tl-content">
-                        <div className="tl-title">{s.role || "AI Mock Interview"}</div>
-                        <div className="tl-desc">
-                          Score {s.final_score_100 ?? Math.round((s.final_score || 0) * 10)}/100 
-                          <span style={{ marginLeft: "6px", padding: "2px 8px", borderRadius: "10px", background: getGradeInfo(s.final_score_100 ?? ((s.final_score || 0) * 10)).bgColor, color: getGradeInfo(s.final_score_100 ?? ((s.final_score || 0) * 10)).color, fontWeight: 800 }}>
-                            Grade {getGradeInfo(s.final_score_100 ?? ((s.final_score || 0) * 10)).grade}
-                          </span>
+                  completedSessions.slice(0, 6).map((s, idx) => {
+                    const mockNum = completedSessions.length - idx;
+                    const score100 = Math.round(
+                      Number(s.final_score_100 ?? s.overall_score_100 ?? ((Number(s.final_score || 0)) * 10))
+                    );
+                    const gradeInfo = getGradeInfo(score100);
+                    return (
+                      <div
+                        key={s.session_id || idx}
+                        className="tl-item"
+                        role="listitem"
+                        onClick={() => setActiveTab('interviews')}
+                        style={{ cursor: "pointer" }}
+                        title="Click to view your interviews"
+                      >
+                        <div className="tl-dot" style={{background:"rgba(0,240,200,0.1)",border:"1px solid rgba(0,240,200,0.25)", fontSize:"11px", fontWeight:900}}>
+                          M{mockNum}
                         </div>
-                        <div className="tl-time">{s.created_at ? s.created_at.split('T')[0] : 'Recently'}</div>
+                        <div className="tl-content">
+                          <div className="tl-title">Mock {mockNum} · {s.role || "AI Mock Interview"}</div>
+                          <div className="tl-desc">
+                            Score {score100}/100
+                            <span style={{ marginLeft: "6px", padding: "2px 8px", borderRadius: "10px", background: gradeInfo.bgColor, color: gradeInfo.color, fontWeight: 800 }}>
+                              Grade {gradeInfo.grade}
+                            </span>
+                          </div>
+                          <div className="tl-time">{s.created_at ? s.created_at.split('T')[0] : 'Recently'}</div>
+                        </div>
                       </div>
-                    </div>
-                  ))
+                    );
+                  })
                 )}
               </div>
             </section>
