@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { attachStreamToMediaElement } from '../utils/mediaPlayback';
+import { BACKEND_URL } from '../config/apiConfig';
 
 const USER_COLORS = [
   "#3b82f6", // Blue (Anushka)
@@ -1010,16 +1011,36 @@ export default function CodingTab({ apiFetch, isLoggedIn, user = {} }) {
     }
   };
 
-  // 2. Stable Synchronization Polling loop (depends ONLY on roomId)
+  // 2. Stable Synchronization Polling loop + instant unload cleanup (depends ONLY on roomId)
   useEffect(() => {
+    const notifyLeave = () => {
+      if (!roomId) return;
+      const token = localStorage.getItem("access_token");
+      try {
+        fetch(`${BACKEND_URL}/api/coding/room/leave`, {
+          method: "POST",
+          keepalive: true,
+          headers: {
+            "Content-Type": "application/json",
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify({ room_id: roomId }),
+        }).catch(() => {});
+      } catch (_) {}
+    };
+
     if (roomId) {
       syncRoomState(false); // immediate poll on room entry
       syncIntervalRef.current = setInterval(() => syncRoomState(false), 800);
+      window.addEventListener("pagehide", notifyLeave);
+      window.addEventListener("beforeunload", notifyLeave);
     } else {
       if (syncIntervalRef.current) clearInterval(syncIntervalRef.current);
     }
     return () => {
       if (syncIntervalRef.current) clearInterval(syncIntervalRef.current);
+      window.removeEventListener("pagehide", notifyLeave);
+      window.removeEventListener("beforeunload", notifyLeave);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomId]);
@@ -1252,12 +1273,22 @@ export default function CodingTab({ apiFetch, isLoggedIn, user = {} }) {
     }
   };
 
-  const leaveRoom = () => {
+  const leaveRoom = async () => {
+    const activeRoom = roomId;
     setRoomId("");
     setRoomParticipants([]);
     setJoinRoomInput("");
     sessionStorage.removeItem("coding_room_id");
     window.history.replaceState(null, "", window.location.pathname);
+    if (activeRoom) {
+      try {
+        await apiFetch('/api/coding/room/leave', {
+          method: 'POST',
+          keepalive: true,
+          body: JSON.stringify({ room_id: activeRoom }),
+        });
+      } catch (_) {}
+    }
     if (problems.length > 0) {
       selectProblem(problems[0]);
     }

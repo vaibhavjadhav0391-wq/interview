@@ -5652,12 +5652,15 @@ def coding_room_join():
             except Exception:
                 participants = []
 
+        participants = _prune_stale_room_participants(participants)
+        now_iso = datetime.utcnow().isoformat()
         exists = False
         for p in participants:
             if str(p.get("user_id")) == user_id:
                 p["name"] = user_name
-                p["last_seen"] = datetime.utcnow().isoformat()
+                p["last_seen"] = now_iso
                 p["role"] = role
+                p["active"] = True
                 exists = True
                 break
 
@@ -5666,7 +5669,8 @@ def coding_room_join():
                 "user_id": user_id,
                 "name": user_name,
                 "role": role,
-                "last_seen": datetime.utcnow().isoformat()
+                "last_seen": now_iso,
+                "active": True
             })
 
         room["participants"] = participants
@@ -5693,6 +5697,83 @@ def coding_room_join():
 
 
 coding_rooms_memory = {}
+
+
+def _prune_stale_room_participants(participants, ttl_seconds: int = 12):
+    """Drop inactive, malformed, or stale participants so closed tabs disappear automatically."""
+    if not isinstance(participants, list):
+        return []
+    now = datetime.utcnow()
+    by_user = {}
+    for p in participants:
+        if not isinstance(p, dict):
+            continue
+        uid = str(p.get("user_id") or "").strip()
+        if not uid or p.get("active") is False:
+            continue
+        raw_ts = p.get("last_seen")
+        is_fresh = False
+        if raw_ts:
+            try:
+                ts_str = str(raw_ts).replace("Z", "")
+                if "+" in ts_str:
+                    ts_str = ts_str.split("+", 1)[0]
+                dt = datetime.fromisoformat(ts_str)
+                is_fresh = (now - dt).total_seconds() <= ttl_seconds
+            except Exception:
+                is_fresh = False
+        if is_fresh:
+            by_user[uid] = p
+    return list(by_user.values())
+
+
+@app.route("/api/coding/room/leave", methods=["POST"])
+@app.route("/coding/room/leave", methods=["POST"])
+@require_auth
+def coding_room_leave():
+    data = request.get_json(silent=True) or {}
+    room_id = str(data.get("room_id", "")).strip().upper()
+    user_id = str(request.current_user.get("sub", "")).strip()
+    if not room_id or not user_id:
+        return jsonify({"ok": True, "participants": []}), 200
+
+    try:
+        room = coding_rooms_memory.get(room_id)
+        if not room:
+            try:
+                res = supabase.table("coding_rooms").select("*").eq("room_id", room_id).execute()
+                if res and res.data:
+                    room = res.data[0]
+                    coding_rooms_memory[room_id] = room
+            except Exception:
+                room = None
+
+        participants = []
+        if room:
+            raw_p = room.get("participants") or []
+            if isinstance(raw_p, str):
+                try:
+                    raw_p = json.loads(raw_p)
+                except Exception:
+                    raw_p = []
+            participants = [
+                p for p in _prune_stale_room_participants(raw_p)
+                if str(p.get("user_id")) != user_id
+            ]
+            room["participants"] = participants
+            coding_rooms_memory[room_id] = room
+            try:
+                supabase.table("coding_rooms").update({
+                    "participants": json.dumps(participants)
+                }).eq("room_id", room_id).execute()
+            except Exception:
+                pass
+
+        return jsonify({"ok": True, "room_id": room_id, "participants": participants}), 200
+    except Exception as e:
+        print(f"Error leaving room: {e}")
+        return jsonify({"error": str(e)}), 500
+
 
 @app.route("/api/coding/room/sync", methods=["GET", "POST", "OPTIONS"])
 @app.route("/coding/room/sync", methods=["GET", "POST", "OPTIONS"])
@@ -5740,10 +5821,11 @@ def coding_room_sync():
             except Exception:
                 participants = []
 
+        participants = _prune_stale_room_participants(participants)
         now_iso = datetime.utcnow().isoformat()
         found_user = False
         for p in participants:
-            if isinstance(p, dict) and p.get("user_id") == user_id:
+            if isinstance(p, dict) and str(p.get("user_id")) == user_id:
                 p["last_seen"] = now_iso
                 p["name"] = user_name
                 if cursor is not None:
