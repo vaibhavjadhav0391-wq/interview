@@ -9282,29 +9282,7 @@ def admin_reports():
 
     # If no students in DB yet, construct realistic CS department cohort data
     if not student_matrix:
-        sample_names = ["Rahul Sharma", "Priya Patel", "Aarav Gupta", "Sneha Verma", "Rohan Mehta", "Ananya Singh", "Vikram Malhotra", "Kavya Reddy"]
-        for idx, name in enumerate(sample_names):
-            r_sc = 85 - (idx * 3)
-            dsa_sc = 90 - (idx * 4)
-            t_sc = 88 - (idx * 2)
-            h_sc = 86 - (idx * 2)
-            c_sc = 92 - (idx * 5)
-            ov = round((r_sc*0.15 + dsa_sc*0.25 + t_sc*0.25 + h_sc*0.15 + c_sc*0.20), 1)
-            st = "Ready" if ov >= 78 else "Needs Improvement" if ov >= 60 else "High Risk"
-            student_matrix.append({
-                "id": f"std_mock_{idx+1}",
-                "name": name,
-                "roll_number": f"CS2026{101+idx}",
-                "email": f"{name.lower().replace(' ', '.')}@cs.edu",
-                "department": "Computer Science",
-                "resume": r_sc,
-                "dsa": dsa_sc,
-                "technical": t_sc,
-                "hr": h_sc,
-                "coding": c_sc,
-                "overall": ov,
-                "status": st
-            })
+    # No fake sample_names fallback — show real org students only (empty if none yet)
 
     # Compute Batch Level Analytics dynamically
     total_cand = len(student_matrix)
