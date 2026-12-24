@@ -720,9 +720,21 @@ def send_interview_report_email_http(to_email: str, report_payload: Dict[str, An
                 return {"ok": True, "provider": "brevo_api", "detail": detail}
             return {"ok": False, "provider": "brevo_api", "error": detail}
         except urllib.error.HTTPError as err:
+            raw_body = ""
+            try:
+                raw_body = err.read().decode("utf-8", errors="ignore").strip()
+            except Exception:
+                raw_body = ""
+            detail_msg = err.reason
+            if raw_body:
+                try:
+                    parsed = json.loads(raw_body)
+                    detail_msg = parsed.get("message") or parsed.get("code") or raw_body[:240]
+                except Exception:
+                    detail_msg = raw_body[:240]
             if err.code == 401:
                 return {"ok": False, "provider": "brevo_api", "error": "Brevo 401 Unauthorized: Set BREVO_API_KEY in Render to your REST API key (starts with xkeysib-..., NOT the SMTP key xsmtpsib-...)."}
-            return {"ok": False, "provider": "brevo_api", "error": f"Brevo HTTP {err.code}: {err.reason}"}
+            return {"ok": False, "provider": "brevo_api", "error": f"Brevo HTTP {err.code}: {detail_msg}"}
         except Exception as err:
             return {"ok": False, "provider": "brevo_api", "error": str(err)}
 

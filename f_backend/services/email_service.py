@@ -125,6 +125,8 @@ def _send_via_brevo(to_email: str, subject: str, html_body: str, brevo_api_key: 
                 if resp.status in (200, 201, 202):
                     return True, f"brevo_http_{resp.status}"
                 return False, f"brevo_unexpected_status_{resp.status}"
+        except urllib.error.HTTPError:
+            raise
         except (TimeoutError, urllib.error.URLError) as exc:
             last_err = exc
             if attempt == 0:
