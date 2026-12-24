@@ -20,7 +20,7 @@ export default function DashboardTab({ setActiveTab, onOpenReport = null, user =
           setUnifiedReadiness(res.readiness);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
     return () => { isMounted = false; };
   }, [user?._id, history.length]);
 
@@ -48,10 +48,10 @@ export default function DashboardTab({ setActiveTab, onOpenReport = null, user =
   // 2. Average score
   const computedAvg = completedSessions.length > 0
     ? (completedSessions.reduce((acc, s) => {
-        const fs100 = Number(s.final_score_100 ?? s.overall_score_100 ?? 0) || 0;
-        const fs = Number(s.final_score ?? 0) || 0;
-        return acc + (fs > 0 ? fs : (fs100 > 0 ? fs100 / 10 : 0));
-      }, 0) / completedSessions.length)
+      const fs100 = Number(s.final_score_100 ?? s.overall_score_100 ?? 0) || 0;
+      const fs = Number(s.final_score ?? 0) || 0;
+      return acc + (fs > 0 ? fs : (fs100 > 0 ? fs100 / 10 : 0));
+    }, 0) / completedSessions.length)
     : 0;
   const statsAvg = Number(userStats?.interviews?.avg_score);
   const displayAvgScore = (Number.isFinite(statsAvg) && statsAvg > 0 ? statsAvg : computedAvg).toFixed(1);
@@ -62,8 +62,8 @@ export default function DashboardTab({ setActiveTab, onOpenReport = null, user =
   const displayReadiness = specReadiness !== null && specReadiness !== undefined
     ? Math.round(Number(specReadiness))
     : (userStats?.interviews?.readiness !== undefined && userStats?.interviews?.readiness !== null && hasData
-        ? Math.round(userStats.interviews.readiness)
-        : null);
+      ? Math.round(userStats.interviews.readiness)
+      : null);
   const displayReadinessText = displayReadiness !== null
     ? `${displayReadiness}%`
     : "No evidence yet";
@@ -72,6 +72,11 @@ export default function DashboardTab({ setActiveTab, onOpenReport = null, user =
   const codingAccuracy = userStats?.coding?.has_data
     ? (userStats.coding.accuracy ?? 0)
     : 0;
+
+  const rawResumeAts = userStats?.resume?.latest_score ?? userStats?.resume?.avg_score ?? null;
+  const resumeAtsVal = (userStats?.resume?.has_data && rawResumeAts !== null && Number(rawResumeAts) > 0)
+    ? Math.round(Number(rawResumeAts))
+    : null;
 
   const speechConfidence = userStats?.speech?.has_data
     ? (userStats.speech.confidence ?? 0)
@@ -119,7 +124,7 @@ export default function DashboardTab({ setActiveTab, onOpenReport = null, user =
 
   const latestSession = completedSessions[0];
   const latestFeedback = latestSession?.feedbacks?.[0];
-  
+
   const insights = [];
   if (latestFeedback) {
     insights.push({
@@ -179,14 +184,14 @@ export default function DashboardTab({ setActiveTab, onOpenReport = null, user =
   }
 
   // Dynamic SVG Trend calculation from real student records
-  const chartSessions = completedSessions.length > 0 
+  const chartSessions = completedSessions.length > 0
     ? [...completedSessions].reverse().slice(-12)
     : [];
   const hasChartData = chartSessions.length > 0;
-  
+
   const chartPoints = chartSessions.map((s, index) => {
     const numPoints = chartSessions.length;
-    const x = numPoints > 1 
+    const x = numPoints > 1
       ? 22 + index * (520 / (numPoints - 1))
       : 22;
     let rawScore = 0;
@@ -236,7 +241,7 @@ export default function DashboardTab({ setActiveTab, onOpenReport = null, user =
 
   // Formula 1: Interview Readiness = 0.4 x relevance + 0.3 x confidence + 0.2 x pace + 0.1 x completion
   const calculatedReadiness = Math.round(0.4 * avgRelevance + 0.3 * avgConfidence + 0.2 * paceScore + 0.1 * completionRate);
-  
+
   // Formula 2: Verbal Delivery = 0.6 x speech confidence + 0.4 x pace score
   const calculatedVerbal = Math.round(0.6 * avgConfidence + 0.4 * paceScore);
 
@@ -245,19 +250,21 @@ export default function DashboardTab({ setActiveTab, onOpenReport = null, user =
   const matchedKw = resumeDetails?.matched_keywords?.length || 7;
   const missingKw = resumeDetails?.missing_keywords?.length || 6;
   const kwMatchPct = (matchedKw / Math.max(1, matchedKw + missingKw)) * 100;
-  const calculatedResume = userStats?.resume?.has_data 
+  const calculatedResume = userStats?.resume?.has_data
     ? Math.round(0.6 * kwMatchPct + 0.25 * 75 + 0.15 * 100)
     : 0;
 
   // Formula 4: Algorithms & DSA = 0.5 x solve rate + 0.3 x difficulty + 0.2 x consistency (or verified diagnostic DSA proficiency)
-  const calculatedDsa = userStats?.skills?.dsa 
+  const calculatedDsa = userStats?.skills?.dsa
     ?? (codingAccuracy > 0 ? codingAccuracy : (userStats?.dsa_proficiency || (allFeedbacks.length > 0 ? 39 : 0)));
 
   // Final Skill Radar values wired to real evidence
   const dsaSkill = userStats?.skills?.dsa ?? calculatedDsa;
   const readinessSkill = userStats?.skills?.readiness ?? (hasData ? calculatedReadiness : 0);
   const speechSkill = userStats?.skills?.verbal ?? (allFeedbacks.length > 0 ? calculatedVerbal : speechConfidence);
-  const resumeSkill = userStats?.skills?.resume ?? (userStats?.resume?.has_data ? calculatedResume : 0);
+  const resumeSkill = userStats?.resume?.has_data
+    ? (resumeAtsVal ?? userStats?.skills?.resume ?? calculatedResume)
+    : (userStats?.skills?.resume ?? 0);
 
   const getTimeBasedGreeting = () => {
     const hour = new Date().getHours();
@@ -453,18 +460,18 @@ export default function DashboardTab({ setActiveTab, onOpenReport = null, user =
 
             {/* STAT CARDS */}
             <section className="mb24" aria-label="Performance statistics">
-              <div className="g3 stagger" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "16px" }}>
+              <div className="g4 stagger" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(195px, 1fr))", gap: "16px" }}>
                 <div className="stat-card cyan">
                   <div className="stat-icon cyan" aria-hidden="true">🎯</div>
                   <div className="stat-lbl">Mock Interviews</div>
                   <div className="stat-val cyan">{displayTotal}</div>
                   <div className="stat-trend trend-up">↑ total sessions</div>
                   <div className="sparkline" aria-hidden="true">
-                    <div className="spark-bar" style={{height:"30%",background:"#ede9fe"}}></div>
-                    <div className="spark-bar" style={{height:"45%",background:"#ddd6fe"}}></div>
-                    <div className="spark-bar" style={{height:"60%",background:"#c4b5fd"}}></div>
-                    <div className="spark-bar" style={{height:"75%",background:"#a78bfa"}}></div>
-                    <div className="spark-bar" style={{height:"90%",background:"#6d28d9"}}></div>
+                    <div className="spark-bar" style={{ height: "30%", background: "#ede9fe" }}></div>
+                    <div className="spark-bar" style={{ height: "45%", background: "#ddd6fe" }}></div>
+                    <div className="spark-bar" style={{ height: "60%", background: "#c4b5fd" }}></div>
+                    <div className="spark-bar" style={{ height: "75%", background: "#a78bfa" }}></div>
+                    <div className="spark-bar" style={{ height: "90%", background: "#6d28d9" }}></div>
                   </div>
                 </div>
                 <div className="stat-card purple">
@@ -473,10 +480,10 @@ export default function DashboardTab({ setActiveTab, onOpenReport = null, user =
                   <div className="stat-val purple">{displayAvgScore}</div>
                   <div className="stat-trend trend-up">↑ out of 10</div>
                   <div className="sparkline" aria-hidden="true">
-                    <div className="spark-bar" style={{height:"50%",background:"rgba(155,109,255,0.3)"}}></div>
-                    <div className="spark-bar" style={{height:"65%",background:"rgba(155,109,255,0.4)"}}></div>
-                    <div className="spark-bar" style={{height:"80%",background:"rgba(155,109,255,0.6)"}}></div>
-                    <div className="spark-bar" style={{height:"95%",background:"var(--purple)"}}></div>
+                    <div className="spark-bar" style={{ height: "50%", background: "rgba(155,109,255,0.3)" }}></div>
+                    <div className="spark-bar" style={{ height: "65%", background: "rgba(155,109,255,0.4)" }}></div>
+                    <div className="spark-bar" style={{ height: "80%", background: "rgba(155,109,255,0.6)" }}></div>
+                    <div className="spark-bar" style={{ height: "95%", background: "var(--purple)" }}></div>
                   </div>
                 </div>
                 <div className="stat-card blue">
@@ -485,10 +492,28 @@ export default function DashboardTab({ setActiveTab, onOpenReport = null, user =
                   <div className="stat-val blue">{codingAccuracy}%</div>
                   <div className="stat-trend trend-up">↑ test pass rate</div>
                   <div className="sparkline" aria-hidden="true">
-                    <div className="spark-bar" style={{height:"40%",background:"rgba(77,159,255,0.3)"}}></div>
-                    <div className="spark-bar" style={{height:"55%",background:"rgba(77,159,255,0.4)"}}></div>
-                    <div className="spark-bar" style={{height:"70%",background:"rgba(77,159,255,0.5)"}}></div>
-                    <div className="spark-bar" style={{height:"85%",background:"var(--blue)"}}></div>
+                    <div className="spark-bar" style={{ height: "40%", background: "rgba(77,159,255,0.3)" }}></div>
+                    <div className="spark-bar" style={{ height: "55%", background: "rgba(77,159,255,0.4)" }}></div>
+                    <div className="spark-bar" style={{ height: "70%", background: "rgba(77,159,255,0.5)" }}></div>
+                    <div className="spark-bar" style={{ height: "85%", background: "var(--blue)" }}></div>
+                  </div>
+                </div>
+                <div
+                  className="stat-card gold"
+                  onClick={() => setActiveTab('resume')}
+                  role="button"
+                  tabIndex={0}
+                  style={{ cursor: "pointer" }}
+                  title="Open Resume AI Scanner"
+                >
+                  <div className="stat-icon gold" aria-hidden="true">📄</div>
+                  <div className="stat-lbl">Resume ATS Score</div>
+                  <div className="stat-val gold">{resumeAtsVal !== null ? `${resumeAtsVal}%` : "—"}</div>
+                  <div className="stat-trend trend-up">{resumeAtsVal !== null ? "↑ latest scan" : "Scan resume →"}</div>
+                  <div className="sparkline" aria-hidden="true">
+                    <div className="spark-bar" style={{ height: "45%", background: "rgba(255,209,102,0.35)" }}></div>
+                    <div className="spark-bar" style={{ height: "65%", background: "rgba(255,209,102,0.55)" }}></div>
+                    <div className="spark-bar" style={{ height: `${Math.max(20, resumeAtsVal || 0)}%`, background: "var(--gold)" }}></div>
                   </div>
                 </div>
               </div>
@@ -537,36 +562,36 @@ export default function DashboardTab({ setActiveTab, onOpenReport = null, user =
               </div>
               <div className="flex-col gap8 stagger">
                 <div className="continue-card" onClick={() => setActiveTab('coding')} tabIndex="0" role="button">
-                  <div className="continue-thumb" style={{background:"rgba(77,159,255,0.1)",border:"1px solid rgba(77,159,255,0.2)"}}>💻</div>
+                  <div className="continue-thumb" style={{ background: "rgba(77,159,255,0.1)", border: "1px solid rgba(77,159,255,0.2)" }}>💻</div>
                   <div className="continue-info">
                     <div className="continue-title">Coding Playground</div>
                     <div className="continue-meta">Solve algorithm challenges & upload question sheets</div>
-                    <div className="progress-bar"><div className="progress-fill" style={{width:`${Math.max(10, codingAccuracy)}%`, "--p-start":"#4f46e5", "--p-end":"#7c3aed"}}></div></div>
+                    <div className="progress-bar"><div className="progress-fill" style={{ width: `${Math.max(10, codingAccuracy)}%`, "--p-start": "#4f46e5", "--p-end": "#7c3aed" }}></div></div>
                   </div>
-                  <div className="continue-pct" style={{color:"var(--blue)"}}>{codingAccuracy}%</div>
+                  <div className="continue-pct" style={{ color: "var(--blue)" }}>{codingAccuracy}%</div>
                   <div className="continue-arrow">›</div>
                 </div>
                 <div className="continue-card" onClick={() => setActiveTab('ava')} tabIndex="0" role="button">
-                  <div className="continue-thumb" style={{background:"#f5f3ff",border:"1px solid #ddd6fe"}}>🤖</div>
+                  <div className="continue-thumb" style={{ background: "#f5f3ff", border: "1px solid #ddd6fe" }}>🤖</div>
                   <div className="continue-info">
                     <div className="continue-title">Ava AI Interview Coach</div>
-                    <div className="continue-meta" style={{display:"flex",alignItems:"center",gap:"6px"}}>
+                    <div className="continue-meta" style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                       <span>Adaptive voice mock interview sessions</span>
-                      {isReadinessProvisional && <span style={{fontSize: "9px", padding: "1px 6px", borderRadius: "6px", background: "#fef3c7", color: "#92400e", fontWeight: 800}}>PROVISIONAL</span>}
+                      {isReadinessProvisional && <span style={{ fontSize: "9px", padding: "1px 6px", borderRadius: "6px", background: "#fef3c7", color: "#92400e", fontWeight: 800 }}>PROVISIONAL</span>}
                     </div>
-                    <div className="progress-bar"><div className="progress-fill" style={{width:`${displayReadiness || 0}%`, "--p-start":"#7c3aed", "--p-end":"#a78bfa"}}></div></div>
+                    <div className="progress-bar"><div className="progress-fill" style={{ width: `${displayReadiness || 0}%`, "--p-start": "#7c3aed", "--p-end": "#a78bfa" }}></div></div>
                   </div>
-                  <div className="continue-pct" style={{color:"var(--purple)", fontSize: displayReadiness === null ? "11px" : "13px"}}>{displayReadinessText}</div>
+                  <div className="continue-pct" style={{ color: "var(--purple)", fontSize: displayReadiness === null ? "11px" : "13px" }}>{displayReadinessText}</div>
                   <div className="continue-arrow">›</div>
                 </div>
                 <div className="continue-card" onClick={() => setActiveTab('resume')} tabIndex="0" role="button">
-                  <div className="continue-thumb" style={{background:"#ecfdf5",border:"1px solid #a7f3d0"}}>📄</div>
+                  <div className="continue-thumb" style={{ background: "#ecfdf5", border: "1px solid #a7f3d0" }}>📄</div>
                   <div className="continue-info">
                     <div className="continue-title">Resume ATS Scanner</div>
                     <div className="continue-meta">Match resume keywords against target job descriptions</div>
-                    <div className="progress-bar"><div className="progress-fill" style={{width:`${resumeSkill}%`, "--p-start":"#6d28d9", "--p-end":"#8b5cf6"}}></div></div>
+                    <div className="progress-bar"><div className="progress-fill" style={{ width: `${resumeSkill}%`, "--p-start": "#6d28d9", "--p-end": "#8b5cf6" }}></div></div>
                   </div>
-                  <div className="continue-pct" style={{color:"var(--cyan)"}}>{resumeSkill}%</div>
+                  <div className="continue-pct" style={{ color: "var(--cyan)" }}>{resumeSkill}%</div>
                   <div className="continue-arrow">›</div>
                 </div>
               </div>
@@ -576,34 +601,34 @@ export default function DashboardTab({ setActiveTab, onOpenReport = null, user =
             <section className="chart-wrap" aria-label="Score trend chart">
               <div className="chart-header">
                 <div>
-                  <div className="sec-title" style={{marginBottom:"3px"}}>Score Trend</div>
+                  <div className="sec-title" style={{ marginBottom: "3px" }}>Score Trend</div>
                   <div className="sec-sub">{hasChartData ? `Last ${chartSessions.length} sessions · live score trend` : 'Complete mock sessions to view performance trend'}</div>
                 </div>
               </div>
               <div className="chart-area">
                 <svg className="main-chart" width="100%" viewBox="0 0 580 160" aria-label="Score trend chart" role="img">
                   <title>Score Trend</title>
-                  <line x1="0" y1="20" x2="580" y2="20" stroke="#e2e8f0" strokeWidth="1"/>
-                  <line x1="0" y1="60" x2="580" y2="60" stroke="#e2e8f0" strokeWidth="1"/>
-                  <line x1="0" y1="100" x2="580" y2="100" stroke="#e2e8f0" strokeWidth="1"/>
-                  <line x1="0" y1="140" x2="580" y2="140" stroke="#e2e8f0" strokeWidth="1"/>
-                  
+                  <line x1="0" y1="20" x2="580" y2="20" stroke="#e2e8f0" strokeWidth="1" />
+                  <line x1="0" y1="60" x2="580" y2="60" stroke="#e2e8f0" strokeWidth="1" />
+                  <line x1="0" y1="100" x2="580" y2="100" stroke="#e2e8f0" strokeWidth="1" />
+                  <line x1="0" y1="140" x2="580" y2="140" stroke="#e2e8f0" strokeWidth="1" />
+
                   <defs>
                     <linearGradient id="cyanGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#7c3aed" stopOpacity="0.20"/>
-                      <stop offset="100%" stopColor="#7c3aed" stopOpacity="0"/>
+                      <stop offset="0%" stopColor="#7c3aed" stopOpacity="0.20" />
+                      <stop offset="100%" stopColor="#7c3aed" stopOpacity="0" />
                     </linearGradient>
                   </defs>
-                  
+
                   {hasChartData ? (
                     <>
-                      <path d={fillPath} fill="url(#cyanGrad)"/>
-                      <polyline points={polylinePoints} fill="none" stroke="#6d28d9" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-                      
+                      <path d={fillPath} fill="url(#cyanGrad)" />
+                      <polyline points={polylinePoints} fill="none" stroke="#6d28d9" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+
                       {chartPoints.map((p, idx) => (
-                        <circle key={idx} cx={p.x} cy={p.y} r={idx === chartPoints.length - 1 ? 5 : 3.5} fill="#ffffff" stroke={idx === chartPoints.length - 1 ? "#f59e0b" : "#6d28d9"} strokeWidth={idx === chartPoints.length - 1 ? 2.5 : 2}/>
+                        <circle key={idx} cx={p.x} cy={p.y} r={idx === chartPoints.length - 1 ? 5 : 3.5} fill="#ffffff" stroke={idx === chartPoints.length - 1 ? "#f59e0b" : "#6d28d9"} strokeWidth={idx === chartPoints.length - 1 ? 2.5 : 2} />
                       ))}
-                      
+
                       {chartPoints.map((p, idx) => {
                         const shouldShow = idx === 0 || idx === chartPoints.length - 1 || idx === Math.floor(chartPoints.length / 2);
                         if (!shouldShow) return null;
@@ -642,10 +667,10 @@ export default function DashboardTab({ setActiveTab, onOpenReport = null, user =
                       <div className="goal-desc">Target: 2 problems · Current: {displayCoding}</div>
                     </div>
                     <div className="goal-ring-wrap">
-                      <div className="goal-pct-label" style={{color: goal1Pct >= 100 ? "var(--cyan)" : "var(--text2)"}}>{goal1Pct >= 100 ? "✓" : `${goal1Pct}%`}</div>
+                      <div className="goal-pct-label" style={{ color: goal1Pct >= 100 ? "var(--cyan)" : "var(--text2)" }}>{goal1Pct >= 100 ? "✓" : `${goal1Pct}%`}</div>
                     </div>
                   </div>
-                  <div className="progress-bar"><div className="progress-fill" style={{width:`${goal1Pct}%`, "--p-start":"#00c4a7", "--p-end":"#00f0c8"}}></div></div>
+                  <div className="progress-bar"><div className="progress-fill" style={{ width: `${goal1Pct}%`, "--p-start": "#00c4a7", "--p-end": "#00f0c8" }}></div></div>
                 </div>
                 <div className="goal-card">
                   <div className="goal-top">
@@ -654,17 +679,17 @@ export default function DashboardTab({ setActiveTab, onOpenReport = null, user =
                       <div className="goal-desc">Target: 1 session · Current: {displayTotal}</div>
                     </div>
                     <div className="goal-ring-wrap">
-                      <div className="goal-pct-label" style={{color: goal2Pct >= 100 ? "var(--purple)" : "var(--text2)"}}>{goal2Pct >= 100 ? "✓" : `${goal2Pct}%`}</div>
+                      <div className="goal-pct-label" style={{ color: goal2Pct >= 100 ? "var(--purple)" : "var(--text2)" }}>{goal2Pct >= 100 ? "✓" : `${goal2Pct}%`}</div>
                     </div>
                   </div>
-                  <div className="progress-bar"><div className="progress-fill" style={{width:`${goal2Pct}%`, "--p-start":"#7c4fe0", "--p-end":"#9b6dff"}}></div></div>
+                  <div className="progress-bar"><div className="progress-fill" style={{ width: `${goal2Pct}%`, "--p-start": "#7c4fe0", "--p-end": "#9b6dff" }}></div></div>
                 </div>
               </div>
             </section>
 
             {/* ACTIVITY TIMELINE */}
             <section className="card" aria-label="Recent activity">
-              <div className="sec-header mb16" style={{marginBottom:"12px"}}>
+              <div className="sec-header mb16" style={{ marginBottom: "12px" }}>
                 <div className="sec-title">Recent Activity</div>
                 <button className="btn btn-ghost btn-xs" onClick={() => setActiveTab('interviews')}>See all</button>
               </div>
@@ -700,7 +725,7 @@ export default function DashboardTab({ setActiveTab, onOpenReport = null, user =
                         style={{ cursor: "pointer" }}
                         title="Click to open full report & answers"
                       >
-                        <div className="tl-dot" style={{background:"rgba(0,240,200,0.1)",border:"1px solid rgba(0,240,200,0.25)", fontSize:"11px", fontWeight:900}}>
+                        <div className="tl-dot" style={{ background: "rgba(0,240,200,0.1)", border: "1px solid rgba(0,240,200,0.25)", fontSize: "11px", fontWeight: 900 }}>
                           M{mockNum}
                         </div>
                         <div className="tl-content">
@@ -725,31 +750,31 @@ export default function DashboardTab({ setActiveTab, onOpenReport = null, user =
 
             {/* SKILL RADAR */}
             <section className="radar-wrap" aria-label="Skill radar chart">
-              <div className="sec-header mb12" style={{marginBottom:"14px"}}>
+              <div className="sec-header mb12" style={{ marginBottom: "14px" }}>
                 <div className="sec-title">Skill Overview</div>
                 <span className="sec-sub">Live metrics</span>
               </div>
-              <div style={{display:"flex",flexDirection:"column",gap:"12px",padding:"4px 0"}}>
+              <div style={{ display: "flex", flexDirection: "column", gap: "12px", padding: "4px 0" }}>
                 <div>
-                  <div style={{display:"flex",justifyContent:"space-between",fontSize:"12px",marginBottom:"6px"}}>
-                    <span style={{fontWeight:600}}>Algorithms & DSA</span>
-                    <span style={{color:"var(--cyan)",fontWeight:700}}>{dsaSkill}%</span>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px", marginBottom: "6px" }}>
+                    <span style={{ fontWeight: 600 }}>Algorithms & DSA</span>
+                    <span style={{ color: "var(--cyan)", fontWeight: 700 }}>{dsaSkill}%</span>
                   </div>
-                  <div className="progress-bar"><div className="progress-fill" style={{width:`${dsaSkill}%`, "--p-start":"#00c4a7", "--p-end":"#00f0c8"}}></div></div>
+                  <div className="progress-bar"><div className="progress-fill" style={{ width: `${dsaSkill}%`, "--p-start": "#00c4a7", "--p-end": "#00f0c8" }}></div></div>
                 </div>
                 <div>
-                  <div style={{display:"flex",justifyContent:"space-between",fontSize:"12px",marginBottom:"6px"}}>
-                    <span style={{fontWeight:600}}>Interview Readiness</span>
-                    <span style={{color:"var(--purple)",fontWeight:700}}>{readinessSkill}%</span>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px", marginBottom: "6px" }}>
+                    <span style={{ fontWeight: 600 }}>Interview Readiness</span>
+                    <span style={{ color: "var(--purple)", fontWeight: 700 }}>{readinessSkill}%</span>
                   </div>
-                  <div className="progress-bar"><div className="progress-fill" style={{width:`${readinessSkill}%`, "--p-start":"#7c4fe0", "--p-end":"#9b6dff"}}></div></div>
+                  <div className="progress-bar"><div className="progress-fill" style={{ width: `${readinessSkill}%`, "--p-start": "#7c4fe0", "--p-end": "#9b6dff" }}></div></div>
                 </div>
                 <div>
-                  <div style={{display:"flex",justifyContent:"space-between",fontSize:"12px",marginBottom:"6px"}}>
-                    <span style={{fontWeight:600}}>Resume Compatibility</span>
-                    <span style={{color:"var(--blue)",fontWeight:700}}>{resumeSkill}%</span>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px", marginBottom: "6px" }}>
+                    <span style={{ fontWeight: 600 }}>Resume Compatibility</span>
+                    <span style={{ color: "var(--blue)", fontWeight: 700 }}>{resumeSkill}%</span>
                   </div>
-                  <div className="progress-bar"><div className="progress-fill" style={{width:`${resumeSkill}%`, "--p-start":"#4d9fff", "--p-end":"#00f0c8"}}></div></div>
+                  <div className="progress-bar"><div className="progress-fill" style={{ width: `${resumeSkill}%`, "--p-start": "#4d9fff", "--p-end": "#00f0c8" }}></div></div>
                 </div>
               </div>
             </section>

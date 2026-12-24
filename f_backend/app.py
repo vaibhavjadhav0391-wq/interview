@@ -7109,6 +7109,22 @@ def get_user_stats(user_id):
         except Exception as e:
             print("Fetch resume stats notice:", e)
 
+        # Also check parsed_resumes (uploaded via AI Interview) so ATS score always shows on Dashboard
+        if not resumes:
+            try:
+                pr_res = supabase.table("parsed_resumes").select("ats_score, created_at").eq("user_id", target_id).order("created_at", desc=True).limit(5).execute()
+                for pr in (pr_res.data or []):
+                    val = pr.get("ats_score")
+                    if val is not None:
+                        try:
+                            num = float(val)
+                            if num > 0:
+                                resumes.append({"score": num, "created_at": pr.get("created_at"), "details": {}})
+                        except (ValueError, TypeError):
+                            pass
+            except Exception as e_pr:
+                print("Fetch parsed_resumes ATS notice:", e_pr)
+
         # -- Calculations --
         total_interviews = len(interviews)
         avg_interview_score = 0.0
