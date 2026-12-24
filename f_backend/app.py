@@ -1534,6 +1534,27 @@ def register():
         if existing and existing.data:
             return jsonify({"error": "Email already registered"}), 400
 
+        if os.getenv("LOGIN_OTP_REQUIRED", "false").strip().lower() != "true":
+            access_token = jwt.encode({
+                "sub": user["id"],
+                "role": user.get("role", "candidate"),
+                "email": user["email"],
+                "organization_id": user.get("organization_id"),
+                "exp": datetime.utcnow() + timedelta(days=7)
+            }, _get_jwt_secret(), algorithm="HS256")
+            log_authentication(email, "email_password", True, get_client_ip())
+            return jsonify({
+                "message": "Login successful",
+                "access_token": access_token,
+                "user_id": user["id"],
+                "id": user["id"],
+                "name": user.get("name", ""),
+                "email": user["email"],
+                "role": user.get("role", "candidate"),
+                "organization_id": user.get("organization_id"),
+                "otp_required": False
+            }), 200
+
         if not check_otp_rate_limit(email):
             return jsonify({"error": "Too many requests. Try again in 10 minutes."}), 429
 
@@ -1647,6 +1668,27 @@ def login():
         if not check_and_upgrade(user, password):
             log_authentication(email, "email_password", False, get_client_ip())
             return jsonify({"error": "Invalid credentials"}), 401
+
+        if os.getenv("LOGIN_OTP_REQUIRED", "false").strip().lower() != "true":
+            access_token = jwt.encode({
+                "sub": user["id"],
+                "role": user.get("role", "candidate"),
+                "email": user["email"],
+                "organization_id": user.get("organization_id"),
+                "exp": datetime.utcnow() + timedelta(days=7)
+            }, _get_jwt_secret(), algorithm="HS256")
+            log_authentication(email, "email_password", True, get_client_ip())
+            return jsonify({
+                "message": "Login successful",
+                "access_token": access_token,
+                "user_id": user["id"],
+                "id": user["id"],
+                "name": user.get("name", ""),
+                "email": user["email"],
+                "role": user.get("role", "candidate"),
+                "organization_id": user.get("organization_id"),
+                "otp_required": False
+            }), 200
 
         if not check_otp_rate_limit(email):
             return jsonify({"error": "Too many OTP requests. Try again in 10 minutes."}), 429
