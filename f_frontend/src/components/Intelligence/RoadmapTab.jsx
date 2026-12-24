@@ -44,66 +44,46 @@ export default function RoadmapTab({ onNavigateTab }) {
   const loadAllData = async () => {
     setLoading(true);
     setError("");
+    const withTimeout = (promise, ms = 10000) =>
+      Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error("Request timed out")), ms))
+      ]);
     try {
-      // 1. Fetch profile
-      let userProf = null;
-      try {
-        const profRes = await intelligenceAPI.getProfile();
-        if (profRes && profRes.profile) {
-          userProf = profRes.profile;
-          setProfile(userProf);
-        }
-      } catch (pErr) {
-        console.warn("Could not fetch profile:", pErr);
-      }
+      // Fire independent reads in parallel so Prep Roadmap loads fast and never blocks sequentially
+      const [profSettled, readSettled, planSettled, versSettled, rmSettled, revSettled] = await Promise.allSettled([
+        withTimeout(intelligenceAPI.getProfile()),
+        withTimeout(intelligenceAPI.getReadiness()),
+        withTimeout(intelligenceAPI.getActiveSpecPlan()),
+        withTimeout(intelligenceAPI.getSpecPlanVersions()),
+        withTimeout(intelligenceAPI.getCurrentRoadmap()),
+        withTimeout(intelligenceAPI.getDueRevisions()),
+      ]);
 
-      // 2. Fetch single-source readiness (Golden Rule 2)
-      try {
-        const readRes = await intelligenceAPI.getReadiness(userProf?.target_role);
-        if (readRes && readRes.readiness) {
-          setUnifiedReadiness(readRes);
-          const rScore = readRes.readiness.projected_readiness ?? readRes.readiness.overall_readiness;
-          if (rScore !== null && rScore !== undefined && !isNaN(Number(rScore))) {
-            setReadinessScore(Math.round(Number(rScore)));
-          } else {
-            setReadinessScore(null);
-          }
-        }
-      } catch (rErr) {
-        console.warn("Could not fetch unified readiness:", rErr);
+      if (profSettled.status === "fulfilled" && profSettled.value?.profile) {
+        setProfile(profSettled.value.profile);
       }
-
-      // 3. Fetch active spec plan & version history (Section 8)
-      try {
-        const planRes = await intelligenceAPI.getActiveSpecPlan();
-        if (planRes && planRes.plan) {
-          setActivePlan(planRes.plan);
-          setSelectedVersionNum(planRes.plan.version || 1);
+      if (readSettled.status === "fulfilled" && readSettled.value?.readiness) {
+        setUnifiedReadiness(readSettled.value);
+        const rScore = readSettled.value.readiness.projected_readiness ?? readSettled.value.readiness.overall_readiness;
+        if (rScore !== null && rScore !== undefined && !isNaN(Number(rScore))) {
+          setReadinessScore(Math.round(Number(rScore)));
+        } else {
+          setReadinessScore(null);
         }
-        const versRes = await intelligenceAPI.getSpecPlanVersions();
-        if (versRes && Array.isArray(versRes.versions) && versRes.versions.length > 0) {
-          setPlanVersions(versRes.versions);
-        }
-      } catch (planErr) {
-        console.warn("Could not fetch spec plan:", planErr);
       }
-
-      // 4. Fetch legacy roadmap as fallback if no spec plan yet
-      try {
-        const rmRes = await intelligenceAPI.getCurrentRoadmap();
-        if (rmRes && rmRes.roadmap) {
-          setRoadmap(rmRes.roadmap);
-        }
-      } catch (rmErr) {
-        console.warn("Could not fetch legacy roadmap:", rmErr);
+      if (planSettled.status === "fulfilled" && planSettled.value?.plan) {
+        setActivePlan(planSettled.value.plan);
+        setSelectedVersionNum(planSettled.value.plan.version || 1);
       }
-
-      // 5. Fetch due spaced revisions
-      try {
-        const revRes = await intelligenceAPI.getDueRevisions();
-        setDueRevisions(revRes.due_revisions || []);
-      } catch (revErr) {
-        console.warn("Could not fetch due revisions:", revErr);
+      if (versSettled.status === "fulfilled" && Array.isArray(versSettled.value?.versions) && versSettled.value.versions.length > 0) {
+        setPlanVersions(versSettled.value.versions);
+      }
+      if (rmSettled.status === "fulfilled" && rmSettled.value?.roadmap) {
+        setRoadmap(rmSettled.value.roadmap);
+      }
+      if (revSettled.status === "fulfilled") {
+        setDueRevisions(revSettled.value?.due_revisions || []);
       }
     } catch (err) {
       setError(err.message || "Failed to load preparation roadmap.");
@@ -222,9 +202,22 @@ export default function RoadmapTab({ onNavigateTab }) {
 
   if (loading) {
     return (
-      <div className="py-20 text-center text-slate-300">
-        <div className="w-10 h-10 border-3 border-cyan-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-        Loading your adaptive preparation engine...
+      <div style={{ padding: "80px 20px", textAlign: "center", color: "#475569" }}>
+        <div
+          style={{
+            width: "36px",
+            height: "36px",
+            border: "3px solid #e2e8f0",
+            borderTopColor: "#6d28d9",
+            borderRadius: "50%",
+            margin: "0 auto 14px",
+            animation: "pfSpin 0.8s linear infinite"
+          }}
+        />
+        <style>{`@keyframes pfSpin { to { transform: rotate(360deg); } }`}</style>
+        <div style={{ fontSize: "14px", fontWeight: 700, color: "#334155" }}>
+          Loading your Prep Roadmap...
+        </div>
       </div>
     );
   }
