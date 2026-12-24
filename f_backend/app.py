@@ -10494,6 +10494,37 @@ def superadmin_login():
     }), 200
 
 
+@app.route("/api/superadmin/change-password", methods=["POST"])
+@app.route("/superadmin/change-password", methods=["POST"])
+def superadmin_change_password():
+    if not verify_super_admin():
+        return jsonify({"error": "Forbidden: Super Admin access required"}), 403
+    data = request.get_json() or {}
+    current_pw = data.get("current_password", "")
+    new_pw = data.get("new_password", "")
+    if not current_pw or not new_pw or len(new_pw) < 6:
+        return jsonify({"error": "Current password and a new password (min 6 chars) are required."}), 400
+
+    email = (getattr(request, "superadmin_email", None) or "").strip().lower()
+    try:
+        q = supabase.table("super_admin").select("*")
+        if email:
+            q = q.eq("email", email)
+        res = q.limit(1).execute()
+        if not res or not res.data:
+            return jsonify({"error": "Super Admin account not found"}), 404
+        sa_user = res.data[0]
+        stored_hash = sa_user.get("password_hash") or sa_user.get("password") or ""
+        pw_ok = check_password_hash(stored_hash, current_pw) if _is_hash(stored_hash) else secrets.compare_digest(stored_hash, current_pw)
+        if not pw_ok:
+            return jsonify({"error": "Current password is incorrect"}), 401
+        new_hash = generate_password_hash(new_pw)
+        supabase.table("super_admin").update({"password_hash": new_hash}).eq("id", sa_user["id"]).execute()
+        return jsonify({"message": "Super Admin password updated successfully!"}), 200
+    except Exception as e:
+        return jsonify({"error": f"Failed to update password: {e}"}), 500
+
+
 
 
 

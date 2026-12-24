@@ -1,21 +1,54 @@
 import React, { useState } from 'react';
+import { BACKEND_URL } from '../../config/apiConfig';
 
 export default function Profile() {
-  const [profile, setProfile] = useState({
-    name: 'Alex Vance',
-    email: 'superadmin@nextround.io',
+  const stored = (() => {
+    try { return JSON.parse(localStorage.getItem('superadmin_user') || '{}'); } catch { return {}; }
+  })();
+  const [profile] = useState({
+    name: stored.name || 'Super Admin',
+    email: stored.email || 'interviewportal2026@gmail.com',
     role: 'SUPER_ADMIN'
   });
   const [passwords, setPasswords] = useState({ current: '', new: '', confirm: '' });
+  const [saving, setSaving] = useState(false);
 
-  const handlePasswordChange = (e) => {
+  const handlePasswordChange = async (e) => {
     e.preventDefault();
     if (passwords.new !== passwords.confirm) {
       alert("New password and confirm password do not match!");
       return;
     }
-    alert("Super Admin password updated successfully!");
-    setPasswords({ current: '', new: '', confirm: '' });
+    if (passwords.new.length < 6) {
+      alert("New password must be at least 6 characters.");
+      return;
+    }
+    setSaving(true);
+    try {
+      const token = localStorage.getItem('superadmin_access_token') || localStorage.getItem('access_token') || '';
+      const res = await fetch(`${BACKEND_URL}/api/superadmin/change-password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify({
+          current_password: passwords.current,
+          new_password: passwords.new
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        alert(data.message || "Super Admin password updated successfully!");
+        setPasswords({ current: '', new: '', confirm: '' });
+      } else {
+        alert(data.error || "Failed to update password.");
+      }
+    } catch (err) {
+      alert("Network error updating password.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
