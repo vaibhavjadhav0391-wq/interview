@@ -549,19 +549,28 @@ export default function JobPreparationTab({ user, onStartInterview }) {
                       <div className="space-y-2">
                         <span className="text-xs font-semibold text-slate-300 block">Expected Interview Rounds:</span>
                         <div className="flex flex-wrap gap-1.5">
-                          {readinessReport.section_a_job_overview.company_intelligence.interview_rounds.map((round, idx) => (
-                            <span key={idx} className="px-2.5 py-1 rounded-md text-[11px] bg-slate-800 text-slate-200 border border-slate-700">
-                              Round {idx + 1}: {round}
-                            </span>
-                          ))}
+                          {(readinessReport.section_a_job_overview.company_intelligence.interview_rounds || []).map((round, idx) => {
+                            const label = typeof round === "string"
+                              ? round
+                              : [
+                                  round?.name || round?.focus || "Interview Round",
+                                  round?.duration_minutes ? `${round.duration_minutes}m` : "",
+                                  round?.format || ""
+                                ].filter(Boolean).join(" · ");
+                            return (
+                              <span key={idx} className="px-2.5 py-1 rounded-md text-[11px] bg-slate-800 text-slate-200 border border-slate-700">
+                                Round {round?.round_number || idx + 1}: {label}
+                              </span>
+                            );
+                          })}
                         </div>
                       </div>
                       <div className="space-y-2 pt-2 border-t border-slate-800">
                         <span className="text-xs font-semibold text-slate-300 block">Frequent Evaluation Topics:</span>
                         <div className="flex flex-wrap gap-1.5">
-                          {readinessReport.section_a_job_overview.company_intelligence.coding_patterns.map((p, idx) => (
+                          {(readinessReport.section_a_job_overview.company_intelligence.coding_patterns || []).map((p, idx) => (
                             <span key={idx} className="px-2 py-0.5 rounded text-[10px] bg-cyan-950/40 text-cyan-300 border border-cyan-800/40 font-mono">
-                              {p}
+                              {typeof p === "string" ? p : (p?.name || p?.topic || p?.pattern || JSON.stringify(p))}
                             </span>
                           ))}
                         </div>
