@@ -17,7 +17,6 @@ export default function Sidebar({ activeTab, setActiveTab, isCollapsed, setIsCol
     { id: 'activitylogs', label: 'Activity Logs', icon: '📜' },
     { id: 'notifications', label: 'Notifications', icon: '📢' },
     { id: 'feedback', label: 'Feedback', icon: '💬' },
-    { id: 'support', label: 'Support Tickets', icon: '🎧' },
     { id: 'settings', label: 'Platform Settings', icon: '⚙️' },
     { id: 'profile', label: 'Profile', icon: '👤' }
   ];
