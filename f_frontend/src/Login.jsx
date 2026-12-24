@@ -265,6 +265,12 @@ export default function Login() {
     setIsLoading(true); setMessage({ text: "", type: "" });
     try {
       const { data } = await axios.post(`${API}/login`, { email, password }, { withCredentials: true });
+      if (data?.access_token && !data?.otp_required) {
+        saveUser(data);
+        ok("Login successful! Redirecting…");
+        setTimeout(() => handleRoleRedirect(data), 400);
+        return;
+      }
       ok(data.message);
       setOtpEmail(email);
       setOtpCountdown(300);
