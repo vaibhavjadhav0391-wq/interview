@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import AI_INTERVIEWER, { INTERVIEWER_PERSONALITIES, getInterviewerPersonality } from '../config/aiInterviewerConfig';
 import { attachStreamToMediaElement } from '../utils/mediaPlayback';
 import { executeResumeUploadOrRetry, useResumeFallbackSession } from '../utils/resumeWorkflow';
@@ -2233,8 +2234,8 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
         )}
 
         {/* ── STEP 4: SESSION SETUP / LOADING OVERLAY ── */}
-        {step === "loading" && (
-          <div style={{ position: "fixed", inset: 0, background: "rgba(5,8,17,0.92)", backdropFilter: "blur(16px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000 }}>
+        {step === "loading" && createPortal(
+          <div style={{ position: "fixed", inset: 0, background: "rgba(5,8,17,0.94)", backdropFilter: "blur(16px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1250 }}>
             <div style={{ background: "rgba(12,18,32,0.95)", border: "1px solid rgba(0,196,167,0.3)", borderRadius: "24px", padding: "36px 44px", maxWidth: "440px", width: "100%", boxShadow: "0 24px 64px rgba(0,0,0,0.8)" }}>
               <h3 style={{ fontSize: "18px", fontWeight: 900, color: "#fff", marginBottom: "20px", textAlign: "center" }}>Setting Up Interview Room</h3>
 
@@ -2272,21 +2273,22 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
                 })}
               </div>
             </div>
-          </div>
+          </div>,
+          document.body
         )}
 
         {/* ── STEP 5: LIVE AI INTERVIEW CALL SCREEN ── */}
-        {step === "live_call" && (
+        {step === "live_call" && createPortal(
           <div style={{
             position: "fixed",
             inset: 0,
             background: isSunrise ? "#fbf5f0" : "#050b18",
             display: "flex",
             flexDirection: "column",
-            zIndex: 900,
-            padding: "12px 18px",
+            zIndex: 1200,
+            padding: isMobile ? "10px 12px 24px" : "14px 24px 28px",
             boxSizing: "border-box",
-            overflow: "hidden"
+            overflowY: "auto"
           }}>
             {/* Top Navigation Bar */}
             <div style={{
@@ -2369,9 +2371,9 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
                   type="button"
                   onClick={handleRequestEndInterview}
                   style={{
-                    background: isSunrise ? "#7f1d1d" : "rgba(239, 68, 68, 0.12)",
-                    border: isSunrise ? "none" : "1.5px solid rgba(239, 68, 68, 0.5)",
-                    color: "#ffffff",
+                    background: isSunrise ? "#7f1d1d" : "rgba(239, 68, 68, 0.16)",
+                    border: isSunrise ? "none" : "1.5px solid rgba(239, 68, 68, 0.55)",
+                    color: isSunrise ? "#ffffff" : "#fecaca",
                     borderRadius: "20px",
                     padding: "6px 16px",
                     fontWeight: 800,
@@ -2392,13 +2394,12 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
             <div style={{
               display: "grid",
               gridTemplateColumns: (isMobile || textOnlyMode) ? "1fr" : "6fr 4fr",
-              maxWidth: textOnlyMode ? "860px" : "none",
+              maxWidth: textOnlyMode ? "820px" : "none",
               width: "100%",
-              margin: textOnlyMode ? "0 auto" : "0",
+              margin: textOnlyMode ? "12px auto 0" : "0",
               gap: isMobile ? "12px" : "16px",
-              flex: 1,
-              minHeight: 0,
-              overflowY: isMobile ? "auto" : "visible"
+              flex: textOnlyMode ? "0 0 auto" : 1,
+              minHeight: 0
             }}>
 
               {/* LEFT COLUMN: CANDIDATE LIVE WEBCAM VIDEO (Hidden in Text-Only Mode) */}
@@ -2592,39 +2593,63 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
 
               {/* RIGHT COLUMN: AI INTERVIEWER CONSOLE */}
               <div style={{
-                background: isSunrise ? "linear-gradient(135deg, #fff8f2 0%, #fef3c7 45%, #fed7aa 100%)" : "linear-gradient(135deg, #090e1f 0%, #060b18 100%)",
-                border: isSunrise ? "1.5px solid rgba(249, 115, 22, 0.35)" : "1.5px solid rgba(0, 184, 255, 0.3)",
-                borderRadius: "22px",
-                padding: "16px 20px",
+                background: isSunrise ? "linear-gradient(135deg, #fff8f2 0%, #fef3c7 45%, #fed7aa 100%)" : "linear-gradient(135deg, #0b1224 0%, #070d1d 100%)",
+                border: isSunrise ? "1.5px solid rgba(249, 115, 22, 0.35)" : "1px solid rgba(56, 189, 248, 0.25)",
+                borderRadius: "20px",
+                padding: textOnlyMode ? "20px 24px" : "16px 20px",
                 display: "flex",
                 flexDirection: "column",
-                justifyContent: "space-between",
+                justifyContent: textOnlyMode ? "flex-start" : "space-between",
+                gap: textOnlyMode ? "16px" : "6px",
                 backdropFilter: "blur(14px)",
-                boxShadow: isSunrise ? "0 10px 40px rgba(249, 115, 22, 0.12)" : "0 10px 40px rgba(0,0,0,0.6)",
+                boxShadow: isSunrise ? "0 10px 40px rgba(249, 115, 22, 0.12)" : "0 10px 40px rgba(0,0,0,0.45)",
                 position: "relative",
-                overflow: "hidden",
                 minHeight: 0
               }}>
                 {/* Top Header Row */}
-                <div style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                    <div style={{
-                      background: isSunrise ? "#ea580c" : "#2563eb",
-                      color: "#fff",
-                      fontSize: "12px",
-                      fontWeight: 800,
-                      padding: "4px 10px",
-                      borderRadius: "10px",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "4px"
-                    }}>
-                      <span>✦</span>
-                      <span>AI Interviewer: Ava</span>
-                      <span style={{ opacity: 0.8, fontSize: "11px" }}>ⓘ</span>
+                <div style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: textOnlyMode ? "0" : "6px" }}>
+                  {textOnlyMode ? (
+                    <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                      <img
+                        src={isSunrise ? AVA_AVATAR_SUNRISE : AVA_AVATAR_DARK}
+                        alt="Ava"
+                        style={{
+                          width: "44px",
+                          height: "44px",
+                          borderRadius: "50%",
+                          objectFit: "cover",
+                          border: isSunrise ? "2px solid #f97316" : "2px solid #38bdf8",
+                          boxShadow: isSunrise ? "0 0 12px rgba(249,115,22,0.25)" : "0 0 14px rgba(56,189,248,0.25)",
+                          flexShrink: 0
+                        }}
+                      />
+                      <div>
+                        <div style={{ fontSize: "15.5px", fontWeight: 800, color: isSunrise ? "#3c1b0a" : "#ffffff", lineHeight: 1.2 }}>
+                          Ava
+                        </div>
+                        <div style={{ fontSize: "11.5px", fontWeight: 600, color: isSunrise ? "#8a3810" : "#38bdf8" }}>
+                          {isAvaThinking ? "Preparing next question..." : "AI Interviewer"}
+                        </div>
+                      </div>
                     </div>
+                  ) : (
+                    <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                      <div style={{
+                        background: isSunrise ? "#ea580c" : "#2563eb",
+                        color: "#fff",
+                        fontSize: "12px",
+                        fontWeight: 800,
+                        padding: "4px 10px",
+                        borderRadius: "10px",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "4px"
+                      }}>
+                        <span>✦</span>
+                        <span>AI Interviewer: Ava</span>
+                        <span style={{ opacity: 0.8, fontSize: "11px" }}>ⓘ</span>
+                      </div>
 
-                    {!textOnlyMode ? (
                       <button
                         type="button"
                         onClick={() => setIsHandsFree(!isHandsFree)}
@@ -2646,8 +2671,8 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
                         <span>ıı|ı</span>
                         <span>{isHandsFree ? "Hands-Free (VAD): ON" : "Hands-Free: OFF"}</span>
                       </button>
-                    ) : null}
-                  </div>
+                    </div>
+                  )}
 
                   <span style={{
                     fontSize: "11.5px",
@@ -2672,18 +2697,20 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
                       ? (isSunrise ? "1px solid rgba(234, 88, 12, 0.35)" : "1px solid rgba(0, 212, 255, 0.4)")
                       : (isSunrise ? "1px solid rgba(0, 0, 0, 0.1)" : "1px solid rgba(255, 255, 255, 0.1)")
                   }}>
-                    {isAvaTalking ? "Ava Speaking" : isSpeakingAnswer ? "Listening" : isAvaThinking ? "Analyzing Response" : "Standby"}
+                    {isAvaThinking ? "Thinking..." : isAvaTalking ? "Ava Speaking" : isSpeakingAnswer ? "Listening" : "Ready"}
                   </span>
                 </div>
 
-                {/* Center Anime Ava with Sound Waves */}
-                <AvaVoiceAnimeAvatar
-                  isTalking={isAvaTalking}
-                  isThinking={isAvaThinking}
-                  isListening={isSpeakingAnswer}
-                  audioLevel={audioLevel}
-                  isSunrise={isSunrise}
-                />
+                {/* Full sound-wave avatar only in voice mode */}
+                {!textOnlyMode && (
+                  <AvaVoiceAnimeAvatar
+                    isTalking={isAvaTalking}
+                    isThinking={isAvaThinking}
+                    isListening={isSpeakingAnswer}
+                    audioLevel={audioLevel}
+                    isSunrise={isSunrise}
+                  />
+                )}
 
                 {/* Question Card */}
                 <div style={{
@@ -2812,34 +2839,37 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
                   {/* Header row */}
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "12px" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                      <span style={{ display: "flex", alignItems: "center", gap: "5px", fontWeight: 800, color: isSunrise ? "#ea580c" : "#00d4ff" }}>
-                        <span>📄</span>
-                        <span>Transcript (Editable)</span>
+                      <span style={{ display: "flex", alignItems: "center", gap: "5px", fontWeight: 800, color: isSunrise ? "#ea580c" : "#38bdf8" }}>
+                        <span>{textOnlyMode ? "Your Answer" : "Transcript (Editable)"}</span>
                       </span>
-                      <span style={{
-                        background: isSunrise ? "rgba(249, 115, 22, 0.12)" : "rgba(0, 184, 255, 0.14)",
-                        color: isSunrise ? "#ea580c" : "#00d4ff",
-                        padding: "2px 10px",
-                        borderRadius: "12px",
-                        fontWeight: 700,
-                        fontSize: "11px",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "4px"
-                      }}>
-                        <span>ıı|ı</span>
-                        <span>{inputMode === "speech" ? "Voice Capture" : "Typed Mode"}</span>
-                      </span>
-                      <span style={{
-                        background: isSunrise ? "rgba(0, 0, 0, 0.05)" : "rgba(255, 255, 255, 0.08)",
-                        color: isSunrise ? "#78716c" : "#94a3b8",
-                        padding: "2px 8px",
-                        borderRadius: "10px",
-                        fontWeight: 700,
-                        fontSize: "11px"
-                      }}>
-                        {inputMode === "speech" ? (sttConfidence ? `STT ${Math.round(sttConfidence * 100)}%` : "Live STT") : "Typed"}
-                      </span>
+                      {!textOnlyMode && (
+                        <>
+                          <span style={{
+                            background: isSunrise ? "rgba(249, 115, 22, 0.12)" : "rgba(0, 184, 255, 0.14)",
+                            color: isSunrise ? "#ea580c" : "#00d4ff",
+                            padding: "2px 10px",
+                            borderRadius: "12px",
+                            fontWeight: 700,
+                            fontSize: "11px",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "4px"
+                          }}>
+                            <span>ıı|ı</span>
+                            <span>{inputMode === "speech" ? "Voice Capture" : "Typed Mode"}</span>
+                          </span>
+                          <span style={{
+                            background: isSunrise ? "rgba(0, 0, 0, 0.05)" : "rgba(255, 255, 255, 0.08)",
+                            color: isSunrise ? "#78716c" : "#94a3b8",
+                            padding: "2px 8px",
+                            borderRadius: "10px",
+                            fontWeight: 700,
+                            fontSize: "11px"
+                          }}>
+                            {inputMode === "speech" ? (sttConfidence ? `STT ${Math.round(sttConfidence * 100)}%` : "Live STT") : "Typed"}
+                          </span>
+                        </>
+                      )}
                     </div>
 
                     <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
@@ -3084,7 +3114,7 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
 
             {/* Early Exit Confirmation Modal */}
             {showEndConfirm && (
-              <div style={{ position: "fixed", inset: 0, background: "rgba(5,8,17,0.84)", backdropFilter: "blur(10px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1100 }}>
+              <div style={{ position: "fixed", inset: 0, background: "rgba(5,8,17,0.84)", backdropFilter: "blur(10px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1300 }}>
                 <div style={{ maxWidth: "460px", width: "92%", background: "#0c1220", border: "1px solid rgba(245,158,11,0.4)", borderRadius: "20px", padding: "28px", textAlign: "left", boxShadow: "0 20px 60px rgba(0,0,0,0.75)" }}>
                   <div style={{ fontSize: "13px", fontWeight: 800, color: "#f59e0b", textTransform: "uppercase", marginBottom: "6px" }}>
                     Early Exit Notice
@@ -3109,7 +3139,7 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
 
             {/* Evaluating Answers Progress Overlay */}
             {reportLoading && (
-              <div style={{ position: "fixed", inset: 0, background: "rgba(5,8,17,0.92)", backdropFilter: "blur(14px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1150 }}>
+              <div style={{ position: "fixed", inset: 0, background: "rgba(5,8,17,0.92)", backdropFilter: "blur(14px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1350 }}>
                 <div style={{ maxWidth: "480px", width: "92%", background: "#0c1220", border: "1px solid rgba(0,196,167,0.35)", borderRadius: "22px", padding: "30px", textAlign: "left" }}>
                   <div style={{ fontSize: "12px", fontWeight: 800, color: "#00c4a7", textTransform: "uppercase", marginBottom: "6px" }}>Rubric Evaluation Engine</div>
                   <h3 style={{ fontSize: "20px", fontWeight: 900, color: "#fff", marginBottom: "14px" }}>Evaluating your answers...</h3>
@@ -3136,7 +3166,8 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {} }) {
                 </div>
               </div>
             )}
-          </div>
+          </div>,
+          document.body
         )}
 
         {/* ── REPORT LOADING SKELETON / ERROR RETRY STATE ── */}
