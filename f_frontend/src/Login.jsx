@@ -68,13 +68,13 @@ export default function Login() {
     }
     stars.forEach(s => container.appendChild(s));
     // ─── MAIN AUTH SWITCH VIEW (LOGIN / SIGNUP) ──────────────────────────────────
-  if (view === "login" || view === "signup") {
+  if (screen === "login" || screen === "signup") {
     return (
       <AuthSwitch
-        isSignUp={view === "signup"}
+        isSignUp={screen === "signup"}
         onToggleMode={(signUp) => {
           setMessage({ text: "", type: "" });
-          setView(signUp ? "signup" : "login");
+          setScreen(signUp ? "signup" : "login");
         }}
         formData={formData}
         onChange={handleChange}
@@ -83,7 +83,7 @@ export default function Login() {
         onGoogleLogin={handleGoogleLogin}
         onForgotPassword={() => {
           setMessage({ text: "", type: "" });
-          setView("forgot-email");
+          setScreen("forgot-email");
         }}
         onAdminLogin={() => navigate("/admin/login")}
         onSuperAdminLogin={() => navigate("/superadmin/login")}
@@ -101,13 +101,13 @@ export default function Login() {
     if (otpCountdown <= 0) return;
     const t = setTimeout(() => setOtpCountdown(c => c - 1), 1000);
     // ─── MAIN AUTH SWITCH VIEW (LOGIN / SIGNUP) ──────────────────────────────────
-  if (view === "login" || view === "signup") {
+  if (screen === "login" || screen === "signup") {
     return (
       <AuthSwitch
-        isSignUp={view === "signup"}
+        isSignUp={screen === "signup"}
         onToggleMode={(signUp) => {
           setMessage({ text: "", type: "" });
-          setView(signUp ? "signup" : "login");
+          setScreen(signUp ? "signup" : "login");
         }}
         formData={formData}
         onChange={handleChange}
@@ -116,7 +116,7 @@ export default function Login() {
         onGoogleLogin={handleGoogleLogin}
         onForgotPassword={() => {
           setMessage({ text: "", type: "" });
-          setView("forgot-email");
+          setScreen("forgot-email");
         }}
         onAdminLogin={() => navigate("/admin/login")}
         onSuperAdminLogin={() => navigate("/superadmin/login")}
@@ -138,13 +138,13 @@ export default function Login() {
     s.async = true; s.defer = true;
     document.body.appendChild(s);
     // ─── MAIN AUTH SWITCH VIEW (LOGIN / SIGNUP) ──────────────────────────────────
-  if (view === "login" || view === "signup") {
+  if (screen === "login" || screen === "signup") {
     return (
       <AuthSwitch
-        isSignUp={view === "signup"}
+        isSignUp={screen === "signup"}
         onToggleMode={(signUp) => {
           setMessage({ text: "", type: "" });
-          setView(signUp ? "signup" : "login");
+          setScreen(signUp ? "signup" : "login");
         }}
         formData={formData}
         onChange={handleChange}
@@ -153,7 +153,7 @@ export default function Login() {
         onGoogleLogin={handleGoogleLogin}
         onForgotPassword={() => {
           setMessage({ text: "", type: "" });
-          setView("forgot-email");
+          setScreen("forgot-email");
         }}
         onAdminLogin={() => navigate("/admin/login")}
         onSuperAdminLogin={() => navigate("/superadmin/login")}
@@ -294,13 +294,13 @@ export default function Login() {
     };
     window.addEventListener("message", onOAuthMessage);
     // ─── MAIN AUTH SWITCH VIEW (LOGIN / SIGNUP) ──────────────────────────────────
-  if (view === "login" || view === "signup") {
+  if (screen === "login" || screen === "signup") {
     return (
       <AuthSwitch
-        isSignUp={view === "signup"}
+        isSignUp={screen === "signup"}
         onToggleMode={(signUp) => {
           setMessage({ text: "", type: "" });
-          setView(signUp ? "signup" : "login");
+          setScreen(signUp ? "signup" : "login");
         }}
         formData={formData}
         onChange={handleChange}
@@ -309,7 +309,7 @@ export default function Login() {
         onGoogleLogin={handleGoogleLogin}
         onForgotPassword={() => {
           setMessage({ text: "", type: "" });
-          setView("forgot-email");
+          setScreen("forgot-email");
         }}
         onAdminLogin={() => navigate("/admin/login")}
         onSuperAdminLogin={() => navigate("/superadmin/login")}
@@ -580,13 +580,13 @@ export default function Login() {
   const { title, sub } = screenMeta[screen] || screenMeta.login;
 
   // ─── MAIN AUTH SWITCH VIEW (LOGIN / SIGNUP) ──────────────────────────────────
-  if (view === "login" || view === "signup") {
+  if (screen === "login" || screen === "signup") {
     return (
       <AuthSwitch
-        isSignUp={view === "signup"}
+        isSignUp={screen === "signup"}
         onToggleMode={(signUp) => {
           setMessage({ text: "", type: "" });
-          setView(signUp ? "signup" : "login");
+          setScreen(signUp ? "signup" : "login");
         }}
         formData={formData}
         onChange={handleChange}
@@ -595,7 +595,7 @@ export default function Login() {
         onGoogleLogin={handleGoogleLogin}
         onForgotPassword={() => {
           setMessage({ text: "", type: "" });
-          setView("forgot-email");
+          setScreen("forgot-email");
         }}
         onAdminLogin={() => navigate("/admin/login")}
         onSuperAdminLogin={() => navigate("/superadmin/login")}
