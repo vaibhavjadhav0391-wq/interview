@@ -399,11 +399,11 @@ export default function Subscriptions() {
             key={t.id}
             onClick={() => setActiveTab(t.id)}
             style={{
-              background: activeTab === t.id ? 'linear-gradient(135deg, #6d28d9, #7c3aed)' : 'rgba(255,255,255,0.04)',
-              border: 'none',
+              background: activeTab === t.id ? 'linear-gradient(135deg, #6d28d9, #7c3aed)' : '#f1f5f9',
+              border: activeTab === t.id ? 'none' : '1px solid #e2e8f0',
               borderRadius: '8px',
               padding: '9px 16px',
-              color: '#fff',
+              color: activeTab === t.id ? '#fff' : '#334155',
               fontSize: '12px',
               fontWeight: 800,
               cursor: 'pointer'
@@ -489,7 +489,7 @@ export default function Subscriptions() {
 
                       <td style={{ padding: "12px 10px", textAlign: "right" }}>
                         <div style={{ display: "flex", gap: "6px", justifyContent: "flex-end" }}>
-                          <button onClick={() => handleEditPlan(plan)} style={{ background: "#f1f5f9", border: "none", color: "#fff", padding: "5px 10px", borderRadius: "6px", fontSize: "11px", cursor: "pointer", fontWeight: 700 }}>
+                          <button onClick={() => handleEditPlan(plan)} style={{ background: "#f1f5f9", border: "1px solid #cbd5e1", color: "#0f172a", padding: "5px 10px", borderRadius: "6px", fontSize: "11px", cursor: "pointer", fontWeight: 700 }}>
                             ✏️ Edit
                           </button>
                           <button onClick={() => handleDuplicatePlan(plan)} style={{ background: "rgba(139,92,246,0.15)", border: "none", color: "#a78bfa", padding: "5px 10px", borderRadius: "6px", fontSize: "11px", cursor: "pointer", fontWeight: 700 }}>
@@ -814,7 +814,7 @@ export default function Subscriptions() {
 
             {/* DRAWER FOOTER */}
             <div style={{ borderTop: "1px solid #cbd5e1", pt: "16px", display: "flex", gap: "10px", justifyContent: "flex-end" }}>
-              <button onClick={() => setDrawerOpen(false)} style={{ background: "rgba(255,255,255,0.08)", border: "none", color: "#fff", padding: "10px 16px", borderRadius: "8px", fontWeight: 700, cursor: "pointer" }}>
+              <button onClick={() => setDrawerOpen(false)} style={{ background: "#f1f5f9", border: "1px solid #cbd5e1", color: "#334155", padding: "10px 16px", borderRadius: "8px", fontWeight: 700, cursor: "pointer" }}>
                 Cancel
               </button>
               <button onClick={handleSaveDrawerPlan} style={{ background: "linear-gradient(135deg, #6d28d9, #7c3aed)", border: "none", color: "#fff", padding: "10px 20px", borderRadius: "8px", fontWeight: 800, cursor: "pointer" }}>
@@ -842,8 +842,8 @@ export default function Subscriptions() {
             {/* BILLING TOGGLE */}
             <div style={{ display: "flex", justifyContent: "center", marginBottom: "30px" }}>
               <div style={{ background: "#f1f5f9", borderRadius: "20px", padding: "4px", display: "flex", gap: "4px" }}>
-                <button onClick={() => setPreviewBillingCycle('monthly')} style={{ background: previewBillingCycle === 'monthly' ? '#6d28d9' : 'none', border: 'none', color: '#fff', padding: '6px 16px', borderRadius: '16px', fontSize: '12px', fontWeight: 800, cursor: 'pointer' }}>Monthly</button>
-                <button onClick={() => setPreviewBillingCycle('yearly')} style={{ background: previewBillingCycle === 'yearly' ? '#6d28d9' : 'none', border: 'none', color: '#fff', padding: '6px 16px', borderRadius: '16px', fontSize: '12px', fontWeight: 800, cursor: 'pointer' }}>Yearly (Save 20%)</button>
+                <button onClick={() => setPreviewBillingCycle('monthly')} style={{ background: previewBillingCycle === 'monthly' ? '#6d28d9' : 'none', border: 'none', color: previewBillingCycle === 'monthly' ? '#fff' : '#334155', padding: '6px 16px', borderRadius: '16px', fontSize: '12px', fontWeight: 800, cursor: 'pointer' }}>Monthly</button>
+                <button onClick={() => setPreviewBillingCycle('yearly')} style={{ background: previewBillingCycle === 'yearly' ? '#6d28d9' : 'none', border: 'none', color: previewBillingCycle === 'yearly' ? '#fff' : '#334155', padding: '6px 16px', borderRadius: '16px', fontSize: '12px', fontWeight: 800, cursor: 'pointer' }}>Yearly (Save 20%)</button>
               </div>
             </div>
 
@@ -908,7 +908,7 @@ export default function Subscriptions() {
               </div>
 
               <div style={{ display: "flex", gap: "10px", justifyContent: "flex-end", marginTop: "12px" }}>
-                <button type="button" onClick={() => setShowCouponModal(false)} style={{ background: "rgba(255,255,255,0.08)", border: "none", color: "#fff", padding: "8px 16px", borderRadius: "8px", cursor: "pointer" }}>Cancel</button>
+                <button type="button" onClick={() => setShowCouponModal(false)} style={{ background: "#f1f5f9", border: "1px solid #cbd5e1", color: "#334155", padding: "8px 16px", borderRadius: "8px", fontWeight: 700, cursor: "pointer" }}>Cancel</button>
                 <button type="submit" style={{ background: "linear-gradient(135deg, #6d28d9, #7c3aed)", border: "none", color: "#fff", padding: "8px 18px", borderRadius: "8px", fontWeight: 800, cursor: "pointer" }}>Save Coupon</button>
               </div>
             </form>

@@ -330,11 +330,11 @@ export default function Students() {
             key={t.id}
             onClick={() => setActiveTab(t.id)}
             style={{
-              background: activeTab === t.id ? 'linear-gradient(135deg, #6d28d9, #7c3aed)' : 'rgba(255,255,255,0.04)',
-              border: 'none',
+              background: activeTab === t.id ? 'linear-gradient(135deg, #6d28d9, #7c3aed)' : '#f1f5f9',
+              border: activeTab === t.id ? 'none' : '1px solid #e2e8f0',
               borderRadius: '8px',
               padding: '9px 16px',
-              color: '#fff',
+              color: activeTab === t.id ? '#fff' : '#334155',
               fontSize: '12px',
               fontWeight: 800,
               cursor: 'pointer'
@@ -511,7 +511,7 @@ export default function Students() {
 
                       <td style={{ padding: "12px 10px", textAlign: "right" }}>
                         <div style={{ display: "flex", gap: "6px", justifyContent: "flex-end" }}>
-                          <button onClick={() => setSelectedStudent(s)} style={{ background: "#f1f5f9", border: "none", color: "#fff", padding: "5px 10px", borderRadius: "6px", fontSize: "11px", cursor: "pointer", fontWeight: 700 }}>
+                          <button onClick={() => setSelectedStudent(s)} style={{ background: "#f1f5f9", border: "1px solid #cbd5e1", color: "#0f172a", padding: "5px 10px", borderRadius: "6px", fontSize: "11px", cursor: "pointer", fontWeight: 700 }}>
                             👁 Details
                           </button>
 

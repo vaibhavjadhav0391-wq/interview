@@ -189,7 +189,7 @@ export default function FeedbackManagement() {
       {/* HEADER & EXPORT ACTIONS */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h2 style={{ fontSize: '22px', fontWeight: 900, color: '#fff', margin: 0, display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <h2 style={{ fontSize: '22px', fontWeight: 900, color: '#0f172a', margin: 0, display: 'flex', alignItems: 'center', gap: '10px' }}>
             💬 Platform Feedback & Issue Intelligence
           </h2>
           <p style={{ fontSize: '12px', color: 'var(--text2, #94a3b8)', marginTop: '4px', margin: 0 }}>
@@ -201,8 +201,8 @@ export default function FeedbackManagement() {
           <button
             onClick={exportToCSV}
             style={{
-              background: 'rgba(255,255,255,0.06)',
-              border: '1px solid rgba(255,255,255,0.12)',
+              background: '#f1f5f9',
+              border: '1px solid #cbd5e1',
               borderRadius: '8px',
               padding: '8px 14px',
               fontSize: '12px',
@@ -220,13 +220,13 @@ export default function FeedbackManagement() {
           <button
             onClick={exportToPDF}
             style={{
-              background: 'rgba(255,255,255,0.06)',
-              border: '1px solid rgba(255,255,255,0.12)',
+              background: '#fdf2f8',
+              border: '1px solid #fbcfe8',
               borderRadius: '8px',
               padding: '8px 14px',
               fontSize: '12px',
               fontWeight: 700,
-              color: '#ec4899',
+              color: '#db2777',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',

@@ -208,7 +208,7 @@ export default function ActivityLogs() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <h2 style={{ fontSize: '22px', fontWeight: 900, color: '#fff', margin: 0 }}>
+            <h2 style={{ fontSize: '22px', fontWeight: 900, color: '#0f172a', margin: 0 }}>
               🛡️ Security Operations Center (SOC) & Audit Trail
             </h2>
             <span style={{
@@ -236,12 +236,12 @@ export default function ActivityLogs() {
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
           
           {/* VIEW SWITCHER */}
-          <div style={{ display: 'flex', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', padding: '3px' }}>
+          <div style={{ display: 'flex', background: '#f1f5f9', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '3px' }}>
             <button
               onClick={() => setViewMode('table')}
               style={{
                 background: viewMode === 'table' ? 'linear-gradient(135deg, #6d28d9, #7c3aed)' : 'transparent',
-                border: 'none', color: '#fff', fontSize: '11px', fontWeight: 800, padding: '6px 12px', borderRadius: '6px', cursor: 'pointer'
+                border: 'none', color: viewMode === 'table' ? '#fff' : '#334155', fontSize: '11px', fontWeight: 800, padding: '6px 12px', borderRadius: '6px', cursor: 'pointer'
               }}
             >
               📋 Table View
@@ -251,7 +251,7 @@ export default function ActivityLogs() {
               onClick={() => setViewMode('timeline')}
               style={{
                 background: viewMode === 'timeline' ? 'linear-gradient(135deg, #6d28d9, #7c3aed)' : 'transparent',
-                border: 'none', color: '#fff', fontSize: '11px', fontWeight: 800, padding: '6px 12px', borderRadius: '6px', cursor: 'pointer'
+                border: 'none', color: viewMode === 'timeline' ? '#fff' : '#334155', fontSize: '11px', fontWeight: 800, padding: '6px 12px', borderRadius: '6px', cursor: 'pointer'
               }}
             >
               ⏳ Timeline View
@@ -261,7 +261,7 @@ export default function ActivityLogs() {
               onClick={() => setViewMode('analytics')}
               style={{
                 background: viewMode === 'analytics' ? 'linear-gradient(135deg, #6d28d9, #7c3aed)' : 'transparent',
-                border: 'none', color: '#fff', fontSize: '11px', fontWeight: 800, padding: '6px 12px', borderRadius: '6px', cursor: 'pointer'
+                border: 'none', color: viewMode === 'analytics' ? '#fff' : '#334155', fontSize: '11px', fontWeight: 800, padding: '6px 12px', borderRadius: '6px', cursor: 'pointer'
               }}
             >
               📊 SOC Analytics
@@ -272,9 +272,9 @@ export default function ActivityLogs() {
           <button
             onClick={() => setAutoSync(!autoSync)}
             style={{
-              background: autoSync ? 'rgba(16,185,129,0.15)' : 'rgba(255,255,255,0.06)',
-              border: '1px solid rgba(255,255,255,0.12)',
-              borderRadius: '8px', padding: '7px 12px', fontSize: '11px', color: autoSync ? '#10b981' : '#fff', fontWeight: 800, cursor: 'pointer'
+              background: autoSync ? 'rgba(16,185,129,0.15)' : '#f1f5f9',
+              border: autoSync ? '1px solid rgba(16,185,129,0.35)' : '1px solid #cbd5e1',
+              borderRadius: '8px', padding: '7px 12px', fontSize: '11px', color: autoSync ? '#059669' : '#334155', fontWeight: 800, cursor: 'pointer'
             }}
           >
             {autoSync ? '⏸ Pause Live Stream' : '▶ Resume Live Stream'}
@@ -283,8 +283,8 @@ export default function ActivityLogs() {
           <button
             onClick={exportCSV}
             style={{
-              background: 'rgba(255,255,255,0.06)',
-              border: '1px solid rgba(255,255,255,0.12)',
+              background: '#f1f5f9',
+              border: '1px solid #cbd5e1',
               borderRadius: '8px', padding: '7px 12px', fontSize: '11px', color: '#6d28d9', fontWeight: 800, cursor: 'pointer'
             }}
           >
@@ -294,9 +294,9 @@ export default function ActivityLogs() {
           <button
             onClick={exportJSON}
             style={{
-              background: 'rgba(255,255,255,0.06)',
-              border: '1px solid rgba(255,255,255,0.12)',
-              borderRadius: '8px', padding: '7px 12px', fontSize: '11px', color: '#a78bfa', fontWeight: 800, cursor: 'pointer'
+              background: '#f1f5f9',
+              border: '1px solid #cbd5e1',
+              borderRadius: '8px', padding: '7px 12px', fontSize: '11px', color: '#7c3aed', fontWeight: 800, cursor: 'pointer'
             }}
           >
             {`{ }`} JSON

@@ -214,11 +214,11 @@ export default function Organizations({ onNavigateCreate }) {
             key={t.id}
             onClick={() => setActiveTab(t.id)}
             style={{
-              background: activeTab === t.id ? 'linear-gradient(135deg, #6d28d9, #7c3aed)' : 'rgba(255,255,255,0.04)',
-              border: 'none',
+              background: activeTab === t.id ? 'linear-gradient(135deg, #6d28d9, #7c3aed)' : '#f1f5f9',
+              border: activeTab === t.id ? 'none' : '1px solid #e2e8f0',
               borderRadius: '8px',
               padding: '9px 16px',
-              color: '#fff',
+              color: activeTab === t.id ? '#fff' : '#334155',
               fontSize: '12px',
               fontWeight: 800,
               cursor: 'pointer'
@@ -485,7 +485,7 @@ export default function Organizations({ onNavigateCreate }) {
               </div>
 
               <div style={{ display: "flex", gap: "10px", justifyContent: "flex-end" }}>
-                <button type="button" onClick={() => setShowBulkImportModal(false)} style={{ background: "rgba(255,255,255,0.08)", border: "none", color: "#fff", padding: "8px 16px", borderRadius: "8px", cursor: "pointer", fontWeight: 700 }}>Cancel</button>
+                <button type="button" onClick={() => setShowBulkImportModal(false)} style={{ background: "#f1f5f9", border: "1px solid #cbd5e1", color: "#334155", padding: "8px 16px", borderRadius: "8px", cursor: "pointer", fontWeight: 700 }}>Cancel</button>
                 <button type="submit" style={{ background: "linear-gradient(135deg, #6d28d9, #7c3aed)", border: "none", color: "#fff", padding: "8px 18px", borderRadius: "8px", fontWeight: 800, cursor: "pointer" }}>Upload & Process CSV</button>
               </div>
             </form>
@@ -559,7 +559,7 @@ export default function Organizations({ onNavigateCreate }) {
               </div>
 
               <div style={{ display: "flex", gap: "10px", justifyContent: "flex-end", marginTop: "10px" }}>
-                <button type="button" onClick={() => setShowBroadcastModal(false)} style={{ background: "rgba(255,255,255,0.08)", border: "none", color: "#fff", padding: "8px 16px", borderRadius: "8px", cursor: "pointer", fontWeight: 700 }}>Cancel</button>
+                <button type="button" onClick={() => setShowBroadcastModal(false)} style={{ background: "#f1f5f9", border: "1px solid #cbd5e1", color: "#334155", padding: "8px 16px", borderRadius: "8px", cursor: "pointer", fontWeight: 700 }}>Cancel</button>
                 <button type="submit" style={{ background: "linear-gradient(135deg, #ec4899, #8b5cf6)", border: "none", color: "#fff", padding: "8px 18px", borderRadius: "8px", cursor: "pointer", fontWeight: 800 }}>📢 Send Broadcast</button>
               </div>
             </form>

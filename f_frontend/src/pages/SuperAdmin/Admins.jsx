@@ -446,7 +446,7 @@ export default function Admins() {
 
                       <td style={{ padding: "12px 10px", textAlign: "right" }}>
                         <div style={{ display: "flex", gap: "6px", justifyContent: "flex-end" }}>
-                          <button onClick={() => setSelectedAdmin(a)} style={{ background: "#f1f5f9", border: "none", color: "#fff", padding: "5px 10px", borderRadius: "6px", fontSize: "11px", cursor: "pointer", fontWeight: 700 }}>
+                          <button onClick={() => setSelectedAdmin(a)} style={{ background: "#f1f5f9", border: "1px solid #cbd5e1", color: "#0f172a", padding: "5px 10px", borderRadius: "6px", fontSize: "11px", cursor: "pointer", fontWeight: 700 }}>
                             👁 Details
                           </button>
 
@@ -714,7 +714,7 @@ export default function Admins() {
               </div>
 
               <div style={{ display: "flex", gap: "10px", justifyContent: "flex-end", marginTop: "10px" }}>
-                <button type="button" onClick={() => setShowInviteModal(false)} style={{ background: "rgba(255,255,255,0.08)", border: "none", color: "#fff", padding: "8px 16px", borderRadius: "8px", cursor: "pointer", fontWeight: 700 }}>Cancel</button>
+                <button type="button" onClick={() => setShowInviteModal(false)} style={{ background: "#f1f5f9", border: "1px solid #cbd5e1", color: "#334155", padding: "8px 16px", borderRadius: "8px", cursor: "pointer", fontWeight: 700 }}>Cancel</button>
                 <button type="submit" style={{ background: "linear-gradient(135deg, #6d28d9, #7c3aed)", border: "none", color: "#fff", padding: "8px 18px", borderRadius: "8px", fontWeight: 800, cursor: "pointer" }}>Send Official Invitation</button>
               </div>
             </form>
