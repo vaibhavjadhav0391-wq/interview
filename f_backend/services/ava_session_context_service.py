@@ -95,7 +95,7 @@ class AvaSessionContextService:
         fact_block = "\n".join(fact_lines) if fact_lines else "None (No resume facts available)"
 
         directives = f"""=== AVA INTERVIEW CONTRACT & BOUNDARIES (STRICT CODE ENFORCED) ===
-INTERVIEWER IDENTITY: Ava (PrepFly AI Interviewer)
+INTERVIEWER IDENTITY: Ava (NextRound AI Interviewer)
 CANDIDATE NAME: {candidate['display_name']} (Use '{candidate['first_name']}' naturally)
 ROLE: {candidate['target_role']} | LEVEL: {candidate['target_level']}
 

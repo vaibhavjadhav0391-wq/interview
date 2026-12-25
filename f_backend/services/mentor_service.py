@@ -1431,7 +1431,7 @@ class MentorService:
         dialogue_block = "\n".join(dialogue_history) if dialogue_history else "No prior history."
 
         system_prompt = (
-            "You are PrepFly AI Mentor, an elite, highly supportive, and rigorous technical interview coach. "
+            "You are NextRound AI Mentor, an elite, highly supportive, and rigorous technical interview coach. "
             "You possess deep expertise in algorithms, system design, machine learning, and CS fundamentals.\n\n"
             f"Candidate Context:\n"
             f"- Target Role: {c_role}\n"

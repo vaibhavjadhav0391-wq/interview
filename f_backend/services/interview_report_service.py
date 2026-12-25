@@ -767,7 +767,7 @@ def send_interview_report_email_http(to_email: str, report_payload: Dict[str, An
                 "https://api.sendgrid.com/v3/mail/send",
                 data=json.dumps({
                     "personalizations": [{"to": [{"email": to_email}]}],
-                    "from": {"email": os.getenv("SENDGRID_FROM_EMAIL", "noreply@prepfly.io")},
+                    "from": {"email": os.getenv("SENDGRID_FROM_EMAIL", "noreply@nextround.io")},
                     "subject": subject,
                     "content": [{"type": "text/html", "value": html_body}],
                 }).encode("utf-8"),

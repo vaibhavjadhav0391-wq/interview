@@ -392,7 +392,7 @@ def send_payment_confirmation_email(recipient_email, org_name, invoice_number, a
     body = f"""
     Dear {org_name},
 
-    Thank you for purchasing the PrepFly {plan_name} Subscription.
+    Thank you for purchasing the NextRound {plan_name} Subscription.
 
     Payment Details:
     ---------------------------------------------
@@ -405,6 +405,6 @@ def send_payment_confirmation_email(recipient_email, org_name, invoice_number, a
     Your organization and all enrolled students now have full access to AI Mock Interviews, Coding Test Environments, Resume ATS Scans, and Executive Reports.
 
     Regards,
-    PrepFly Team
+    NextRound Team
     """
     enqueue_email(recipient_email, subject, body, is_html=False)
