@@ -1,5 +1,5 @@
 """
-Comprehensive Automated Test Suite for PrepFly Voice Interview and Supabase Submission
+Comprehensive Automated Test Suite for NextRound Voice Interview and Supabase Submission
 Tests A through K:
   Test A: Recognized transcript updates candidate response state.
   Test B: Manually edited recognized transcript is preserved and submitted exactly.

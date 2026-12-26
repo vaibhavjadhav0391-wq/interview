@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { superAdminLogin } from '../../services/superAdminAPI';
-import { ThemeToggleButton, usePrepFlyTheme } from '../../components/ui/ThemeContext';
+import { ThemeToggleButton, useNextRoundTheme } from '../../components/ui/ThemeContext';
 
 export default function SuperAdminLogin() {
-  const { isSunrise } = usePrepFlyTheme();
+  const { isSunrise } = useNextRoundTheme();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);

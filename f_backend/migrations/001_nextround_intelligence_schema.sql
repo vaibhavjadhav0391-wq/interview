@@ -1,5 +1,5 @@
 -- ===========================================================================
--- PrepFly Intelligence Database Migration (001_prepfly_intelligence_schema.sql)
+-- NextRound Intelligence Database Migration (001_nextround_intelligence_schema.sql)
 -- Production-Grade Personalized Preparation, Adaptive Roadmaps & Skill Profiling
 -- ===========================================================================
 

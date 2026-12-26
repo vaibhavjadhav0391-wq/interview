@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { getAdminAnnouncements } from '../../services/adminAPI';
-import { ThemeToggleButton, usePrepFlyTheme } from '../ui/ThemeContext';
+import { ThemeToggleButton, useNextRoundTheme } from '../ui/ThemeContext';
 
 export default function Navbar({ activeTab, setActiveTab, admin = {}, organization = {} }) {
-  const { isSunrise } = usePrepFlyTheme();
+  const { isSunrise } = useNextRoundTheme();
   const [showNotifications, setShowNotifications] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const dropdownRef = useRef(null);

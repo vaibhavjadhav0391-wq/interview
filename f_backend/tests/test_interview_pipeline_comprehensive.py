@@ -1,5 +1,5 @@
 """
-Comprehensive Regression Test Suite for PrepFly Ava AI Interview Engine
+Comprehensive Regression Test Suite for NextRound Ava AI Interview Engine
 Implements all 16 mandatory automated validation tests specified in Section 6:
 1. Resume Mode — DSA Selected
 2. Resume Mode — System Design Selected

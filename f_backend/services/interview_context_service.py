@@ -1,5 +1,5 @@
 """
-Interview Context Service for PrepFly Adaptive AI Interview Mentor.
+Interview Context Service for NextRound Adaptive AI Interview Mentor.
 Assembles, summarizes, versions, and caches a compact, high-yield context object
 for all downstream mentor chat, curriculum scheduling, and assignment generation calls.
 Guarantees fast retrieval within token budgets without transmitting bulky raw history.

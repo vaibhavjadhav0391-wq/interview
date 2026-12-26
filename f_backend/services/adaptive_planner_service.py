@@ -1,5 +1,5 @@
 """
-Adaptive Planner Service for PrepFly Adaptive AI Interview Mentor.
+Adaptive Planner Service for NextRound Adaptive AI Interview Mentor.
 Produces deterministic, versioned preparation roadmaps backed by cryptographic input hashes.
 Executes incremental updates upon triggers (new_evaluation, missed_day, interview_date_changed,
 daily_minutes_changed, revision_due) preserving completed work and producing structured diffs.

@@ -1,5 +1,5 @@
 """
-Tests for PrepFly Job Preparation Intelligence Engine.
+Tests for NextRound Job Preparation Intelligence Engine.
 Validates:
 1. Mandatory AI/ML Engineer JD regression case:
    - Model Development -> ml_model_development (NOT dsa_dp)

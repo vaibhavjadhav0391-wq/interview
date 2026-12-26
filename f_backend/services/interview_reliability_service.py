@@ -1,5 +1,5 @@
 """
-Phase 7: Reliability, Speed & Cost Controls for PrepFly AI Interview
+Phase 7: Reliability, Speed & Cost Controls for NextRound AI Interview
 Provides:
   1. Per-user daily token budget enforcement (atomic L1 + cache_service counter).
   2. Concise resume summary helper (prevents full raw resume prompt bloat).
@@ -25,7 +25,7 @@ from services.interview_scoring_config import (
     RESUME_SUMMARY_MAX_CHARS,
 )
 
-logger = logging.getLogger("prepfly.interview.telemetry")
+logger = logging.getLogger("nextround.interview.telemetry")
 
 PII_REDACT_KEYS = frozenset({
     "answer",
@@ -64,7 +64,7 @@ class DailyTokenBudgetTracker:
     @classmethod
     def _key(cls, user_id: str) -> str:
         day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-        return f"prepfly:token_budget:{user_id or 'anonymous'}:{day}"
+        return f"nextround:token_budget:{user_id or 'anonymous'}:{day}"
 
     @classmethod
     def get_usage(cls, user_id: Optional[str]) -> int:
@@ -262,7 +262,7 @@ def get_degraded_error_payload(error_code: str, detail: str = "", attempt: int =
 
 
 # ── Bounded Background Per-Turn Evaluation Pool ──────────────────────────────
-_BG_EVAL_EXECUTOR = ThreadPoolExecutor(max_workers=MAX_EVAL_CONCURRENCY, thread_name_prefix="prepfly-turn-eval")
+_BG_EVAL_EXECUTOR = ThreadPoolExecutor(max_workers=MAX_EVAL_CONCURRENCY, thread_name_prefix="nextround-turn-eval")
 _BG_FUTURES_LOCK = threading.Lock()
 _BG_SESSION_FUTURES: Dict[str, List[Future]] = {}
 

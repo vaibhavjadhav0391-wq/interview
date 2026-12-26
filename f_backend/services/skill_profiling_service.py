@@ -1,5 +1,5 @@
 """
-Evidence-Based Skill Profiling Service for PrepFly Intelligence.
+Evidence-Based Skill Profiling Service for NextRound Intelligence.
 Calculates candidate proficiency from verifiable performance evidence.
 Maintains strict separation between proficiency (0-100) and assessment confidence (0.0-1.0).
 Supports flexible parameter signatures and automated Supabase client injection.

@@ -1,5 +1,5 @@
 """
-PrepFly Personalized Preparation Roadmap Engine
+NextRound Personalized Preparation Roadmap Engine
 Decouples the Recommendation Engine (what to learn & why) from the Scheduling Engine
 (when & how much to learn), enforces strict daily capacity capping, respects prerequisite DAGs,
 and performs non-destructive adaptive recalculations with full version audit logging.
@@ -11,7 +11,7 @@ import json
 import uuid
 import logging
 
-logger = logging.getLogger("prepfly.roadmap")
+logger = logging.getLogger("nextround.roadmap")
 
 from local_supabase import get_supabase_client
 from services.skill_taxonomy_service import (
@@ -45,7 +45,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Derive spectral decomposition for symmetric matrices, geometric meaning of eigenvectors, and Singular Value Decomposition (SVD) low-rank approximation.",
             "completion_criteria": "State analytical proof connecting SVD to covariance matrix eigenvectors in PCA.",
-            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://prepfly.io/curriculum/math/svd-eigen"}
+            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://nextround.io/curriculum/math/svd-eigen"}
         },
         {
             "title": "Vector Projections, Dot Products & Hyperplanes",
@@ -54,7 +54,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Implement orthogonal Gram-Schmidt projection and vector projection matrices from first principles.",
             "completion_criteria": "Verify orthogonality invariants (u_i . u_j = 0) within float precision tolerance.",
-            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "gram-schmidt-orthogonalization", "doc_url": "https://prepfly.io/curriculum/math/vector-projections"}
+            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "gram-schmidt-orthogonalization", "doc_url": "https://nextround.io/curriculum/math/vector-projections"}
         }
     ],
     "math_probability_statistics": [
@@ -65,7 +65,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Derive Maximum Likelihood Estimation (MLE) for Gaussian/Bernoulli distributions and formulate Bayes' Theorem with conjugate priors.",
             "completion_criteria": "Derive analytical closed-form MLE solution for normal distribution mean and variance.",
-            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://prepfly.io/curriculum/math/mle-bayes"}
+            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://nextround.io/curriculum/math/mle-bayes"}
         },
         {
             "title": "Hypothesis Testing, p-values & Statistical Power Analysis",
@@ -74,7 +74,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Formulate two-sample t-tests, calculate Type I (alpha) and Type II (beta) errors, and compute statistical power for A/B tests.",
             "completion_criteria": "Calculate required sample sizes for 80% statistical power under minimum detectable effect.",
-            "resource_payload": {"type": "PRACTICE_DRILL", "doc_url": "https://prepfly.io/curriculum/math/hypothesis-testing"}
+            "resource_payload": {"type": "PRACTICE_DRILL", "doc_url": "https://nextround.io/curriculum/math/hypothesis-testing"}
         }
     ],
 
@@ -87,7 +87,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Master C-contiguous vs Fortran-contiguous array memory layout, broadcasting rules, and eliminating Python loops with vectorized ufuncs.",
             "completion_criteria": "Vectorize matrix distance computation achieving 50x speedup over nested Python loops.",
-            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://prepfly.io/curriculum/ml/numpy-vectorization"}
+            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://nextround.io/curriculum/ml/numpy-vectorization"}
         },
         {
             "title": "High-Performance Pandas Data Manipulation & GroupBy",
@@ -96,7 +96,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Implement efficient dataframe aggregations, multi-index slicing, memory reduction via Categorical types, and window transforms.",
             "completion_criteria": "Pass unit tests validating zero chained indexing warnings and memory footprint reduction.",
-            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "pandas-dataframe-transforms", "doc_url": "https://prepfly.io/curriculum/ml/pandas-mastery"}
+            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "pandas-dataframe-transforms", "doc_url": "https://nextround.io/curriculum/ml/pandas-mastery"}
         }
     ],
     "ml_model_development": [
@@ -107,7 +107,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Formulate mathematical loss invariants (Cross-Entropy, Focal Loss, Triplet Margin) and gradient step stability.",
             "completion_criteria": "Derive analytical gradients and explain vanishing/exploding bounds.",
-            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://prepfly.io/curriculum/ml/model-formulation"}
+            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://nextround.io/curriculum/ml/model-formulation"}
         },
         {
             "title": "Custom PyTorch Training Loop & Checkpointing",
@@ -116,7 +116,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Implement an end-to-end PyTorch training/eval loop with mixed precision (AMP), gradient clipping, and state dictionary serialization.",
             "completion_criteria": "Zero memory leaks in GPU tensors; accurate epoch evaluation validation.",
-            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "pytorch-train-loop", "doc_url": "https://prepfly.io/curriculum/ml/training-loops"}
+            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "pytorch-train-loop", "doc_url": "https://nextround.io/curriculum/ml/training-loops"}
         }
     ],
     "ml_supervised_unsupervised": [
@@ -127,7 +127,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Master bias-variance trade-offs, regularized loss bounds (L1/L2), and clustering centroids.",
             "completion_criteria": "State exact mathematical assumptions for linear vs tree vs kernel models.",
-            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://prepfly.io/curriculum/ml/supervised-learning"}
+            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://nextround.io/curriculum/ml/supervised-learning"}
         },
         {
             "title": "Gradient Boosted Trees & Feature Importance",
@@ -136,7 +136,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Implement tree building invariants (histogram splitting, leaf shrinkage) and compute SHAP values.",
             "completion_criteria": "Correct split decision logic under missing value inputs.",
-            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "xgboost-invariants", "doc_url": "https://prepfly.io/curriculum/ml/tree-models"}
+            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "xgboost-invariants", "doc_url": "https://nextround.io/curriculum/ml/tree-models"}
         }
     ],
     "ml_model_evaluation": [
@@ -147,7 +147,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Analyze Precision-Recall curves, ROC-AUC under extreme class imbalance, and Platt/Isotonic probability calibration.",
             "completion_criteria": "Compute Brier score and expected calibration error (ECE).",
-            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://prepfly.io/curriculum/ml/evaluation-metrics"}
+            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://nextround.io/curriculum/ml/evaluation-metrics"}
         },
         {
             "title": "Leakage-Free Cross-Validation Pipeline",
@@ -156,7 +156,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Implement stratified group k-fold validation preventing temporal and identity target leakage.",
             "completion_criteria": "Zero data contamination between training fold transforms and validation folds.",
-            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "leak-free-cv", "doc_url": "https://prepfly.io/curriculum/ml/cross-validation"}
+            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "leak-free-cv", "doc_url": "https://nextround.io/curriculum/ml/cross-validation"}
         }
     ],
     "ml_feature_engineering": [
@@ -167,7 +167,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Design out-of-vocabulary hash tricks, target encoding with smoothing, and log/Box-Cox transforms.",
             "completion_criteria": "Deliver vectorized feature encoding without Python loop overhead.",
-            "resource_payload": {"type": "PRACTICE_DRILL", "doc_url": "https://prepfly.io/curriculum/ml/feature-engineering"}
+            "resource_payload": {"type": "PRACTICE_DRILL", "doc_url": "https://nextround.io/curriculum/ml/feature-engineering"}
         }
     ],
     "ml_classical_algorithms": [
@@ -178,7 +178,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Derive binary cross-entropy loss gradients, handle numerical stability with log-sum-exp, and analyze L1 (Lasso) vs L2 (Ridge) shrinkage.",
             "completion_criteria": "Explain geometrically why L1 regularization produces sparse feature weights while L2 decays weights.",
-            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://prepfly.io/curriculum/ml/linear-logistic-regression"}
+            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://nextround.io/curriculum/ml/linear-logistic-regression"}
         },
         {
             "title": "Support Vector Machine (SVM) Dual Formulation & Kernels",
@@ -187,7 +187,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Formulate soft-margin SVM quadratic programming, Karush-Kuhn-Tucker (KKT) conditions, and RBF kernel projection.",
             "completion_criteria": "Explain the role of support vectors in defining margin hyperplanes.",
-            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "svm-dual-margin", "doc_url": "https://prepfly.io/curriculum/ml/svm-kernels"}
+            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "svm-dual-margin", "doc_url": "https://nextround.io/curriculum/ml/svm-kernels"}
         }
     ],
     "ml_tree_ensembles": [
@@ -198,7 +198,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Calculate split gain invariants for classification (Gini, Information Gain) and regression (Variance Reduction).",
             "completion_criteria": "Compute exact numerical split point on continuous features using histogram binning.",
-            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://prepfly.io/curriculum/ml/tree-splitting"}
+            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://nextround.io/curriculum/ml/tree-splitting"}
         },
         {
             "title": "Gradient Boosted Decision Trees (XGBoost/LightGBM) Invariants",
@@ -207,7 +207,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Derive second-order Taylor expansion loss gradients, tree structure score, and shrinkage rate.",
             "completion_criteria": "Implement leaf weight formula w* = -G / (H + lambda) and verify regularization penalty.",
-            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "xgboost-taylor-loss", "doc_url": "https://prepfly.io/curriculum/ml/gradient-boosting"}
+            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "xgboost-taylor-loss", "doc_url": "https://nextround.io/curriculum/ml/gradient-boosting"}
         }
     ],
     "ml_clustering_pca": [
@@ -218,7 +218,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Derive PCA projection via covariance matrix eigendecomposition and maximize variance along principal axes.",
             "completion_criteria": "Compute cumulative explained variance ratio and select optimal dimension cutoff.",
-            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://prepfly.io/curriculum/ml/pca-math"}
+            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://nextround.io/curriculum/ml/pca-math"}
         },
         {
             "title": "K-Means Convergence & DBSCAN Density Clustering",
@@ -227,7 +227,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Implement K-Means Lloyd's algorithm with K-Means++ initialization and DBSCAN core/border/noise point classification.",
             "completion_criteria": "Identify non-convex clusters where K-Means fails but DBSCAN succeeds.",
-            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "kmeans-dbscan-clustering", "doc_url": "https://prepfly.io/curriculum/ml/clustering"}
+            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "kmeans-dbscan-clustering", "doc_url": "https://nextround.io/curriculum/ml/clustering"}
         }
     ],
 
@@ -240,7 +240,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Derive chain-rule backpropagation through Batch Normalization and Layer Normalization layers.",
             "completion_criteria": "Explain variance scaling under He vs Xavier initialization.",
-            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://prepfly.io/curriculum/dl/neural-nets"}
+            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://nextround.io/curriculum/dl/neural-nets"}
         },
         {
             "title": "Residual Block & Skip Connection Implementation",
@@ -249,7 +249,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Construct modular ResNet-style skip blocks handling dimension matching with 1x1 convolutions.",
             "completion_criteria": "Pass unit tests verifying identity gradient flow.",
-            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "resnet-block", "doc_url": "https://prepfly.io/curriculum/dl/skip-connections"}
+            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "resnet-block", "doc_url": "https://nextround.io/curriculum/dl/skip-connections"}
         }
     ],
     "dl_transformers": [
@@ -260,7 +260,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Derive Q, K, V tensor projections, O(N^2) memory footprint, causal masking, and softmax stabilization.",
             "completion_criteria": "Calculate exact KV-cache memory consumption in bytes for a 7B model.",
-            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://prepfly.io/curriculum/dl/transformers"}
+            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://nextround.io/curriculum/dl/transformers"}
         },
         {
             "title": "Vectorized Multi-Head Attention Implementation",
@@ -269,7 +269,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Code a clean, broadcasted PyTorch MultiHeadAttention module with causal masking and dropout.",
             "completion_criteria": "Match PyTorch native scaled_dot_product_attention output within 1e-5 numerical tolerance.",
-            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "mha-implementation", "doc_url": "https://prepfly.io/curriculum/dl/mha-coding"}
+            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "mha-implementation", "doc_url": "https://nextround.io/curriculum/dl/mha-coding"}
         }
     ],
     "dl_fine_tuning": [
@@ -280,7 +280,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Analyze low-rank matrix decomposition W + (B x A) * (alpha / r), 4-bit NormalFloat quantization, and memory savings.",
             "completion_criteria": "State exact parameter count reduction and target module selection trade-offs.",
-            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://prepfly.io/curriculum/dl/peft-lora"}
+            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://nextround.io/curriculum/dl/peft-lora"}
         },
         {
             "title": "Instruction SFT Data Formatting & Packed Sequences",
@@ -289,7 +289,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Structure chat template tokenization with loss masking on prompt tokens and concatenated packed sequences.",
             "completion_criteria": "Zero loss computation on system/user prompts; correctly placed end-of-turn tokens.",
-            "resource_payload": {"type": "PRACTICE_DRILL", "doc_url": "https://prepfly.io/curriculum/dl/sft-data"}
+            "resource_payload": {"type": "PRACTICE_DRILL", "doc_url": "https://nextround.io/curriculum/dl/sft-data"}
         }
     ],
     "dl_frameworks_pytorch_tensorflow": [
@@ -300,7 +300,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Master computation graph construction, backward hooks, in-place tensor mutations, and torch.no_grad() memory savings.",
             "completion_criteria": "Explain gradient accumulation and when to call optimizer.zero_grad(set_to_none=True).",
-            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://prepfly.io/curriculum/dl/pytorch-autograd"}
+            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://nextround.io/curriculum/dl/pytorch-autograd"}
         },
         {
             "title": "Custom PyTorch Layer & Mixed Precision Training Loop",
@@ -309,7 +309,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Build custom PyTorch nn.Module with learnable parameters, initialize with Kaiming normal, and train with GradScaler.",
             "completion_criteria": "Pass unit tests verifying forward pass numerical accuracy and zero gradient explosion.",
-            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "pytorch-custom-layer", "doc_url": "https://prepfly.io/curriculum/dl/custom-modules"}
+            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "pytorch-custom-layer", "doc_url": "https://nextround.io/curriculum/dl/custom-modules"}
         }
     ],
     "dl_computer_vision_cnn": [
@@ -320,7 +320,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Derive output spatial dimensions and calculate effective receptive field depth across conv layers.",
             "completion_criteria": "Calculate parameter counts and FLOPs for 3x3 standard vs depthwise-separable convolutions.",
-            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://prepfly.io/curriculum/dl/cnn-arithmetic"}
+            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://nextround.io/curriculum/dl/cnn-arithmetic"}
         },
         {
             "title": "ResNet Residual Block & Skip Connection Architecture",
@@ -329,7 +329,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Implement bottleneck residual block (1x1 -> 3x3 -> 1x1) with identity shortcut projection.",
             "completion_criteria": "Verify gradient highway behavior ensuring non-vanishing gradients across deep stacks.",
-            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "resnet-bottleneck-block", "doc_url": "https://prepfly.io/curriculum/dl/resnet-architecture"}
+            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "resnet-bottleneck-block", "doc_url": "https://nextround.io/curriculum/dl/resnet-architecture"}
         }
     ],
 
@@ -342,7 +342,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Analyze bi-encoder vs cross-encoder architectures, InfoNCE loss, and cosine similarity metric spaces.",
             "completion_criteria": "Explain the speed-accuracy trade-off of bi-encoders vs rerankers.",
-            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://prepfly.io/curriculum/nlp/embeddings"}
+            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://nextround.io/curriculum/nlp/embeddings"}
         },
         {
             "title": "Approximate Nearest Neighbor (ANN) Indexing: HNSW vs IVF",
@@ -351,7 +351,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Implement hierarchical graph traversal or inverted file clustering for sub-linear vector search.",
             "completion_criteria": "Measure recall@k vs query latency trade-offs on high-dimensional vectors.",
-            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "ann-indexing", "doc_url": "https://prepfly.io/curriculum/nlp/vector-index"}
+            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "ann-indexing", "doc_url": "https://nextround.io/curriculum/nlp/vector-index"}
         }
     ],
     "genai_llm_fundamentals": [
@@ -362,7 +362,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Master greedy decoding, beam search, temperature scaling, top-k, top-p (nucleus), and PagedAttention memory paging.",
             "completion_criteria": "Calculate throughput impact of KV cache memory fragmentation.",
-            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://prepfly.io/curriculum/genai/decoding"}
+            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://nextround.io/curriculum/genai/decoding"}
         },
         {
             "title": "RAG Architecture & Hallucination Mitigation Design",
@@ -371,7 +371,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Architect enterprise Retrieval-Augmented Generation: chunking, hybrid BM25 + dense search, cross-encoder reranking, and citation grounding.",
             "completion_criteria": "Produce component diagram covering ingestion, retrieval, reranking, and generation with latency SLAs.",
-            "resource_payload": {"type": "SYSTEM_DESIGN", "scenario": "enterprise_rag", "doc_url": "https://prepfly.io/curriculum/genai/rag-design"}
+            "resource_payload": {"type": "SYSTEM_DESIGN", "scenario": "enterprise_rag", "doc_url": "https://nextround.io/curriculum/genai/rag-design"}
         }
     ],
     "nlp_pipelines": [
@@ -382,7 +382,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Derive byte-pair encoding merge tables, vocabulary size trade-offs, and attention mask padding strategies.",
             "completion_criteria": "Explain out-of-vocabulary character fallback and token boundary alignment.",
-            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://prepfly.io/curriculum/nlp/tokenization"}
+            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://nextround.io/curriculum/nlp/tokenization"}
         }
     ],
 
@@ -395,7 +395,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Design robust data normalization, IQR outlier rejection, and domain-grounded median/KNN imputation.",
             "completion_criteria": "Formulate deterministic pipeline stages without look-ahead bias.",
-            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://prepfly.io/curriculum/data/preprocessing"}
+            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://nextround.io/curriculum/data/preprocessing"}
         },
         {
             "title": "Vectorized Feature Transformation Pipeline",
@@ -404,7 +404,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Build high-throughput Pandas/Polars vectorized transformers with strict schema validation.",
             "completion_criteria": "Achieve 10x throughput improvement over row-by-row apply operations.",
-            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "vectorized-pipeline", "doc_url": "https://prepfly.io/curriculum/data/vectorized-transforms"}
+            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "vectorized-pipeline", "doc_url": "https://nextround.io/curriculum/data/vectorized-transforms"}
         }
     ],
     "data_dataset_management": [
@@ -415,7 +415,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Configure Parquet dictionary encoding, snappy compression, and streaming iterable dataset loaders for out-of-core training.",
             "completion_criteria": "Prove O(1) memory footprint when streaming 100GB+ datasets.",
-            "resource_payload": {"type": "PRACTICE_DRILL", "doc_url": "https://prepfly.io/curriculum/data/streaming-datasets"}
+            "resource_payload": {"type": "PRACTICE_DRILL", "doc_url": "https://nextround.io/curriculum/data/streaming-datasets"}
         }
     ],
 
@@ -428,7 +428,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Master dynamic batching, continuous iteration batching, tensor parallelism, and CUDA graph execution.",
             "completion_criteria": "Explain the latency vs throughput trade-off under high concurrency.",
-            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://prepfly.io/curriculum/mlops/serving-architectures"}
+            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://nextround.io/curriculum/mlops/serving-architectures"}
         },
         {
             "title": "Asynchronous Real-Time Prediction API",
@@ -437,7 +437,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Build an asynchronous FastAPI service with request queue batching, health probes, and timeout circuit breakers.",
             "completion_criteria": "Handle 100 concurrent requests within p99 latency target < 50ms.",
-            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "fastapi-model-serving", "doc_url": "https://prepfly.io/curriculum/mlops/serving-apis"}
+            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "fastapi-model-serving", "doc_url": "https://nextround.io/curriculum/mlops/serving-apis"}
         }
     ],
     "mlops_model_deployment": [
@@ -448,7 +448,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Design automated traffic shifting, shadow validation against dark production requests, and instantaneous rollback criteria.",
             "completion_criteria": "Define automated metrics thresholds for rollback triggering.",
-            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://prepfly.io/curriculum/mlops/deployment-strategies"}
+            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://nextround.io/curriculum/mlops/deployment-strategies"}
         }
     ],
     "mlops_monitoring_drift": [
@@ -459,7 +459,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Formulate Population Stability Index (PSI), Kolmogorov-Smirnov test, and Wasserstein distance for continuous feature distribution tracking.",
             "completion_criteria": "State exact threshold ranges for PSI (< 0.1 stable, > 0.2 significant shift).",
-            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://prepfly.io/curriculum/mlops/drift-detection"}
+            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://nextround.io/curriculum/mlops/drift-detection"}
         },
         {
             "title": "Telemetry & Prometheus Model Monitoring Ingestion",
@@ -468,7 +468,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Expose custom Prometheus metrics for prediction drift, confidence percentiles, and request latencies.",
             "completion_criteria": "Validate Prometheus scrape format and latency bucket histograms.",
-            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "prometheus-metrics", "doc_url": "https://prepfly.io/curriculum/mlops/prometheus"}
+            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "prometheus-metrics", "doc_url": "https://nextround.io/curriculum/mlops/prometheus"}
         }
     ],
     "mlops_automated_retraining": [
@@ -479,7 +479,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Architect automated pipeline triggers based on data volume, drift thresholds, and offline champion/challenger evaluation gates.",
             "completion_criteria": "Define safety rules preventing degraded models from automated promotion.",
-            "resource_payload": {"type": "PRACTICE_DRILL", "doc_url": "https://prepfly.io/curriculum/mlops/retraining"}
+            "resource_payload": {"type": "PRACTICE_DRILL", "doc_url": "https://nextround.io/curriculum/mlops/retraining"}
         }
     ],
 
@@ -492,7 +492,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Analyze Data Parallelism (Ring-AllReduce), Fully Sharded Data Parallel (FSDP), and ZeRO memory partitioning (Stage 1, 2, 3).",
             "completion_criteria": "Calculate GPU memory savings when sharding optimizer states vs gradients vs model weights.",
-            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://prepfly.io/curriculum/system-design/distributed-training"}
+            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://nextround.io/curriculum/system-design/distributed-training"}
         },
         {
             "title": "Architecting Large-Scale ML Recommendation Infrastructure",
@@ -501,7 +501,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Design an end-to-end multi-stage recommendation system: candidate generation (ANN), scoring (deep ranking), and re-ranking under 100ms SLA.",
             "completion_criteria": "Deliver component diagram with throughput, cache hit ratio, and fault-tolerance fallbacks.",
-            "resource_payload": {"type": "SYSTEM_DESIGN", "scenario": "ml_recommendation_system", "doc_url": "https://prepfly.io/curriculum/system-design/recommendation-engine"}
+            "resource_payload": {"type": "SYSTEM_DESIGN", "scenario": "ml_recommendation_system", "doc_url": "https://nextround.io/curriculum/system-design/recommendation-engine"}
         }
     ],
     "sys_ml_system_design": [
@@ -512,7 +512,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Architect high-scale recommendation pipeline: candidate generation (ANN/HNSW), scoring (multi-task deep ranking), and diversity re-ranking under 50ms SLA.",
             "completion_criteria": "Produce system architecture diagram covering online feature store, embedding retrieval, and ranking cache.",
-            "resource_payload": {"type": "SYSTEM_DESIGN", "scenario": "two_stage_recommendation", "doc_url": "https://prepfly.io/curriculum/ml-systems/recommendation-design"}
+            "resource_payload": {"type": "SYSTEM_DESIGN", "scenario": "two_stage_recommendation", "doc_url": "https://nextround.io/curriculum/ml-systems/recommendation-design"}
         },
         {
             "title": "Feature Store Synchronization & Offline-to-Online Skew Prevention",
@@ -521,7 +521,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Design dual-storage feature stores (Redis for low-latency online inference, Parquet/S3 for offline training) with point-in-time joins.",
             "completion_criteria": "Demonstrate prevention of target leakage and data staleness in streaming features.",
-            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://prepfly.io/curriculum/ml-systems/feature-stores"}
+            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://nextround.io/curriculum/ml-systems/feature-stores"}
         }
     ],
     "sys_rest_apis": [
@@ -532,7 +532,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Implement Token Bucket / Leaky Bucket algorithms and idempotency keys to safeguard GPU inference clusters from request storms.",
             "completion_criteria": "Address client retry storms using exponential backoff with jitter.",
-            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://prepfly.io/curriculum/system-design/rate-limiting"}
+            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://nextround.io/curriculum/system-design/rate-limiting"}
         }
     ],
     "sys_db_design": [
@@ -543,7 +543,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Compare Milvus/Pinecone/pgvector index persistence, memory residency, and hybrid metadata filtering strategies.",
             "completion_criteria": "Quantify query performance differences between pre-filtering and post-filtering.",
-            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://prepfly.io/curriculum/system-design/vector-db"}
+            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://nextround.io/curriculum/system-design/vector-db"}
         }
     ],
 
@@ -556,7 +556,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Master two-pointer sliding boundaries and prefix sum lookup arrays in O(1) space.",
             "completion_criteria": "Pass all tests with zero off-by-one errors.",
-            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "two-sum", "doc_url": "https://prepfly.io/curriculum/dsa/arrays"}
+            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "two-sum", "doc_url": "https://nextround.io/curriculum/dsa/arrays"}
         }
     ],
     "dsa_hashing": [
@@ -567,7 +567,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Implement custom hash table with open addressing/chaining and build O(1) lookup vocabulary maps.",
             "completion_criteria": "Correct amortized complexity under high collision rates.",
-            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "group-anagrams", "doc_url": "https://prepfly.io/curriculum/dsa/hashing"}
+            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "group-anagrams", "doc_url": "https://nextround.io/curriculum/dsa/hashing"}
         }
     ],
     "dsa_trees": [
@@ -578,7 +578,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Implement recursive and iterative BST validation with tight boundary conditions.",
             "completion_criteria": "Pass tests including integer MIN/MAX boundary cases.",
-            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "validate-bst", "doc_url": "https://prepfly.io/curriculum/dsa/trees"}
+            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "validate-bst", "doc_url": "https://nextround.io/curriculum/dsa/trees"}
         }
     ],
     "dsa_graphs": [
@@ -589,7 +589,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Model dependency DAGs and detect cycles in task scheduling workflows.",
             "completion_criteria": "Correct topological order with cycle detection.",
-            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "course-schedule", "doc_url": "https://prepfly.io/curriculum/dsa/graphs"}
+            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "course-schedule", "doc_url": "https://nextround.io/curriculum/dsa/graphs"}
         }
     ],
     "dsa_dp": [
@@ -600,7 +600,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Formulate state transition recurrence relations and optimize memory from 2D matrix to 1D array.",
             "completion_criteria": "Prove optimal substructure and overlapping subproblems.",
-            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "coin-change", "doc_url": "https://prepfly.io/curriculum/dsa/dp"}
+            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "coin-change", "doc_url": "https://nextround.io/curriculum/dsa/dp"}
         }
     ],
 
@@ -613,7 +613,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Master thread-safe queues, deadlock prevention conditions, and multi-process data loading.",
             "completion_criteria": "Demonstrate race condition prevention under concurrent producer-consumer loads.",
-            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://prepfly.io/curriculum/cs/concurrency"}
+            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://nextround.io/curriculum/cs/concurrency"}
         }
     ],
     "cs_os": [
@@ -624,7 +624,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Understand page tables, TLB caching, context switching overhead, and memory mapping.",
             "completion_criteria": "Explain page faults and dirty page flushing mechanisms.",
-            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://prepfly.io/curriculum/cs/operating-systems"}
+            "resource_payload": {"type": "THEORY_STUDY", "doc_url": "https://nextround.io/curriculum/cs/operating-systems"}
         }
     ],
     "cs_sql": [
@@ -635,7 +635,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Write analytical SQL with ROW_NUMBER, RANK, DENSE_RANK, and CTE partitioning.",
             "completion_criteria": "Eliminate redundant table scans using proper index hints.",
-            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "window-functions", "doc_url": "https://prepfly.io/curriculum/cs/sql"}
+            "resource_payload": {"type": "CODING_PROBLEM", "problem_id": "window-functions", "doc_url": "https://nextround.io/curriculum/cs/sql"}
         }
     ],
 
@@ -648,7 +648,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Deliver structured responses for navigating technical disagreements on model vs product trade-offs.",
             "completion_criteria": "Include concrete quantifiable business outcomes in the Result segment.",
-            "resource_payload": {"type": "AVA_SIMULATION", "topic": "behavioral_star", "doc_url": "https://prepfly.io/curriculum/behavioral"}
+            "resource_payload": {"type": "AVA_SIMULATION", "topic": "behavioral_star", "doc_url": "https://nextround.io/curriculum/behavioral"}
         }
     ],
     "soft_problem_understanding": [
@@ -659,7 +659,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Systematically ask questions regarding scale, throughput, error tolerance, and data availability.",
             "completion_criteria": "Identify at least 3 implicit edge conditions before beginning solution design.",
-            "resource_payload": {"type": "PRACTICE_DRILL", "doc_url": "https://prepfly.io/curriculum/behavioral/problem-understanding"}
+            "resource_payload": {"type": "PRACTICE_DRILL", "doc_url": "https://nextround.io/curriculum/behavioral/problem-understanding"}
         }
     ],
     "soft_complexity_analysis": [
@@ -670,7 +670,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Quickly and verbally derive tight Big-O bounds and space complexities without hesitation.",
             "completion_criteria": "State tight upper bounds (Big-O) and lower bounds (Big-Omega) with reasoning.",
-            "resource_payload": {"type": "PRACTICE_DRILL", "doc_url": "https://prepfly.io/curriculum/behavioral/complexity-analysis"}
+            "resource_payload": {"type": "PRACTICE_DRILL", "doc_url": "https://nextround.io/curriculum/behavioral/complexity-analysis"}
         }
     ],
     "soft_communication": [
@@ -681,7 +681,7 @@ CURATED_CONTENT_CATALOG: Dict[str, List[Dict[str, Any]]] = {
             "estimated_minutes": 30,
             "learning_objective": "Articulate design alternatives clearly, explaining why alternative X was rejected in favor of Y.",
             "completion_criteria": "Structured verbal presentation covering latency, cost, and maintainability.",
-            "resource_payload": {"type": "AVA_SIMULATION", "topic": "verbal_tradeoffs", "doc_url": "https://prepfly.io/curriculum/behavioral"}
+            "resource_payload": {"type": "AVA_SIMULATION", "topic": "verbal_tradeoffs", "doc_url": "https://nextround.io/curriculum/behavioral"}
         }
     ]
 }

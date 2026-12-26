@@ -1,5 +1,5 @@
 """
-Deterministic Curriculum Engine for PrepFly Adaptive AI Interview Mentor.
+Deterministic Curriculum Engine for NextRound Adaptive AI Interview Mentor.
 Calculates skill priority via:
     priority = role_importance * need * prerequisite_urgency * deadline_factor
 Performs bin-packing into daily_minutes (with 10% buffer), suppresses mastered skills

@@ -1,5 +1,5 @@
 -- ===========================================================================
--- PrepFly Career Intelligence Database Migration (003_career_intelligence_schema.sql)
+-- NextRound Career Intelligence Database Migration (003_career_intelligence_schema.sql)
 -- Improvement Tracking, Personalized Roadmaps, Job Preparation & Achievements
 -- ===========================================================================
 

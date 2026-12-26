@@ -1,5 +1,5 @@
 """
-PrepFly Company Interview Intelligence Engine
+NextRound Company Interview Intelligence Engine
 Dedicated research, evidence pipeline, and pattern extraction service for company-specific
 interview intelligence, round structures, recurring question patterns, and source provenance.
 
@@ -19,7 +19,7 @@ import json
 import logging
 import re
 
-logger = logging.getLogger("prepfly.intelligence.company")
+logger = logging.getLogger("nextround.intelligence.company")
 
 # Source classifications
 SRC_REPORTED = "REPORTED_EXPERIENCE"

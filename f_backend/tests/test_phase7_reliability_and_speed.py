@@ -150,7 +150,7 @@ class TestPhase7ReliabilityAndSpeed(unittest.TestCase):
         healthy_fallback = _make_fake_model(model_name="gemini-2.0-flash", delay_s=0.0, fail_503_count=0)
         ans = "B-tree indexes keep balanced height so lookups run in logarithmic time cleanly."
 
-        with self.assertLogs("prepfly.interview.telemetry", level="WARNING") as captured:
+        with self.assertLogs("nextround.interview.telemetry", level="WARNING") as captured:
             cleaned, norm, model_used = _grade_single_pass(
                 question="Explain B-tree indexes.",
                 answer=ans,

@@ -1,5 +1,5 @@
 """
-Comprehensive Automated Test Suite for PrepFly Ava AI Interview Engine
+Comprehensive Automated Test Suite for NextRound Ava AI Interview Engine
 Validates:
 1. Interview State Machine & Transition Invariants
 2. Idempotency Key & Turn Audit Ledger

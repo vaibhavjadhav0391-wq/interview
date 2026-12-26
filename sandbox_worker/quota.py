@@ -1,5 +1,5 @@
 """
-Per-user and per-IP quota management for the PrepFly Isolated Sandbox Worker.
+Per-user and per-IP quota management for the NextRound Isolated Sandbox Worker.
 Enforces per-minute, per-hour, and concurrent execution bounds to prevent abuse,
 resource exhaustion, and noisy neighbor interference.
 """

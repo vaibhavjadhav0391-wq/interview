@@ -1,4 +1,4 @@
--- PREPFLY MIGRATION 006: EVIDENCE-BASED SKILL PROFICIENCY AND ROLE READINESS ENGINE
+-- NEXTROUND MIGRATION 006: EVIDENCE-BASED SKILL PROFICIENCY AND ROLE READINESS ENGINE
 -- Creates canonical_skills, skill_evidence_registry, candidate_project_analyses, and project_technical_questions tables.
 
 CREATE TABLE IF NOT EXISTS canonical_skills (

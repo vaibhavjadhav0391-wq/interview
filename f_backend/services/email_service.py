@@ -1,5 +1,5 @@
 """
-Unified, Non-Blocking Email Delivery Service for PrepFly.
+Unified, Non-Blocking Email Delivery Service for NextRound.
 Supports:
   - Resend HTTPS API (Port 443)
   - Environment-driven SMTP host, port, timeout, and TLS/SSL mode
@@ -25,7 +25,7 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from typing import Any, Dict, List, Optional, Tuple
 
-logger = logging.getLogger("prepfly.email")
+logger = logging.getLogger("nextround.email")
 
 _EMAIL_QUEUE: queue.Queue = queue.Queue(maxsize=200)
 _WORKER_LOCK = threading.Lock()
@@ -227,7 +227,7 @@ def send_email_with_status(
             logger.warning("[EMAIL NOTICE] transport=brevo_api domain=%s error_type=%s", recipient_domain, type(exc).__name__)
 
     resend_api_key = os.getenv("RESEND_API_KEY", "").strip()
-    if resend_api_key and not resend_api_key.startswith("re_prepfly_rotated"):
+    if resend_api_key and not resend_api_key.startswith("re_nextround_rotated"):
         try:
             ok, detail = _send_via_resend(to_email, subject, html_body, resend_api_key)
             if ok:
@@ -409,7 +409,7 @@ def _ensure_worker_started() -> None:
     global _WORKER_STARTED
     with _WORKER_LOCK:
         if not _WORKER_STARTED:
-            t = threading.Thread(target=_email_worker_loop, name="prepfly-email-worker", daemon=True)
+            t = threading.Thread(target=_email_worker_loop, name="nextround-email-worker", daemon=True)
             t.start()
             _WORKER_STARTED = True
 

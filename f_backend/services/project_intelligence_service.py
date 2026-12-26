@@ -1,5 +1,5 @@
 """
-PREPFLY PROJECT INTELLIGENCE ENGINE
+NEXTROUND PROJECT INTELLIGENCE ENGINE
 ===================================
 Analyzes candidate project descriptions and architectural claims.
 Maps claimed technologies to canonical skill IDs in the Skill Taxonomy.

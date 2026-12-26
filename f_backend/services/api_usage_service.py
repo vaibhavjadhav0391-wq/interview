@@ -1,5 +1,5 @@
 """
-Per-User API Usage Tracking & Spending Limits Service for PrepFly.
+Per-User API Usage Tracking & Spending Limits Service for NextRound.
 
 Provides:
   1. Real-time cost calculation based on Google Gemini model rates.
@@ -16,7 +16,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
-logger = logging.getLogger("prepfly.api_usage")
+logger = logging.getLogger("nextround.api_usage")
 
 # ── Gemini Pricing Schedule (USD per 1,000,000 tokens) ────────────────────────
 # Official Gemini Developer API pricing:

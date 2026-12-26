@@ -1,10 +1,10 @@
-# 🛡️ PrepFly Application Security Audit Report (`SECURITY_AUDIT.md`)
+# 🛡️ NextRound Application Security Audit Report (`SECURITY_AUDIT.md`)
 
 ---
 
 ## 1. Executive Security Summary
 
-PrepFly was audited against the **OWASP Top 10 (2021)**, the **OWASP API Security Top 10 (2023)**, and isolated container execution standards.
+NextRound was audited against the **OWASP Top 10 (2021)**, the **OWASP API Security Top 10 (2023)**, and isolated container execution standards.
 
 The application demonstrates strong defenses against common injection, authorization bypass, and container breakout attacks thanks to recent security hardening:
 * **Master OTP Backdoors Eliminated**: Pentest findings #1 to #11 are actively verified via automated regressions in [`test_security_regressions.py`](file:///d:/Downloads/interviewsystem/interviewsystem/f_backend/tests/test_security_regressions.py).
@@ -109,7 +109,7 @@ However, **4 vulnerabilities must be remediated prior to commercial launch** to 
 
 ## 4. Sandbox Security & Container Isolation Review
 
-The PrepFly Sandbox Worker was evaluated against hostile execution payloads:
+The NextRound Sandbox Worker was evaluated against hostile execution payloads:
 
 ```text
 [Untrusted Code] ──► [Static AST Pre-Check] ──► [Resource Limits (RLIMIT)] ──► [Isolated Container Bridge]
@@ -129,7 +129,7 @@ The PrepFly Sandbox Worker was evaluated against hostile execution payloads:
 
 ## 5. OWASP Top 10 (2021) Compliance Matrix
 
-| OWASP Category | PrepFly Implementation Status | Audit Finding |
+| OWASP Category | NextRound Implementation Status | Audit Finding |
 | :--- | :--- | :--- |
 | **A01: Broken Access Control** | Role-based `@require_auth`, `@require_admin`, `@require_super_admin` active. | 🟡 Remediate client-supplied `user_id` in session creation (SEC-01). |
 | **A02: Cryptographic Failures** | Werkzeug PBKDF2/scrypt, minimum 32-char JWT secret, HMAC-SHA256 payments. | 🟢 Fully compliant with modern cryptographic standards. |

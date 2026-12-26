@@ -1077,7 +1077,7 @@ def enrich_report_with_grading(report: dict) -> dict:
     total_q = max(10, int(report.get("total_questions", 10)))
     completion_rate = min(1.0, valid_q_count / float(total_q))
 
-    # PrepFly Assessment Standard: Prorate score by completion rate
+    # NextRound Assessment Standard: Prorate score by completion rate
     if valid_q_count == 0:
         score = 0
         g_info = {
@@ -1808,7 +1808,7 @@ SCHEMA:
     {{"title": "Designing Data-Intensive Applications", "type": "Book"}},
     {{"title": "LeetCode Patterns", "type": "Practice Guide"}}
   ],
-  "pdf_formatted_report": "# PrepFly Executive Evaluation Report\\n\\n..."
+  "pdf_formatted_report": "# NextRound Executive Evaluation Report\\n\\n..."
 }}"""
 
     try:

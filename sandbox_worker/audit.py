@@ -1,5 +1,5 @@
 """
-Structured Audit Logging for PrepFly Sandbox Worker.
+Structured Audit Logging for NextRound Sandbox Worker.
 Records all execution events, security flags, timeouts, and resource usage.
 """
 
@@ -12,7 +12,7 @@ from typing import Any, Dict, Optional
 
 class AuditLogger:
     def __init__(self, log_file: Optional[str] = None):
-        self.logger = logging.getLogger("prepfly.sandbox.audit")
+        self.logger = logging.getLogger("nextround.sandbox.audit")
         self.logger.setLevel(logging.INFO)
         self.logger.propagate = False
         

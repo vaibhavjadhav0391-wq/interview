@@ -1,5 +1,5 @@
 """
-PREPFLY ONBOARDING & SKILL PROFILE SERVICE (Sections 2, 3, 8.1)
+NEXTROUND ONBOARDING & SKILL PROFILE SERVICE (Sections 2, 3, 8.1)
 ==============================================================
 Manages multi-step onboarding, deterministic experience level derivation,
 role skill profile generation with schema validation, negative guardrails,
@@ -31,7 +31,7 @@ from utils.timezone_utils import (
 from utils.template_guard import sanitize_user_facing_string
 from local_supabase import get_supabase_client
 
-logger = logging.getLogger("prepfly.onboarding_service")
+logger = logging.getLogger("nextround.onboarding_service")
 
 # Tier Minute Allocations from Section 8.1
 TIER_BASE_MINUTES = {
@@ -172,7 +172,7 @@ class OnboardingService:
         # Determine Feasibility Status
         if is_crash_mode:
             status = "CRASH_MODE"
-            message = "Interview is within 2 days. PrepFly has switched to High-Impact Crash Mode."
+            message = "Interview is within 2 days. NextRound has switched to High-Impact Crash Mode."
             dropped_skills = []
         elif total_minutes >= total_required_minutes:
             status = "COMFORTABLE"

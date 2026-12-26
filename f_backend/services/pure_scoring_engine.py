@@ -20,7 +20,7 @@ import logging
 
 from local_supabase import get_supabase_client
 
-logger = logging.getLogger("prepfly.pure_scoring")
+logger = logging.getLogger("nextround.pure_scoring")
 
 
 class PureScoringEngine:

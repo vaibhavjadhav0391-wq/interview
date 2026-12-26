@@ -17,7 +17,7 @@ from local_supabase import get_supabase_client
 from services.skill_taxonomy_service import SkillTaxonomyService, normalize_role_id, SKILL_CATALOG, ROLE_REQUIREMENTS
 from services.ai_service import safe_invoke_llm
 
-logger = logging.getLogger("prepfly.job_extractor")
+logger = logging.getLogger("nextround.job_extractor")
 
 
 class JobRequirementExtractor:

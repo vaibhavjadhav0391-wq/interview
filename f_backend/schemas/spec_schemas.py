@@ -1,5 +1,5 @@
 """
-PrepFly Master Specification Schemas
+NextRound Master Specification Schemas
 Validates all inputs, LLM outputs, and re-planning structures strictly against Section 3, 4, 8, 10, 12.
 """
 

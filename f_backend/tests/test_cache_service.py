@@ -1,5 +1,5 @@
 """
-Unit and Integration Tests for PrepFly Caching Engine.
+Unit and Integration Tests for NextRound Caching Engine.
 Validates:
 - L1 InMemory LRU Cache (get, set, delete, TTL expiration, max size eviction)
 - Multi-tier Cache Manager with dogpile / stampede protection
@@ -36,8 +36,8 @@ class TestCacheService(unittest.TestCase):
     def test_basic_get_set_delete(self):
         """Should store, retrieve, and delete items from in-memory cache."""
         self.assertIsNone(self.cache.get("key1"))
-        self.cache.set("key1", {"data": "prepfly"}, ttl=10)
-        self.assertEqual(self.cache.get("key1"), {"data": "prepfly"})
+        self.cache.set("key1", {"data": "nextround"}, ttl=10)
+        self.assertEqual(self.cache.get("key1"), {"data": "nextround"})
         
         # Delete
         self.assertTrue(self.cache.delete("key1"))

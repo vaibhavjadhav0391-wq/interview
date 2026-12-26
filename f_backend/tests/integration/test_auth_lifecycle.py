@@ -16,7 +16,7 @@ class TestAuthLifecycleIntegration(unittest.TestCase):
         self.client = app.test_client()
         self.client.testing = True
         self.unique_id = uuid.uuid4().hex[:8]
-        self.test_email = f"candidate_{self.unique_id}@prepfly.test"
+        self.test_email = f"candidate_{self.unique_id}@nextround.test"
         self.test_password = "SecurePassword@2026"
         self.test_name = f"Test Candidate {self.unique_id}"
 

@@ -1,5 +1,5 @@
 """
-Adaptive Decision Rules Engine for PrepFly Adaptive AI Interview Mentor.
+Adaptive Decision Rules Engine for NextRound Adaptive AI Interview Mentor.
 Deterministic rule table mapping candidate evidence and trigger events to exact plan mutations.
 Enforces Section 7 decision rules with zero ambiguity:
 1. Prereq failure

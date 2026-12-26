@@ -1,5 +1,5 @@
 """
-Candidate Preparation Profile Service for PrepFly Intelligence.
+Candidate Preparation Profile Service for NextRound Intelligence.
 Manages candidate goals, target companies, roles, daily availability, and study schedules.
 Supports flexible signatures with optional Supabase client injection and automated fallback.
 """

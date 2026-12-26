@@ -1,5 +1,5 @@
 """
-speech_engine.py — Deterministic Speech Analysis Engine for PrepFly.
+speech_engine.py — Deterministic Speech Analysis Engine for NextRound.
 
 Computes exact speech metrics without relying on LLM guesses:
  1. WPM (Words Per Minute) = total_words / (duration_seconds / 60)

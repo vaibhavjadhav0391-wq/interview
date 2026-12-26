@@ -22,7 +22,7 @@ os.environ.setdefault("SUPABASE_SERVICE_KEY", "test-service-key-for-unit-testing
 os.environ.setdefault("GEMINI_API_KEY", "test-gemini-key")
 os.environ.setdefault("RAZORPAY_KEY_ID", "rzp_test_dummy_id")
 os.environ.setdefault("RAZORPAY_KEY_SECRET", "test_razorpay_secret_for_testing")
-os.environ.setdefault("SMTP_EMAIL", "test@prepfly.io")
+os.environ.setdefault("SMTP_EMAIL", "test@nextround.io")
 os.environ.setdefault("SMTP_PASSWORD", "test-smtp-password")
 
 from app import app, supabase, _get_jwt_secret
@@ -38,21 +38,21 @@ class TestSecurityRegressions(unittest.TestCase):
             with self.subTest(otp=code):
                 # Signup OTP verification
                 res_signup = self.client.post("/auth/verify-signup-otp", json={
-                    "email": "victim_user_test@prepfly.io",
+                    "email": "victim_user_test@nextround.io",
                     "otp": code
                 })
                 self.assertEqual(res_signup.status_code, 401, f"Master OTP {code} was accepted in signup!")
 
                 # Login OTP verification
                 res_login = self.client.post("/auth/verify-login-otp", json={
-                    "email": "victim_user_test@prepfly.io",
+                    "email": "victim_user_test@nextround.io",
                     "otp": code
                 })
                 self.assertEqual(res_login.status_code, 401, f"Master OTP {code} was accepted in login!")
 
                 # Reset OTP verification
                 res_reset = self.client.post("/auth/verify-reset-otp", json={
-                    "email": "victim_user_test@prepfly.io",
+                    "email": "victim_user_test@nextround.io",
                     "otp": code
                 })
                 self.assertEqual(res_reset.status_code, 401, f"Master OTP {code} was accepted in password reset!")
@@ -69,7 +69,7 @@ class TestSecurityRegressions(unittest.TestCase):
 
     def test_03_token_signed_with_weak_or_hardcoded_keys_rejected(self):
         """3. A token signed with hardcoded keys (e.g. super-secret-key-123) returns 401."""
-        for bad_secret in ["super-secret-key-123", "prepfly-super-secret-jwt-signature-key-2026-secure-32byte-min", "secret"]:
+        for bad_secret in ["super-secret-key-123", "nextround-super-secret-jwt-signature-key-2026-secure-32byte-min", "secret"]:
             with self.subTest(secret=bad_secret):
                 if bad_secret == _get_jwt_secret():
                     continue  # skip if matches current real secret
@@ -114,7 +114,7 @@ class TestSecurityRegressions(unittest.TestCase):
     def test_06_role_escalation_in_update_profile_rejected(self):
         """6. PUT /update-profile with {'role': 'ADMIN'} as a candidate returns 403."""
         candidate_token = jwt.encode(
-            {"sub": "cand_user_101", "role": "candidate", "email": "cand@prepfly.test"},
+            {"sub": "cand_user_101", "role": "candidate", "email": "cand@nextround.test"},
             _get_jwt_secret(),
             algorithm="HS256"
         )
@@ -382,7 +382,7 @@ class TestSecurityRegressions(unittest.TestCase):
                 self.assertFalse(valid, f"URL was accepted when it should have been blocked: {url}")
 
         # Allowed public HTTPS endpoint
-        valid, err = _validate_sandbox_url("https://sandbox-worker-us-east.runner.prepfly.io")
+        valid, err = _validate_sandbox_url("https://sandbox-worker-us-east.runner.nextround.io")
         self.assertTrue(valid, f"Valid HTTPS worker was rejected: {err}")
 
     def test_19_ruff_static_code_integrity_clean(self):

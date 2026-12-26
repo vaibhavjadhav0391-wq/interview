@@ -1,5 +1,5 @@
 """
-Core Execution Engine for PrepFly Sandbox Worker.
+Core Execution Engine for NextRound Sandbox Worker.
 Implements multi-language compilation and execution under strict resource boundaries.
 """
 
@@ -238,7 +238,7 @@ class CodeRunner:
                 raise RuntimeError(f"Failed to create scratch base directory '{base_dir}': {e}")
 
         real_base = os.path.realpath(base_dir)
-        work_dir = tempfile.mkdtemp(prefix="prepfly_sandbox_", dir=real_base)
+        work_dir = tempfile.mkdtemp(prefix="nextround_sandbox_", dir=real_base)
         real_work = os.path.realpath(work_dir)
 
         # Path traversal / escape check with boundary separator
@@ -255,7 +255,7 @@ class CodeRunner:
 
         if effective_mode in ("container", "microvm") or is_prod:
             # POSIX host with container execution:
-            # Container runs as UID 10001:GID 10001. Host worker runs as prepfly-worker.
+            # Container runs as UID 10001:GID 10001. Host worker runs as nextround-worker.
             # Require group GID 10001 (sandboxgroup) and mode 02770 (rwxrws--- with setgid).
             # World permissions are strictly 000. Setgid ensures newly created files inherit sandboxgroup.
             if hasattr(os, "chown") and os.name != "nt":
@@ -311,7 +311,7 @@ class CodeRunner:
             if not (is_sub_base or is_sub_tmp):
                 return
 
-            if "prepfly_sandbox_" not in os.path.basename(real_work):
+            if "nextround_sandbox_" not in os.path.basename(real_work):
                 return
 
             shutil.rmtree(real_work, ignore_errors=True)
@@ -448,7 +448,7 @@ class CodeRunner:
         except Exception:
             mode = "process"
 
-        container_id = f"prepfly_compile_{uuid.uuid4().hex[:12]}"
+        container_id = f"nextround_compile_{uuid.uuid4().hex[:12]}"
         if mode in ("container", "microvm"):
             # Compile inside container to avoid host compiler dependencies and isolate includes
             exec_cmd = [
@@ -639,7 +639,7 @@ class CodeRunner:
         is_microvm: bool = False
     ) -> Dict[str, Any]:
         """Runs binary or script inside a disposable container or microVM with strict boundaries."""
-        container_id = f"prepfly_exec_{uuid.uuid4().hex[:12]}"
+        container_id = f"nextround_exec_{uuid.uuid4().hex[:12]}"
         cmd = [
             "docker", "run", "--rm",
             "--name", container_id,

@@ -1,7 +1,7 @@
 """
 CANONICAL HIERARCHICAL SKILL TAXONOMY
 ======================================
-Defines the authoritative, standardized skill catalog for PrepFly.
+Defines the authoritative, standardized skill catalog for NextRound.
 Organized into top-level parent domains and leaf child subskills with
 stable IDs, prerequisites, applicable roles, assessment methods, and evaluation rubrics.
 """

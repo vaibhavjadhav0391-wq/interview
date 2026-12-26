@@ -1,5 +1,5 @@
 """
-PrepFly Master Test Runner
+NextRound Master Test Runner
 Discovers and executes both Unit Tests and End-to-End Integration Tests.
 """
 
@@ -20,12 +20,12 @@ os.environ.setdefault("SUPABASE_SERVICE_KEY", "test-service-key-for-unit-testing
 os.environ.setdefault("GEMINI_API_KEY", "test-gemini-key")
 os.environ.setdefault("RAZORPAY_KEY_ID", "rzp_test_dummy_id")
 os.environ.setdefault("RAZORPAY_KEY_SECRET", "test_razorpay_secret_for_testing")
-os.environ.setdefault("SMTP_EMAIL", "test@prepfly.io")
+os.environ.setdefault("SMTP_EMAIL", "test@nextround.io")
 os.environ.setdefault("SMTP_PASSWORD", "test-smtp-password")
 
 def run_suite():
     print("=" * 75)
-    print(" " * 22 + "PREPFLY MASTER TEST RUNNER")
+    print(" " * 22 + "NEXTROUND MASTER TEST RUNNER")
     print("=" * 75)
     print(f"Backend Directory: {BACKEND_DIR}")
     print(f"Python Version:    {sys.version.split()[0]}")
@@ -83,13 +83,13 @@ def run_suite():
     print("=" * 75)
 
     if result.wasSuccessful():
-        print(">>> ALL PREPFLY UNIT & INTEGRATION TESTS PASSED WITH 100% SUCCESS! <<<")
+        print(">>> ALL NEXTROUND UNIT & INTEGRATION TESTS PASSED WITH 100% SUCCESS! <<<")
         return 0
     else:
         print("\n" + "!" * 75)
         print(">>> SOME TESTS FAILED! DETAILED REPORT:")
         print("!" * 75)
-        summary_lines = ["### PrepFly Backend Test Failures", f"**Failed:** {len(result.failures)} | **Errors:** {len(result.errors)}"]
+        summary_lines = ["### NextRound Backend Test Failures", f"**Failed:** {len(result.failures)} | **Errors:** {len(result.errors)}"]
 
         for test, err in result.failures:
             print(f"\n[FAILURE] {test}:")

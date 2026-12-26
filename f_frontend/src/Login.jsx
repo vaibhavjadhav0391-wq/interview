@@ -102,11 +102,11 @@ export default function Login() {
     // Wipe previous user's transient session/report/history caches so accounts never leak data
     sessionStorage.clear();
     [
-      "prepfly_avatab_session",
-      "prepfly_cached_history",
-      "prepfly_cached_stats",
-      "prepfly_cached_notifications",
-      "prepfly_cache_owner_id",
+      "nextround_avatab_session",
+      "nextround_cached_history",
+      "nextround_cached_stats",
+      "nextround_cached_notifications",
+      "nextround_cache_owner_id",
       "selected_problem_id",
       "linkedin_url",
       "full_name",
@@ -119,7 +119,7 @@ export default function Login() {
     
     localStorage.setItem("email", data.email);
     localStorage.setItem("user_id", uid);
-    localStorage.setItem("prepfly_cache_owner_id", uid);
+    localStorage.setItem("nextround_cache_owner_id", uid);
     if (data.access_token) {
       localStorage.setItem("access_token", data.access_token);
       if (isSuperAdmin) {
@@ -239,7 +239,7 @@ export default function Login() {
     const onOAuthMessage = (event) => {
       const check = validateOAuthPostMessage(event, [window.location.origin]);
       if (!check.valid || !check.data || typeof check.data !== "object") return;
-      if (check.data.type === "prepfly-oauth-credential" && check.data.credential) {
+      if (check.data.type === "nextround-oauth-credential" && check.data.credential) {
         handleGoogleCallback({ credential: check.data.credential });
       }
     };

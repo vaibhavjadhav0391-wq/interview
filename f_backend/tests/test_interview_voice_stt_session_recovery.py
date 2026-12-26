@@ -1,5 +1,5 @@
 """
-PrepFly AI Interview Session & STT Recovery Regression Test Suite (Phase E)
+NextRound AI Interview Session & STT Recovery Regression Test Suite (Phase E)
 
 Covers all 15 Phase E acceptance scenarios:
   1. Voice answer with valid transcript (including "Hi ava" small talk).

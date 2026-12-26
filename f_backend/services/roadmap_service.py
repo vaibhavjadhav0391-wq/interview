@@ -1,5 +1,5 @@
 """
-Personalized Roadmap Generation Engine for PrepFly Intelligence.
+Personalized Roadmap Generation Engine for NextRound Intelligence.
 Hybrid deterministic scheduling engine that builds prioritized, dependency-respecting
 preparation roadmaps bounded by daily candidate availability and target interview dates.
 """

@@ -1,5 +1,5 @@
 -- =============================================================================
--- Migration 005: PrepFly Complete Candidate Intelligence & Topic Coverage Engine
+-- Migration 005: NextRound Complete Candidate Intelligence & Topic Coverage Engine
 -- =============================================================================
 
 CREATE TABLE IF NOT EXISTS topic_assignment_progress (

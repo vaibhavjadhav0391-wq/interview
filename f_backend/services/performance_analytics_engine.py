@@ -1,5 +1,5 @@
 """
-PrepFly Performance Analytics Engine
+NextRound Performance Analytics Engine
 Calculates real measurable performance improvements, statistical trend detection
 (Improving, Stable, Declining, Insufficient Evidence), comparable baseline vs latest
 snapshots, and synthesizes 100% grounded, factual coaching insights without LLM hallucinations.

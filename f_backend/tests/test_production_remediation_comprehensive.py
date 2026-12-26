@@ -42,7 +42,7 @@ class TestProductionRemediationComprehensive(unittest.TestCase):
         app.config["TESTING"] = True
         self.client = app.test_client()
         self.user_uuid = str(uuid.uuid4())
-        self.token = _make_jwt(self.user_uuid, "candidate@prepfly.test", "Student")
+        self.token = _make_jwt(self.user_uuid, "candidate@nextround.test", "Student")
         from services.resume_service import clear_resume_jobs_for_tests
         clear_resume_jobs_for_tests()
 
@@ -313,7 +313,7 @@ class TestProductionRemediationComprehensive(unittest.TestCase):
         self.assertIsNone(parse_valid_uuid(None))
 
         # Seed user with UUID id and email
-        test_email = f"uuidtest_{uuid.uuid4().hex[:6]}@prepfly.test"
+        test_email = f"uuidtest_{uuid.uuid4().hex[:6]}@nextround.test"
         supabase.table("users").insert({
             "id": self.user_uuid,
             "name": "UUID Test User",
@@ -450,8 +450,8 @@ class TestProductionRemediationComprehensive(unittest.TestCase):
         orig = {k: os.environ.get(k) for k in env_keys}
         try:
             with suspend_email_worker_for_tests():
-                os.environ["RESEND_API_KEY"] = "re_prepfly_rotated_disabled"
-                os.environ["SMTP_EMAIL"] = "noreply@prepfly.test"
+                os.environ["RESEND_API_KEY"] = "re_nextround_rotated_disabled"
+                os.environ["SMTP_EMAIL"] = "noreply@nextround.test"
                 os.environ["SMTP_PASSWORD"] = "TopSecretSmtp99!"
                 os.environ["SMTP_HOST"] = "mail.example.test"
                 os.environ["SMTP_PORT"] = "587"
@@ -464,7 +464,7 @@ class TestProductionRemediationComprehensive(unittest.TestCase):
                     inst = MagicMock()
                     inst.login.side_effect = smtplib.SMTPAuthenticationError(535, b"5.7.8 Authentication failed")
                     mock_smtp.return_value.__enter__.return_value = inst
-                    with self.assertLogs("prepfly.email", level="INFO") as caplog:
+                    with self.assertLogs("nextround.email", level="INFO") as caplog:
                         res_auth = send_email_with_status("user@example.com", "Login OTP", "<p>112233</p>", max_retries=3)
                 self.assertFalse(res_auth["ok"])
                 self.assertFalse(res_auth["retryable"])
@@ -618,7 +618,7 @@ class TestProductionRemediationComprehensive(unittest.TestCase):
         self.assertTrue(failed_job["retryable"])
 
         # Cross-user and cross-org ADMIN cannot retry or view another user's job
-        other_user_tok = _make_jwt(str(uuid.uuid4()), "other@prepfly.test", "Student", org_id="org_remed")
+        other_user_tok = _make_jwt(str(uuid.uuid4()), "other@nextround.test", "Student", org_id="org_remed")
         other_org_admin_tok = _make_jwt(str(uuid.uuid4()), "admin@other.test", "ADMIN", org_id="org_other")
         self.assertEqual(
             self.client.post(f"/api/resume/jobs/{failed_job['job_id']}/retry", headers={"Authorization": f"Bearer {other_user_tok}"}).status_code,
@@ -688,7 +688,7 @@ class TestProductionRemediationComprehensive(unittest.TestCase):
         self.assertEqual(perm_job["failure_code"], "configuration_rejected")
 
         # Foreign user and cross-org admin must get 403 on explicit fallback session creation
-        other_user_tok = _make_jwt(str(uuid.uuid4()), "other@prepfly.test", "Student", org_id="org_remed")
+        other_user_tok = _make_jwt(str(uuid.uuid4()), "other@nextround.test", "Student", org_id="org_remed")
         other_org_admin_tok = _make_jwt(str(uuid.uuid4()), "admin@other.test", "ADMIN", org_id="org_other")
         self.assertEqual(
             self.client.post(

@@ -1,4 +1,4 @@
-# PrepFly: College ↔ Student Linking and Strict Tenant Isolation Audit
+# NextRound: College ↔ Student Linking and Strict Tenant Isolation Audit
 
 **Date:** November 17, 2026  
 **Auditor:** Senior Full-Stack & Security Engineering Lead  
@@ -9,7 +9,7 @@
 
 ## Executive Summary
 
-PrepFly serves three distinct personas:
+NextRound serves three distinct personas:
 1. **Super Admin**: Platform owner managing all organizations, plans, and platform-wide configurations.
 2. **College / Organization Admin**: College representatives (e.g., Aditya representing Sunrise Peak / Stanford Tech Institute) managing their own students, assessments, and reports.
 3. **Students**:

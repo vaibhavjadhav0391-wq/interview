@@ -32,7 +32,7 @@ from services.answer_classifier import (
     CLASS_NO_ANSWER,
 )
 
-logger = logging.getLogger("prepfly.adaptive_engine")
+logger = logging.getLogger("nextround.adaptive_engine")
 
 _DIFFICULTY_ORDER = ["Beginner", "Intermediate", "Advanced"]
 

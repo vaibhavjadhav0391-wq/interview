@@ -1,5 +1,5 @@
 """
-Comprehensive Test Suite for PrepFly Career Intelligence System
+Comprehensive Test Suite for NextRound Career Intelligence System
 Verifies:
 1. Event Pipeline (Idempotent Event Stream & Evidence Ingestion)
 2. Improvement Tracking (Statistical Trend Detection & Grounded Insights)

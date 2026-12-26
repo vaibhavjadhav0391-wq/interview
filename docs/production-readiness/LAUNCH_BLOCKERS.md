@@ -1,6 +1,6 @@
-# 🛑 PrepFly Prioritized Launch Blockers & Action Plan (`LAUNCH_BLOCKERS.md`)
+# 🛑 NextRound Prioritized Launch Blockers & Action Plan (`LAUNCH_BLOCKERS.md`)
 
-This document defines the prioritized remediation backlog required before PrepFly can transition from its current engineering prototype status to commercial launch.
+This document defines the prioritized remediation backlog required before NextRound can transition from its current engineering prototype status to commercial launch.
 
 ---
 
@@ -55,14 +55,14 @@ This document defines the prioritized remediation backlog required before PrepFl
   - [`f_backend/.env`](file:///d:/Downloads/interviewsystem/interviewsystem/f_backend/.env): No `ISOLATED_SANDBOX_URL` defined.
 * **Business Impact**: Paying students attempting coding assessments in production will be unable to run or submit code, rendering the coding module completely non-functional.
 * **Required Fix**:
-  1. Provision dedicated small Linux staging VPS and deploy worker daemon with Caddy reverse proxy (`sandbox.staging.prepfly.io`).
-  2. Set `ISOLATED_SANDBOX_URL=https://sandbox.staging.prepfly.io` and `ISOLATED_SANDBOX_SECRET` in staging backend environment.
+  1. Provision dedicated small Linux staging VPS and deploy worker daemon with Caddy reverse proxy (`sandbox.staging.nextround.io`).
+  2. Set `ISOLATED_SANDBOX_URL=https://sandbox.staging.nextround.io` and `ISOLATED_SANDBOX_SECRET` in staging backend environment.
 * **Acceptance Criteria**:
   1. `ISOLATED_SANDBOX_URL` is configured in staging and production to a valid HTTPS endpoint.
   2. `ISOLATED_SANDBOX_SECRET` is generated with 256-bit entropy (`openssl rand -hex 32`) and matches on backend and worker.
   3. `POST /api/coding/submit` succeeds and executes test cases when the worker is online.
   4. Fail-closed verified: when `ISOLATED_SANDBOX_URL` is unset or worker is unreachable, backend returns **HTTP 503** with zero host code execution.
-* **Status**: **OPEN** *(Deployment Runbook Authored in PREPFLY_LINUX_STAGING_DEPLOYMENT_PLAN.md; Provisioning Pending User Approval)*
+* **Status**: **OPEN** *(Deployment Runbook Authored in NEXTROUND_LINUX_STAGING_DEPLOYMENT_PLAN.md; Provisioning Pending User Approval)*
 
 ---
 
@@ -77,7 +77,7 @@ This document defines the prioritized remediation backlog required before PrepFl
 ---
 
 ### BLOCKER-04: DPDP Act 2023 & Privacy / Terms Legal Non-Compliance
-* **Issue**: PrepFly captures candidate voices, resumes with personal identifiable information (PII), and evaluation metrics without published Terms of Service, Privacy Policy, or explicit consent notices.
+* **Issue**: NextRound captures candidate voices, resumes with personal identifiable information (PII), and evaluation metrics without published Terms of Service, Privacy Policy, or explicit consent notices.
 * **Severity**: **P0 (Critical / Legal)**
 * **Owner**: Legal / Frontend Lead
 * **Evidence**: No Privacy Policy or Terms of Service links exist on the login or onboarding screens. Resumes are sent across borders to Google Gemini servers without user notification.

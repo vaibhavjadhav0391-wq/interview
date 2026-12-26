@@ -1,9 +1,9 @@
-# 🛡️ PrepFly: Master Security Audit & Isolated Code Execution Technical Report
+# 🛡️ NextRound: Master Security Audit & Isolated Code Execution Technical Report
 
-**Document Reference:** `docs/production-readiness/PREPFLY_SECURITY_AUDIT.md`  
+**Document Reference:** `docs/production-readiness/NEXTROUND_SECURITY_AUDIT.md`  
 **Role:** Principal Application Security Engineer & Linux Infrastructure Reviewer  
 **Audit Date:** November 2, 2026  
-**Repository:** `https://github.com/anushkasaxena07/PrepFly.git` (Base Commit: `8744277`)  
+**Repository:** `https://github.com/anushkasaxena07/NextRound.git` (Base Commit: `8744277`)  
 **Target Architecture:** Flask Backend (`f_backend/`) • Coding Sandbox Daemon (`sandbox_worker/`) • Ubuntu 22.04 LTS Dedicated VPS  
 **Status:** Pre-Provisioning Audit Complete • Local Automated Tests 100% Passed • Staging Deployment Plan Verified • Linux Kernel Isolation Gates Preserved as `NOT TESTED`  
 
@@ -11,7 +11,7 @@
 
 ## 1. Executive Summary
 
-This report delivers a comprehensive, evidence-based security audit of PrepFly's isolated code execution architecture. PrepFly is an AI-powered interview preparation platform where candidates write and execute arbitrary source code across Python, JavaScript/Node.js, C++, C, and Java.
+This report delivers a comprehensive, evidence-based security audit of NextRound's isolated code execution architecture. NextRound is an AI-powered interview preparation platform where candidates write and execute arbitrary source code across Python, JavaScript/Node.js, C++, C, and Java.
 
 ### Summary of Audit Outcomes:
 1. **Zero Backend Host Execution:** Verified through static analysis and automated regression suites that `f_backend/app.py` contains **zero** instances of `subprocess`, `os.system`, `exec()`, or `eval()`. The Flask backend is physically incapable of running candidate code locally.
@@ -42,7 +42,7 @@ Candidate Browser (React / CodingTab.jsx)
                                      │ (Public TLS 1.3 / Port 443)
                                      ▼
 ┌────────────────────────────────────────────────────────────────────────┐
-│ CADDY REVERSE PROXY (sandbox.staging.prepfly.io)                       │
+│ CADDY REVERSE PROXY (sandbox.staging.nextround.io)                       │
 │ - Terminates TLS 1.2/1.3 with automated Let's Encrypt certificates     │
 │ - Proxies traffic exclusively over loopback to 127.0.0.1:5050          │
 └────────────────────────────────────┬───────────────────────────────────┘
@@ -50,7 +50,7 @@ Candidate Browser (React / CodingTab.jsx)
                                      ▼
 ┌────────────────────────────────────────────────────────────────────────┐
 │ SANDBOX WORKER DAEMON (sandbox_worker/server.py under systemd)        │
-│ - Runs as unprivileged service user prepfly-worker:sandboxgroup       │
+│ - Runs as unprivileged service user nextround-worker:sandboxgroup       │
 │ - Constant-time authentication check: hmac.compare_digest(Secret)      │
 │ - Rate limiting & user quota enforcement (15/min, 2 concurrent max)    │
 │ - Dispatches to bounded worker pool (QueueManager: 4 workers, 50 cap)  │
@@ -58,12 +58,12 @@ Candidate Browser (React / CodingTab.jsx)
                                      │ (Spawns Ephemeral Docker Run)
                                      ▼
 ┌────────────────────────────────────────────────────────────────────────┐
-│ EPHEMERAL EXECUTION CONTAINER (prepfly-sandbox-runner:latest)          │
+│ EPHEMERAL EXECUTION CONTAINER (nextround-sandbox-runner:latest)          │
 │ - User: UID 10001 : GID 10001 (sandboxuser:sandboxgroup)               │
 │ - Capabilities: cap-drop=ALL, security-opt=no-new-privileges:true      │
 │ - Network: --network none (no public, internal, or metadata egress)    │
 │ - Root Filesystem: --read-only                                         │
-│ - Mounted Volume: -v /var/tmp/prepfly-sandbox/<unique_scratch>:/scratch│
+│ - Mounted Volume: -v /var/tmp/nextround-sandbox/<unique_scratch>:/scratch│
 │ - Limits: --cpus=2.0, --memory=128m, --memory-swap=128m, --pids-limit=16│
 │ - Wall Timeout: Python communicate(timeout=4.0s) -> docker rm -f       │
 │ - Lifecycle: Atomic write (O_CREAT|O_EXCL), finally: safe rmtree       │
@@ -91,7 +91,7 @@ Candidate Browser (React / CodingTab.jsx)
 * **Severity:** **HIGH** (CVSS: 7.5 - `CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N`)
 * **Affected Component:** [`sandbox_worker/server.py`](file:///d:/Downloads/interviewsystem/interviewsystem/sandbox_worker/server.py) and [`sandbox_worker/config.py`](file:///d:/Downloads/interviewsystem/interviewsystem/sandbox_worker/config.py).
 * **Vulnerability Analysis:**
-  In `config.py`, `SECRET` defaulted to `"prepfly-sandbox-dev-secret-32-chars-long-minimum"`. While `validate_sandbox_startup()` checked `runner.get_isolation_mode()`, it never validated that `config.SECRET` was set or non-default in production. If a staging or production operator launched the worker without explicitly passing `ISOLATED_SANDBOX_SECRET`, the worker started with the well-known development secret, allowing any internet caller knowing the default string to execute code on `/execute`.
+  In `config.py`, `SECRET` defaulted to `"nextround-sandbox-dev-secret-32-chars-long-minimum"`. While `validate_sandbox_startup()` checked `runner.get_isolation_mode()`, it never validated that `config.SECRET` was set or non-default in production. If a staging or production operator launched the worker without explicitly passing `ISOLATED_SANDBOX_SECRET`, the worker started with the well-known development secret, allowing any internet caller knowing the default string to execute code on `/execute`.
 * **Remediation Implemented:**
   Updated `validate_sandbox_startup()` in `server.py` to enforce that when `is_prod` is true, `secret` must not be empty, must not equal the default dev secret, and must be at least 32 characters in length.
 * **Validation:** Verified via automated regression test `test_17_production_mode_rejects_insecure_sandbox_secret` in `test_production_sandbox_security.py`.
@@ -135,7 +135,7 @@ Candidate Browser (React / CodingTab.jsx)
 * **Severity:** **HIGH (Operational / Deployment Blocker)**
 * **Affected Component:** Git tracking.
 * **Vulnerability Analysis:**
-  The `sandbox_worker/` directory is currently untracked locally on branch `main`. If a staging host clones `https://github.com/anushkasaxena07/PrepFly.git`, the worker directory will not exist on the remote host, causing deployment to fail at Phase 3.
+  The `sandbox_worker/` directory is currently untracked locally on branch `main`. If a staging host clones `https://github.com/anushkasaxena07/NextRound.git`, the worker directory will not exist on the remote host, causing deployment to fail at Phase 3.
 * **Action Required:**
   Before provisioning, review and stage `sandbox_worker/`, `docs/production-readiness/`, and runbooks to a dedicated staging branch or commit to `main`.
 
@@ -145,7 +145,7 @@ Candidate Browser (React / CodingTab.jsx)
 * **Severity:** **MEDIUM for Staging VPS / HIGH for Multi-Tenant Production**
 * **Affected Component:** Linux staging host privilege model.
 * **Vulnerability Analysis:**
-  The worker service runs under user `prepfly-worker` with membership in the `docker` group. On a rootful Docker host, access to `/var/run/docker.sock` is root-equivalent. If an attacker achieves RCE inside the Python Gunicorn process, they can escalate to host root.
+  The worker service runs under user `nextround-worker` with membership in the `docker` group. On a rootful Docker host, access to `/var/run/docker.sock` is root-equivalent. If an attacker achieves RCE inside the Python Gunicorn process, they can escalate to host root.
 * **Blast Radius Analysis for Staging:**
   - Candidate code executes with `--network none`, `--read-only`, `--cap-drop=ALL`, and `--user 10001:10001`. Candidate code cannot access `/var/run/docker.sock`.
   - The staging VPS is a dedicated, single-tenant, disposable instance containing **zero production database credentials, zero production customer data, and zero private network peering**.
@@ -171,7 +171,7 @@ Suite 1: Sandbox Worker & Security Defense (sandbox_worker/tests)
 - Errors:      0
 - Duration:    26.68s
 
-Suite 2: PrepFly Backend Master Suite (f_backend/run_all_tests.py)
+Suite 2: NextRound Backend Master Suite (f_backend/run_all_tests.py)
 - Command: python.exe f_backend/run_all_tests.py
 - Total Tests: 192
 - Passed:      192
@@ -193,14 +193,14 @@ In accordance with strict zero-trust standards, **all eight Linux isolation gate
 
 | Gate | Target Security Boundary | Exact Staging Test Command | Expected Result | Status |
 | :---: | :--- | :--- | :--- | :---: |
-| **1** | Non-Root Execution (UID/GID 10001) | `docker run --rm prepfly-sandbox-runner:latest id`<br>`curl -s -X POST http://127.0.0.1:5050/execute -H "X-Sandbox-Secret: <SECRET>" -d '{"language":"python","code":"import os; print(f\"UID={os.getuid()} GID={os.getgid()}\")"}'` | Output strictly contains `UID=10001 GID=10001`. Exit code 0. | **NOT TESTED** |
+| **1** | Non-Root Execution (UID/GID 10001) | `docker run --rm nextround-sandbox-runner:latest id`<br>`curl -s -X POST http://127.0.0.1:5050/execute -H "X-Sandbox-Secret: <SECRET>" -d '{"language":"python","code":"import os; print(f\"UID={os.getuid()} GID={os.getgid()}\")"}'` | Output strictly contains `UID=10001 GID=10001`. Exit code 0. | **NOT TESTED** |
 | **2** | Cgroups V2 Memory Cap (128M + Swap Control) | `curl -s -X POST http://127.0.0.1:5050/execute -H "X-Sandbox-Secret: <SECRET>" -d '{"language":"python","code":"b = bytearray(200*1024*1024); [b.__setitem__(i, 1) for i in range(0, len(b), 4096)]"}'` | Kernel cgroup v2 triggers OOM kill (exit 137). Worker reports `"status": "memory_limit_exceeded"`. | **NOT TESTED** |
 | **3** | CPU CFS Throttling & Hard Timeout | `curl -s -X POST http://127.0.0.1:5050/execute -H "X-Sandbox-Secret: <SECRET>" -d '{"language":"python","code":"while True: pass"}'` | Terminates at wall clock ~4.0s. Worker reports `"status": "time_limit_exceeded"`. Container removed. | **NOT TESTED** |
 | **4** | Fork-Bomb PID Table Cap (pids=16) | `curl -s -X POST http://127.0.0.1:5050/execute -H "X-Sandbox-Secret: <SECRET>" -d '{"language":"python","code":"import os, time\nfor i in range(30):\n try: os.fork()\n except Exception as e: print(\"FORK_BLOCKED:\", type(e).__name__); break\ntime.sleep(1)"}'` | Cgroups v2 `pids.max` halts forks at ~15 with `BlockingIOError`. Host PID table remains unaffected. | **NOT TESTED** |
 | **5** | Network Egress & Host Port Isolation | `curl -s -X POST http://127.0.0.1:5050/execute -H "X-Sandbox-Secret: <SECRET>" -d '{"language":"python","code":"import socket\ntry: socket.create_connection((\"8.8.8.8\", 53), timeout=1); print(\"LEAK\")\nexcept OSError: print(\"EGRESS_BLOCKED\")"}'` | `--network none` blocks socket with `[Errno 101] Network is unreachable`. Internal port 5050 blocked. | **NOT TESTED** |
 | **6** | Metadata (169.254.169.254) & Secret Scrub | `curl -s -X POST http://127.0.0.1:5050/execute -H "X-Sandbox-Secret: <SECRET>" -d '{"language":"python","code":"import os; leaks=[k for k in os.environ if \"SECRET\" in k or \"SUPABASE\" in k]; print(\"ENV_CLEAN\" if not leaks else f\"LEAK:{leaks}\")"}'` | Metadata IP unreachable. Output strictly contains `ENV_CLEAN` with 0 host secret occurrences. | **NOT TESTED** |
-| **7** | Read-Only Rootfs & Scratch Cleanup | `docker run --rm prepfly-sandbox-runner:latest touch /etc/malicious && echo "FAIL" || echo "RO_OK"`<br>`ls -d /var/tmp/prepfly-sandbox/prepfly_sandbox_* 2>/dev/null \| wc -l` | Touch fails with `[Errno 30] Read-only file system`. Orphaned scratch directories count is strictly 0. | **NOT TESTED** |
-| **8** | Fail-Closed Chaos & Backend Canary Defense | `sudo systemctl stop prepfly-sandbox-worker`<br>Submit code via backend staging endpoint: `curl -i -X POST https://api.staging.prepfly.io/api/coding/submit ...` | Backend returns **HTTP 503**. Verification confirms zero candidate code executed on backend host. | **NOT TESTED** |
+| **7** | Read-Only Rootfs & Scratch Cleanup | `docker run --rm nextround-sandbox-runner:latest touch /etc/malicious && echo "FAIL" || echo "RO_OK"`<br>`ls -d /var/tmp/nextround-sandbox/nextround_sandbox_* 2>/dev/null \| wc -l` | Touch fails with `[Errno 30] Read-only file system`. Orphaned scratch directories count is strictly 0. | **NOT TESTED** |
+| **8** | Fail-Closed Chaos & Backend Canary Defense | `sudo systemctl stop nextround-sandbox-worker`<br>Submit code via backend staging endpoint: `curl -i -X POST https://api.staging.nextround.io/api/coding/submit ...` | Backend returns **HTTP 503**. Verification confirms zero candidate code executed on backend host. | **NOT TESTED** |
 
 ---
 
@@ -211,19 +211,19 @@ In accordance with strict zero-trust standards, **all eight Linux isolation gate
 * **VPS Sizing:** 2 vCPU, 4GB RAM, 40GB NVMe SSD (Hetzner Cloud CX22 @ ~€3.79/mo or AWS Lightsail 4GB @ $20/mo).
 * **Swap Space:** 2GB `/swapfile` (protects system against memory spikes during multi-language Docker builds).
 * **Firewall Policy:** UFW default deny incoming, allowing ports `22` (SSH), `80` (HTTP ACME), and `443` (HTTPS API).
-* **Reverse Proxy:** Caddy 2 reverse-proxying `https://sandbox.staging.prepfly.io` to `127.0.0.1:5050`.
+* **Reverse Proxy:** Caddy 2 reverse-proxying `https://sandbox.staging.nextround.io` to `127.0.0.1:5050`.
 
 ### 7.2 Security Invariants Verified in Code
-1. `User=prepfly-worker` (UID 1001), `Group=sandboxgroup` (GID 10001), `SupplementaryGroups=docker`.
-2. `/etc/prepfly/sandbox.env` owned by `root:sandboxgroup` with mode `0640`.
-3. `/var/tmp/prepfly-sandbox` owned by `prepfly-worker:sandboxgroup` with mode `2770` (setgid).
+1. `User=nextround-worker` (UID 1001), `Group=sandboxgroup` (GID 10001), `SupplementaryGroups=docker`.
+2. `/etc/nextround/sandbox.env` owned by `root:sandboxgroup` with mode `0640`.
+3. `/var/tmp/nextround-sandbox` owned by `nextround-worker:sandboxgroup` with mode `2770` (setgid).
 4. Worker Gunicorn service configured with `--timeout 60` (allowing multi-case compilation and test execution).
 
 ---
 
 ## 8. Conclusion & Final Security Decision
 
-PrepFly's sandbox code and backend integration have been audited, hardened, and verified with 100% automated test pass rates locally.
+NextRound's sandbox code and backend integration have been audited, hardened, and verified with 100% automated test pass rates locally.
 
 ### Final Readiness Decisions:
 * **Local Development & Unit Readiness:** 🟢 **READY**

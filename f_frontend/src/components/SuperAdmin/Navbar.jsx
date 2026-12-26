@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ThemeToggleButton, usePrepFlyTheme } from '../ui/ThemeContext';
+import { ThemeToggleButton, useNextRoundTheme } from '../ui/ThemeContext';
 
 export default function Navbar({ activeTab, setActiveTab, superAdmin = {} }) {
-  const { isSunrise } = usePrepFlyTheme();
+  const { isSunrise } = useNextRoundTheme();
   const [showNotifications, setShowNotifications] = useState(false);
   const [notifications, setNotifications] = useState([
     { id: 1, title: "New Organization Onboarded", desc: "IIT Bombay registered with 500 Candidate seats", time: "15 min ago", unread: true },

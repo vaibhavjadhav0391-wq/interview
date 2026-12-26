@@ -1,5 +1,5 @@
 -- ============================================================================
--- PREPFLY: RLS LOCKDOWN ROLLBACK MIGRATION
+-- NEXTROUND: RLS LOCKDOWN ROLLBACK MIGRATION
 -- Migration: 017_enable_rls_lockdown_rollback.sql (and 20261118161500_rollback)
 -- Description: Reverts RLS lockdown by restoring default schema grants.
 -- ============================================================================

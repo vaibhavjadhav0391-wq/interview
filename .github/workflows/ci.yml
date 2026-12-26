@@ -1,4 +1,4 @@
-name: PrepFly CI
+name: NextRound CI
 
 on:
   push:
@@ -27,7 +27,7 @@ jobs:
       GEMINI_API_KEY: test-gemini-key
       RAZORPAY_KEY_ID: rzp_test_dummy_id
       RAZORPAY_KEY_SECRET: test_razorpay_secret_for_testing
-      SMTP_EMAIL: test@prepfly.io
+      SMTP_EMAIL: test@nextround.io
       SMTP_PASSWORD: test-smtp-password
       SANDBOX_SCRATCH_DIR: /tmp/sandbox
 
@@ -72,7 +72,7 @@ jobs:
 
     - name: Build Sandbox Runner Docker Image
       run: |
-        docker build -t prepfly-sandbox-runner:latest sandbox_worker
+        docker build -t nextround-sandbox-runner:latest sandbox_worker
 
     - name: Run Sandbox Worker Tests
       run: |

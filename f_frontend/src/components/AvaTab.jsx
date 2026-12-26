@@ -4,7 +4,7 @@ import AI_INTERVIEWER, { INTERVIEWER_PERSONALITIES, getInterviewerPersonality } 
 import { attachStreamToMediaElement } from '../utils/mediaPlayback';
 import { executeResumeUploadOrRetry, useResumeFallbackSession } from '../utils/resumeWorkflow';
 import { BACKEND_URL } from '../config/apiConfig';
-import { usePrepFlyTheme } from './ui/ThemeContext';
+import { useNextRoundTheme } from './ui/ThemeContext';
 import { AVA_AVATAR_DARK, AVA_AVATAR_SUNRISE } from '../assets/avaAvatarAssets';
 
 const STATUS_META = {
@@ -349,7 +349,7 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {}, openReportSess
 
   let isSunrise = false;
   try {
-    const themeCtx = usePrepFlyTheme();
+    const themeCtx = useNextRoundTheme();
     isSunrise = Boolean(themeCtx?.isSunrise);
   } catch {
     if (typeof document !== 'undefined') {
@@ -540,11 +540,11 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {}, openReportSess
   // Option 2: Job Description context without resume
   const [jobDescription, setJobDescription] = useState("");
 
-  // ── PrepFly Feature: Proctoring & Eye Contact Telemetry ──
+  // ── NextRound Feature: Proctoring & Eye Contact Telemetry ──
   const [eyeContactPct, setEyeContactPct] = useState(0);
   const [tabSwitches, setTabSwitches] = useState(0);
 
-  // ── PrepFly Feature: Turn-by-Turn Audio Recording & Replay ──
+  // ── NextRound Feature: Turn-by-Turn Audio Recording & Replay ──
   const [recordedAudios, setRecordedAudios] = useState({});
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
@@ -819,12 +819,12 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {}, openReportSess
     if (openReportSessionId || scheduledInterview) return;
     try {
       const currentOwnerId = String(user?._id || user?.user_id || user?.id || localStorage.getItem("user_id") || "").trim();
-      const saved = localStorage.getItem("prepfly_avatab_session") || sessionStorage.getItem("prepfly_avatab_session");
+      const saved = localStorage.getItem("nextround_avatab_session") || sessionStorage.getItem("nextround_avatab_session");
       if (saved) {
         const p = JSON.parse(saved);
         if (!p || !p.owner_id || !currentOwnerId || String(p.owner_id) !== currentOwnerId) {
-          localStorage.removeItem("prepfly_avatab_session");
-          sessionStorage.removeItem("prepfly_avatab_session");
+          localStorage.removeItem("nextround_avatab_session");
+          sessionStorage.removeItem("nextround_avatab_session");
           return;
         }
         if (p.sessionId && p.step === "report") {
@@ -843,8 +843,8 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {}, openReportSess
                 setReportError(null);
               } else if (r.status === 401 || r.status === 403 || r.status === 404) {
                 // Session does not belong to this user or no longer exists — reset cleanly
-                localStorage.removeItem("prepfly_avatab_session");
-                sessionStorage.removeItem("prepfly_avatab_session");
+                localStorage.removeItem("nextround_avatab_session");
+                sessionStorage.removeItem("nextround_avatab_session");
                 setReportData(null);
                 setSessionId(null);
                 setAllFeedbacks([]);
@@ -863,8 +863,8 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {}, openReportSess
           apiFetch(`/interview/${p.sessionId}/state`)
             .then(async (r) => {
               if (r.status === 401 || r.status === 403 || r.status === 404) {
-                localStorage.removeItem("prepfly_avatab_session");
-                sessionStorage.removeItem("prepfly_avatab_session");
+                localStorage.removeItem("nextround_avatab_session");
+                sessionStorage.removeItem("nextround_avatab_session");
                 setSessionId(null);
                 setStep("resume_upload");
                 return;
@@ -903,8 +903,8 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {}, openReportSess
           question,
           questionNumber
         });
-        localStorage.setItem("prepfly_avatab_session", payload);
-        sessionStorage.setItem("prepfly_avatab_session", payload);
+        localStorage.setItem("nextround_avatab_session", payload);
+        sessionStorage.setItem("nextround_avatab_session", payload);
       } catch (e) { }
     }
   }, [step, sessionId, reportData, allFeedbacks, atsScore, question, questionNumber, user?._id, user?.id]);
@@ -1375,7 +1375,7 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {}, openReportSess
       });
   };
 
-  // Voice Speech Recognition (Speaking Answer) with continuous recovery, telemetry & PrepFly VAD
+  // Voice Speech Recognition (Speaking Answer) with continuous recovery, telemetry & NextRound VAD
   const startVoiceRecognition = () => {
     if (textOnlyMode) {
       setIsSpeakingAnswer(false);
@@ -1462,7 +1462,7 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {}, openReportSess
         }
         setAutoSubmitCountdown(null);
 
-        // PrepFly VAD: When candidate speaks meaningful words (>= 3 words) and pauses
+        // NextRound VAD: When candidate speaks meaningful words (>= 3 words) and pauses
         const words = currentTotal.split(/\s+/).filter(Boolean);
         if (isHandsFreeRef.current && words.length >= 3 && !isAvaTalkingRef.current && !isAvaThinkingRef.current && !reviewNotice) {
           setAutoSubmitCountdown(2);
@@ -3366,8 +3366,8 @@ export default function AvaTab({ apiFetch, isLoggedIn, user = {}, openReportSess
 
           const resetSessionToSetup = () => {
             try {
-              localStorage.removeItem("prepfly_avatab_session");
-              sessionStorage.removeItem("prepfly_avatab_session");
+              localStorage.removeItem("nextround_avatab_session");
+              sessionStorage.removeItem("nextround_avatab_session");
             } catch (_) { }
             isEndingRef.current = false;
             setStep("resume_upload");

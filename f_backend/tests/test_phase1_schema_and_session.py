@@ -42,7 +42,7 @@ class TestPhase1SchemaAndSession(unittest.TestCase):
             {
                 "sub": cls.user_a_id,
                 "user_id": cls.user_a_id,
-                "email": "anushka.google@prepfly.io",
+                "email": "anushka.google@nextround.io",
                 "name": "Anushka Saxena",
                 "role": "STUDENT",
             },
@@ -53,7 +53,7 @@ class TestPhase1SchemaAndSession(unittest.TestCase):
             {
                 "sub": cls.user_b_id,
                 "user_id": cls.user_b_id,
-                "email": "other@prepfly.io",
+                "email": "other@nextround.io",
                 "name": "Other User",
                 "role": "STUDENT",
             },

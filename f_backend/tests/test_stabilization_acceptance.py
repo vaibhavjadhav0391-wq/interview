@@ -224,8 +224,8 @@ class TestStabilizationAcceptance(unittest.TestCase):
         orig_env = {k: os.environ.get(k) for k in env_keys}
         try:
             with suspend_email_worker_for_tests():
-                os.environ["RESEND_API_KEY"] = "re_prepfly_rotated_disabled"
-                os.environ["SMTP_EMAIL"] = "noreply@prepfly.test"
+                os.environ["RESEND_API_KEY"] = "re_nextround_rotated_disabled"
+                os.environ["SMTP_EMAIL"] = "noreply@nextround.test"
                 os.environ["SMTP_PASSWORD"] = smtp_secret
                 os.environ["SMTP_PORT"] = "465"
                 os.environ.pop("SMTP_USE_SSL", None)
@@ -237,7 +237,7 @@ class TestStabilizationAcceptance(unittest.TestCase):
                      patch("services.email_service._resolve_ipv4_targets", return_value=["127.0.0.1"]):
                     mock_smtp.return_value.__enter__.return_value = mock_tls_server
 
-                    with self.assertLogs("prepfly.email", level="INFO") as caplog:
+                    with self.assertLogs("nextround.email", level="INFO") as caplog:
                         ok = send_email_sync("user@example.com", "OTP Code", "<p>123456</p>", max_retries=1)
 
                 self.assertTrue(ok)

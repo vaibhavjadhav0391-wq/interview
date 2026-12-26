@@ -1,8 +1,8 @@
 import React from 'react';
-import { usePrepFlyTheme } from '../ui/ThemeContext';
+import { useNextRoundTheme } from '../ui/ThemeContext';
 
 export default function Sidebar({ activeTab, setActiveTab, isCollapsed, setIsCollapsed }) {
-  const { isSunrise } = usePrepFlyTheme();
+  const { isSunrise } = useNextRoundTheme();
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: '⚡' },
     { id: 'organizations', label: 'Organizations', icon: '🏢' },

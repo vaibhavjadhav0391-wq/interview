@@ -113,7 +113,7 @@ if SMTP_PASSWORD and not SMTP_EMAIL and not BREVO_API_KEY and not RESEND_API_KEY
 def _get_jwt_secret():
     return JWT_SECRET
 
-ALLOWED_AUDIENCES = ["authenticated", "prepfly", "nextround"]
+ALLOWED_AUDIENCES = ["authenticated", "nextround", "nextround"]
 
 def _normalize_jwt_payload(payload: dict) -> dict:
     """
@@ -146,7 +146,7 @@ def _normalize_jwt_payload(payload: dict) -> dict:
 def _decode_jwt(token: str) -> dict:
     """
     Validates token signature, expiration, algorithm, and audience.
-    Supports both native PrepFly tokens and Supabase Auth JWT tokens.
+    Supports both native NextRound tokens and Supabase Auth JWT tokens.
     """
     if not token or not isinstance(token, str):
         raise jwt.InvalidTokenError("Token is missing or empty")
@@ -210,8 +210,8 @@ app.register_blueprint(spec_api_bp)
 # Local development ports are only permitted in non-production environments.
 if is_production:
     allowed_origins = [
-        "https://prepfly.vercel.app",
-        "https://prepfly-1.onrender.com",
+        "https://nextround.vercel.app",
+        "https://nextround-1.onrender.com",
         re.compile(r"^https://.*\.vercel\.app$"),
         re.compile(r"^https://.*\.onrender\.com$"),
     ]
@@ -221,8 +221,8 @@ else:
         "http://localhost:5174",
         "http://localhost:3000",
         "http://127.0.0.1:5173",
-        "https://prepfly.vercel.app",
-        "https://prepfly-1.onrender.com",
+        "https://nextround.vercel.app",
+        "https://nextround-1.onrender.com",
         re.compile(r"^https://.*\.vercel\.app$"),
         re.compile(r"^https://.*\.onrender\.com$"),
     ]
@@ -2150,7 +2150,7 @@ def _extract_resume_upload(file_obj):
     if mime and mime not in _ALLOWED_RESUME_MIMES:
         return None, None, (jsonify({"error": "Unsupported resume file MIME type", "retryable": False}), 400)
 
-    with tempfile.TemporaryDirectory(prefix="prepfly_resume_") as tmp_dir:
+    with tempfile.TemporaryDirectory(prefix="nextround_resume_") as tmp_dir:
         save_path = os.path.join(tmp_dir, f"{uuid.uuid4()}_{filename}")
         file_obj.save(save_path)
         if os.path.exists(save_path):
@@ -4425,7 +4425,7 @@ def execute_sandbox_code(language, code, problem_id, user_id=None):
 
     is_prod = os.getenv("FLASK_ENV", "").lower() == "production" or os.getenv("ENVIRONMENT", "").lower() == "production"
     sandbox_secret = os.getenv("ISOLATED_SANDBOX_SECRET", "").strip()
-    if is_prod and (not sandbox_secret or sandbox_secret == "prepfly-sandbox-dev-secret-32-chars-long-minimum" or len(sandbox_secret) < 32):  # nosec B105
+    if is_prod and (not sandbox_secret or sandbox_secret == "nextround-sandbox-dev-secret-32-chars-long-minimum" or len(sandbox_secret) < 32):  # nosec B105
         raise RuntimeError("Production security violation: ISOLATED_SANDBOX_SECRET must be configured with at least 32 characters in production mode.")
 
     # Fetch problem test cases from database
@@ -4930,7 +4930,7 @@ Return ONLY the raw JSON string, no markdown wrapper (like ```json), no preamble
             except Exception as db_err:
                 print("Error saving coding submission:", db_err)
 
-            # PrepFly Intelligence: Ingest coding evidence and trigger continuous adaptation
+            # NextRound Intelligence: Ingest coding evidence and trigger continuous adaptation
             try:
                 from services.cross_feature_engine import CrossFeatureEngine
                 CrossFeatureEngine.process_coding_submission(

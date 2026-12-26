@@ -1,5 +1,5 @@
 """
-Comprehensive Test Suite for PrepFly Intelligence — Personalized Preparation Engine.
+Comprehensive Test Suite for NextRound Intelligence — Personalized Preparation Engine.
 Covers Skill Taxonomy, Profiling, Diagnostic Assessments, Roadmap Generation,
 Continuous Adaptation, Spaced Revision, Cross-Feature Engine, and REST API Endpoints.
 """
@@ -30,8 +30,8 @@ from services.revision_scheduler import RevisionScheduler
 from services.progress_analytics_service import ProgressAnalyticsService
 from services.cross_feature_engine import CrossFeatureEngine
 
-class TestPrepFlyIntelligence(unittest.TestCase):
-    """Rigorous end-to-end tests for all PrepFly Intelligence domain services and API endpoints."""
+class TestNextRoundIntelligence(unittest.TestCase):
+    """Rigorous end-to-end tests for all NextRound Intelligence domain services and API endpoints."""
 
     def setUp(self):
         self.app = app

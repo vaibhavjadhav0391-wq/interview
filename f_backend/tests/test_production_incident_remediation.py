@@ -65,7 +65,7 @@ class TestProductionIncidentRemediation(unittest.TestCase):
             '```json\n'
             '{"full_name":"Priya Nair","email":"priya@example.com","phone":"9999999999",'
             '"skills":["Python","Flask","PostgreSQL"],'
-            '"projects":[{"title":"PrepFly","tech_stack":["React","Flask"],"description":"Interview AI"}],'
+            '"projects":[{"title":"NextRound","tech_stack":["React","Flask"],"description":"Interview AI"}],'
             '"experience":[{"role":"Backend Intern","company":"Acme","duration":"6m","key_achievements":["Cut p95 30%"]}],'
             '"education":[{"degree":"B.Tech","institution":"NIT","year":"2026"}],'
             '"ats_score":91,"missing_info":[]}\n'

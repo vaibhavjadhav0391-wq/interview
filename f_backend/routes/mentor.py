@@ -1,5 +1,5 @@
 """
-Mentor API Blueprint for PrepFly Adaptive AI Mentor.
+Mentor API Blueprint for NextRound Adaptive AI Mentor.
 Exposes endpoints for conversational onboarding, 7-step learning workspaces,
 rubric-based assignment evaluation, and persistent contextual mentor chat.
 """

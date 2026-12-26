@@ -1,5 +1,5 @@
 -- ============================================================================
--- Migration 009: PrepFly Adaptive AI Interview Mentor - Interview Goals & Context
+-- Migration 009: NextRound Adaptive AI Interview Mentor - Interview Goals & Context
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS interview_goals (

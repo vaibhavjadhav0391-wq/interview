@@ -1,5 +1,5 @@
 """
-PrepFly Event Pipeline Service
+NextRound Event Pipeline Service
 Central idempotent event ledger and reactive pipeline that connects candidate activities
 (coding attempts, assessments, mock interviews, roadmap milestones, job analyses) to
 skill profile updates, improvement analytics, roadmap adaptation, and achievement unlocking.

@@ -1,5 +1,5 @@
 """
-Spaced Revision & Knowledge Retention Engine for PrepFly Intelligence.
+Spaced Revision & Knowledge Retention Engine for NextRound Intelligence.
 Implements adaptive retrieval practice with exponential interval spacing (Day 1, 3, 7, 14),
 forgetting curve mitigation, performance-adapted interval adjustments, and drill generation.
 """

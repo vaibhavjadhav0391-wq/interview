@@ -1,5 +1,5 @@
 """
-PrepFly Company-Candidate Gap Analysis Service (Part 5)
+NextRound Company-Candidate Gap Analysis Service (Part 5)
 Compares Company Interview Expectations against Candidate Demonstrated Readiness.
 Computes deterministic multi-factor gap scores, 6-tier competency classifications,
 prerequisite validation, and prioritized preparation recommendations.
@@ -21,7 +21,7 @@ from services.company_intelligence_service import (
 )
 from services.candidate_readiness_service import CandidateReadinessService
 
-logger = logging.getLogger("prepfly.gap_analysis")
+logger = logging.getLogger("nextround.gap_analysis")
 
 # 6-Tier Competency Classifications
 TIER_STRONG_DEMONSTRATED = "STRONG_AND_DEMONSTRATED"

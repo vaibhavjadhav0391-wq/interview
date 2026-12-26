@@ -1,5 +1,5 @@
 """
-Progress Tracking & Improvement Analytics Engine for PrepFly Intelligence.
+Progress Tracking & Improvement Analytics Engine for NextRound Intelligence.
 Aggregates candidate metrics, calculates decoupled role readiness, generates category radar data,
 evaluates diagnostic baseline vs current proficiency comparisons with dual deltas,
 and synthesizes grounded AI coaching insights.
@@ -18,7 +18,7 @@ from services.assessment_service import AssessmentService
 from services.revision_scheduler import RevisionScheduler
 from services.cross_feature_engine import CrossFeatureEngine
 
-logger = logging.getLogger("prepfly.intelligence.progress")
+logger = logging.getLogger("nextround.intelligence.progress")
 
 
 class ProgressAnalyticsService:

@@ -1,5 +1,5 @@
 """
-E2E Verification Test Suite for PrepFly AI Interview Session Lifecycle
+E2E Verification Test Suite for NextRound AI Interview Session Lifecycle
 Covers:
 1. Resume upload / non-resume session creation
 2. Immediate session persistence in Supabase
@@ -38,12 +38,12 @@ class TestInterviewSessionE2ELifecycle(unittest.TestCase):
         cls.user_b_id = str(uuid.uuid4())
 
         cls.user_a_token = jwt.encode(
-            {"sub": cls.user_a_id, "user_id": cls.user_a_id, "email": "candidate_a@prepfly.io", "role": "STUDENT"},
+            {"sub": cls.user_a_id, "user_id": cls.user_a_id, "email": "candidate_a@nextround.io", "role": "STUDENT"},
             cls.jwt_secret,
             algorithm="HS256"
         )
         cls.user_b_token = jwt.encode(
-            {"sub": cls.user_b_id, "user_id": cls.user_b_id, "email": "candidate_b@prepfly.io", "role": "STUDENT"},
+            {"sub": cls.user_b_id, "user_id": cls.user_b_id, "email": "candidate_b@nextround.io", "role": "STUDENT"},
             cls.jwt_secret,
             algorithm="HS256"
         )

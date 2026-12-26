@@ -1,5 +1,5 @@
 """
-PREPFLY SPECIFICATION PLANNER ENGINE (Section 8)
+NEXTROUND SPECIFICATION PLANNER ENGINE (Section 8)
 ================================================
 Deterministic preparation roadmap generator and adaptive re-planner:
 - 8.1 Feasibility Check (COMFORTABLE, TIGHT, AT_RISK, CRASH_MODE)
@@ -44,7 +44,7 @@ from utils.timezone_utils import (
     DEFAULT_TIMEZONE
 )
 
-logger = logging.getLogger("prepfly.spec_planner")
+logger = logging.getLogger("nextround.spec_planner")
 
 
 # Curated high-fidelity topics & tasks for AI/ML and Software Engineering

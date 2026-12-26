@@ -55,7 +55,7 @@ class TestSuperAdminApiEndpoints(unittest.TestCase):
         import jwt
         from app import _get_jwt_secret
         self.superadmin_token = jwt.encode(
-            {"sub": "superadmin_user_01", "role": "SUPER_ADMIN", "email": "superadmin@prepfly.io"},
+            {"sub": "superadmin_user_01", "role": "SUPER_ADMIN", "email": "superadmin@nextround.io"},
             _get_jwt_secret(),
             algorithm="HS256"
         )
@@ -242,7 +242,7 @@ class TestSuperAdminApiEndpoints(unittest.TestCase):
     def test_10_settings_get_and_post_with_audit_logging(self):
         """Platform settings can be updated via POST and records an audit log."""
         payload = {
-            "platform_name": "PrepFly Global Enterprise",
+            "platform_name": "NextRound Global Enterprise",
             "jwt_expiry_hours": 48,
             "maintenance_mode": False
         }
@@ -253,7 +253,7 @@ class TestSuperAdminApiEndpoints(unittest.TestCase):
         res_get = self.client.get("/api/superadmin/settings", headers=self.headers)
         self.assertEqual(res_get.status_code, 200)
         data = res_get.get_json()
-        self.assertEqual(data["platform_name"], "PrepFly Global Enterprise")
+        self.assertEqual(data["platform_name"], "NextRound Global Enterprise")
         self.assertEqual(data["jwt_expiry_hours"], 48)
 
         # Verify audit log was recorded

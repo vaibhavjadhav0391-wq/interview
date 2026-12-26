@@ -1,5 +1,5 @@
 -- =============================================================================
--- Migration 004: PrepFly Job-Specific Readiness Assessment and Gap Engine
+-- Migration 004: NextRound Job-Specific Readiness Assessment and Gap Engine
 -- =============================================================================
 
 CREATE TABLE IF NOT EXISTS job_assessment_sessions (

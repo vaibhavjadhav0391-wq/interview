@@ -1,10 +1,10 @@
-# 👥 PrepFly Customer Journey Test Report (`CUSTOMER_JOURNEY_TEST_REPORT.md`)
+# 👥 NextRound Customer Journey Test Report (`CUSTOMER_JOURNEY_TEST_REPORT.md`)
 
 ---
 
 ## 1. Customer Journey Testing Overview
 
-This report documents the end-to-end execution of primary customer journeys across the PrepFly application using synthetic test data, API simulation, and automated integration suites.
+This report documents the end-to-end execution of primary customer journeys across the NextRound application using synthetic test data, API simulation, and automated integration suites.
 
 ### Testing Status Summary
 * Total Journeys Audited: **7 Customer Journeys**
@@ -18,13 +18,13 @@ This report documents the end-to-end execution of primary customer journeys acro
 ## 2. Customer Journey Test Results
 
 ### Journey 1: Student Registration, OTP Verification & Onboarding
-* **Journey Objective**: A new student lands on PrepFly, registers with email and password, receives an email OTP, verifies the OTP, and is routed to the onboarding dashboard with an issued JWT token.
+* **Journey Objective**: A new student lands on NextRound, registers with email and password, receives an email OTP, verifies the OTP, and is routed to the onboarding dashboard with an issued JWT token.
 * **Prerequisites**: Functional email transport (SMTP/Resend), database active.
 * **Test Steps**:
-  1. `POST /register` with payload: `{"name": "Aarav Sharma", "email": "aarav.test@prepfly.io", "password": "SecurePassword123!"}`.
+  1. `POST /register` with payload: `{"name": "Aarav Sharma", "email": "aarav.test@nextround.io", "password": "SecurePassword123!"}`.
   2. Inspect database `pending_users` table and `otps` table.
   3. Extract generated 6-digit OTP code (`492810`).
-  4. `POST /auth/verify-signup-otp` with `{"email": "aarav.test@prepfly.io", "otp": "492810"}`.
+  4. `POST /auth/verify-signup-otp` with `{"email": "aarav.test@nextround.io", "otp": "492810"}`.
   5. Check response headers and payload for valid JWT `access_token`.
   6. Call `GET /update-profile` with `Authorization: Bearer <access_token>`.
 * **Expected Result**: HTTP 201 Created on step 4; JWT returned with `role: "candidate"`; user successfully created in `users` table; profile retrieved with status 200.

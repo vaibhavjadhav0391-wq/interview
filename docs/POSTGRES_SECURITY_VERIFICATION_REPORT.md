@@ -1,4 +1,4 @@
-# PREPFLY: POSTGRESQL 16 NATIVE RLS & MULTI-TENANT SECURITY VERIFICATION REPORT
+# NEXTROUND: POSTGRESQL 16 NATIVE RLS & MULTI-TENANT SECURITY VERIFICATION REPORT
 ## Empirical Disposable Database Security Audit & Penetration Tests
 
 **Date:** November 17, 2026  
@@ -12,10 +12,10 @@
 
 As required prior to any commit, push, or deployment, an isolated, disposable **PostgreSQL 16.2** database cluster was spun up to empirically validate the proposed defense-in-depth relational security architecture. 
 
-All tests were executed against real PostgreSQL Row-Level Security (RLS) engines using the non-superuser role `prepfly_app_role` configured with `NOBYPASSRLS`. The test suite subjected the database to raw SQL penetration attempts across multiple organizations (College Alpha and College Beta), institutional students, and independent candidate accounts.
+All tests were executed against real PostgreSQL Row-Level Security (RLS) engines using the non-superuser role `nextround_app_role` configured with `NOBYPASSRLS`. The test suite subjected the database to raw SQL penetration attempts across multiple organizations (College Alpha and College Beta), institutional students, and independent candidate accounts.
 
 ### Key Verification Milestones:
-1. **Engine-Level Isolation:** Raw cross-tenant `SELECT`, `INSERT`, `UPDATE`, and `DELETE` queries executed under `prepfly_app_role` were 100% blocked or returned 0 rows.
+1. **Engine-Level Isolation:** Raw cross-tenant `SELECT`, `INSERT`, `UPDATE`, and `DELETE` queries executed under `nextround_app_role` were 100% blocked or returned 0 rows.
 2. **Student Privacy Protection:** Institutional admins have zero visibility into private student resumes or personal (unaffiliated) interview practice.
 3. **Fail-Closed Default:** Queries executed without transaction session context or with unrecognized roles return 0 rows.
 4. **Connection Pool Safety:** Verified that `SET LOCAL` session variables reset cleanly upon transaction completion, preventing tenant context bleed across pooled connections.
@@ -29,11 +29,11 @@ All tests were executed against real PostgreSQL Row-Level Security (RLS) engines
 - **Engine Version:** `PostgreSQL 16.2 on x86_64-pc-mingw64, compiled by gcc.exe 12.2.0, 64-bit`.
 - **Privilege Architecture:**
   ```sql
-  CREATE ROLE prepfly_app_role WITH LOGIN PASSWORD 'test_secure_app_pass' NOBYPASSRLS NOSUPERUSER NOREPLICATION;
-  GRANT USAGE ON SCHEMA public TO prepfly_app_role;
-  GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO prepfly_app_role;
-  REVOKE ALL ON public.users FROM prepfly_app_role;
-  REVOKE ALL ON public.audit_logs FROM prepfly_app_role;
+  CREATE ROLE nextround_app_role WITH LOGIN PASSWORD 'test_secure_app_pass' NOBYPASSRLS NOSUPERUSER NOREPLICATION;
+  GRANT USAGE ON SCHEMA public TO nextround_app_role;
+  GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO nextround_app_role;
+  REVOKE ALL ON public.users FROM nextround_app_role;
+  REVOKE ALL ON public.audit_logs FROM nextround_app_role;
   ```
 - **Context Extraction Functions (Public Schema):**
   - `current_app_user_id()`: Returns `NULLIF(current_setting('app.current_user_id', true), '')`
@@ -44,7 +44,7 @@ All tests were executed against real PostgreSQL Row-Level Security (RLS) engines
 
 ## 3. Penetration Test Results Matrix
 
-The verification suite (`f_backend/tests/verify_postgres_rls_security.py`) executed 12 automated penetration test scenarios under `prepfly_app_role`:
+The verification suite (`f_backend/tests/verify_postgres_rls_security.py`) executed 12 automated penetration test scenarios under `nextround_app_role`:
 
 | Test ID | Security Control Tested | Attack / Operation Attempted | Expected Engine Response | Actual Result | Status |
 |---|---|---|---|---|:---:|
@@ -56,7 +56,7 @@ The verification suite (`f_backend/tests/verify_postgres_rls_security.py`) execu
 | **PG-SEC-06** | Student Resume Privacy | Admin Alpha queries `SELECT * FROM parsed_resumes` | 0 rows returned (Zero policy for admins) | 0 rows returned | **PASS** |
 | **PG-SEC-07** | Candidate Resume Ownership | Candidate Alice queries `SELECT * FROM parsed_resumes` | Alice sees her own resume; Bob's and Charlie's invisible | Exactly 1 row (`res_a1`) returned | **PASS** |
 | **PG-SEC-08** | Independent Student Session Privacy | Admin Alpha queries `SELECT * FROM sessions` | Only Org Alpha sessions returned; unaffiliated sessions invisible | `sess_charlie_indep` invisible; 1 Org Alpha row returned | **PASS** |
-| **PG-SEC-09** | Sensitive Table Access Control | `prepfly_app_role` queries `SELECT * FROM users` | Direct table access denied | Blocked: `PERMISSION_DENIED_AS_EXPECTED` | **PASS** |
+| **PG-SEC-09** | Sensitive Table Access Control | `nextround_app_role` queries `SELECT * FROM users` | Direct table access denied | Blocked: `PERMISSION_DENIED_AS_EXPECTED` | **PASS** |
 | **PG-SEC-10** | Missing Context Fail-Closed | Unauthenticated query executed without `SET LOCAL` | 0 rows returned | 0 rows returned (Fail-closed) | **PASS** |
 | **PG-SEC-11** | Unrecognized Role Fail-Closed | Query executed with `app.current_user_role = 'hacker_role'` | 0 rows returned | 0 rows returned (Fail-closed) | **PASS** |
 | **PG-SEC-12** | Connection Pool Hygiene | Request 1 sets `org_alpha`; Request 2 reuses connection without `SET LOCAL` | Request 2 sees `NULL` org and 0 rows | Post-commit org: `None`; 0 rows leaked | **PASS** |
@@ -73,7 +73,7 @@ The verification suite (`f_backend/tests/verify_postgres_rls_security.py`) execu
       Server running at: postgresql://postgres:@127.0.0.1:58936/postgres
       Engine Version: PostgreSQL 16.2 on x86_64-pc-mingw64, compiled by gcc.exe (x86_64-posix-seh-rev2, Built by MinGW-W64 project) 12.2.0, 64-bit
 
-[2/7] Creating prepfly_app_role (NOBYPASSRLS) and Context Functions...
+[2/7] Creating nextround_app_role (NOBYPASSRLS) and Context Functions...
 
 [3/7] Creating schema tables with RLS enabled...
 
@@ -81,7 +81,7 @@ The verification suite (`f_backend/tests/verify_postgres_rls_security.py`) execu
 
 [5/7] Seeding Test Fixtures (College A, College B, Independent Candidate)...
 
-[6/7] Executing Attack Vectors & RLS Verification as prepfly_app_role...
+[6/7] Executing Attack Vectors & RLS Verification as nextround_app_role...
   [PASS] Cross-Tenant Student Listing: Admin Alpha sees 1 row(s): ['std_a1']. Zero Org Beta rows visible.
   [PASS] Raw Cross-Tenant SELECT org_beta: Admin Alpha queried org_beta explicitly. RLS returned 0 rows.
   [PASS] Raw Cross-Tenant INSERT into org_beta: Admin Alpha insertion into Org Beta was rejected: INSUFFICIENT_PRIVILEGE
@@ -132,14 +132,14 @@ A comprehensive static analysis was conducted on all database interactions invol
 
 ## 6. Audit of Service-Role Operations
 
-Service-role (`SUPABASE_SERVICE_ROLE_KEY`) operations in PrepFly are strictly confined to administrative and infrastructure boundaries:
+Service-role (`SUPABASE_SERVICE_ROLE_KEY`) operations in NextRound are strictly confined to administrative and infrastructure boundaries:
 
 1. **System Initialization (`_init_db`)**: Bootstrapping core schema and initial super admin account if non-existent.
 2. **Authentication Subsystem (`/login`, `/signup`, `/verify-otp`)**: Direct access to `users` and `otps` tables to authenticate credentials and issue signed JWT tokens.
 3. **Super Admin Platform Oversight**: Aggregated metrics calculation across colleges in `services/metrics_service.py`. Every administrative modification emits an immutable record to `audit_logs` via `record_audit_log(actor_id, actor_email, action, target_type, target_id)`.
 4. **Payment Webhook Processing**: Razorpay signature verification and subscription state transitions.
 
-Under the target architecture, standard user requests are executed through `prepfly_app_role`, reserving `service_role` exclusively for these audited internal tasks.
+Under the target architecture, standard user requests are executed through `nextround_app_role`, reserving `service_role` exclusively for these audited internal tasks.
 
 ---
 
@@ -157,7 +157,7 @@ Failures:             0
 Errors:               0
 Total Time Taken:     168.33 seconds
 ===========================================================================
->>> ALL PREPFLY UNIT & INTEGRATION TESTS PASSED WITH 100% SUCCESS! <<<
+>>> ALL NEXTROUND UNIT & INTEGRATION TESTS PASSED WITH 100% SUCCESS! <<<
 ```
 
 ---
@@ -174,7 +174,7 @@ While the defense-in-depth architecture has been mathematically and empirically 
    - Resumes and problem sheets stored in `f_backend/uploads/` reside on the operating system filesystem, outside PostgreSQL RLS.
    - Application-level filename sanitization (`secure_filename`) and JWT ownership validation (`user_id == current_user["sub"]`) must remain mandatory.
 3. **Live Supabase Transition Window**:
-   - Enabling RLS on live Supabase without creating `prepfly_app_role` first would break all queries if using the `anon` key.
+   - Enabling RLS on live Supabase without creating `nextround_app_role` first would break all queries if using the `anon` key.
    - Migration 017 must strictly follow the 6-stage phased rollout defined in `docs/SUPABASE_MIGRATION_PLAN.md` (Stage 1: Role Creation -> Stage 2: Helper Functions -> Stage 3: Tenant Tables -> Stage 4: Individual Tables -> Stage 5: Dual Tables -> Stage 6: Connection Pool Switch).
 4. **Local Development SQLite Fallback**:
    - For local developer machines lacking PostgreSQL, `f_backend/local_supabase.py` provides SQLite mocking. Multi-tenancy on SQLite relies on the application-tier `TenantContext` enforcement (`services/tenancy.py`), as SQLite lacks native Row-Level Security policies.

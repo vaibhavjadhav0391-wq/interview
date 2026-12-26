@@ -65,7 +65,7 @@ class TestAuthIsolationSecurity(unittest.TestCase):
 
         self.token_super_admin = jwt.encode({
             "sub": "sa_super_user_01",
-            "email": "superadmin@prepfly.io",
+            "email": "superadmin@nextround.io",
             "role": "SUPER_ADMIN",
             "exp": datetime.utcnow() + timedelta(days=1)
         }, self.secret, algorithm="HS256")

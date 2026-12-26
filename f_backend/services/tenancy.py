@@ -1,5 +1,5 @@
 """
-PrepFly Tenancy Enforcement Service
+NextRound Tenancy Enforcement Service
 Provides server-derived tenant isolation, TenantContext management,
 and safe multi-tenant scoping primitives.
 """
@@ -12,7 +12,7 @@ import re
 
 import logging
 
-logger = logging.getLogger("prepfly.tenancy")
+logger = logging.getLogger("nextround.tenancy")
 
 @dataclass(frozen=True)
 class TenantContext:

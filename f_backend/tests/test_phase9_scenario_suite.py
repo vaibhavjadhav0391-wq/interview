@@ -1,5 +1,5 @@
 """
-Phase 9: Comprehensive Scenario Test Suite & Acceptance for PrepFly Adaptive AI Interview Mentor.
+Phase 9: Comprehensive Scenario Test Suite & Acceptance for NextRound Adaptive AI Interview Mentor.
 Tests 8 distinct candidate profiles (A through H) asserting exact pedagogical adaptation:
 1. Profiles A and B produce radically different roadmaps (Jaccard distance > threshold).
 2. Profile A (Strong Python ML) receives ZERO basic Python lessons.

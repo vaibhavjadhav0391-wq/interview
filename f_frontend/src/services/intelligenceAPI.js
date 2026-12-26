@@ -1,5 +1,5 @@
 /**
- * PrepFly Intelligence API Client
+ * NextRound Intelligence API Client
  * Centralized client for Candidate Profiling, Skill Taxonomy, Diagnostic Assessments,
  * Personalized Roadmaps, Spaced Revision, and Continuous Progress Analytics.
  */

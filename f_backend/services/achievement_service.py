@@ -1,5 +1,5 @@
 """
-PrepFly Server-Validated Achievements and Milestones Engine
+NextRound Server-Validated Achievements and Milestones Engine
 Evaluates milestone conditions idempotently upon preparation events, guarantees zero duplicate
 rewards, enforces transactional unlocking, and computes candidate progress across all definitions.
 """

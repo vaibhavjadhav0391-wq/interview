@@ -30,7 +30,7 @@ from runner import runner, CodeRunner, _safe_write_source
 class TestScratchDirectorySecurity(unittest.TestCase):
     def setUp(self):
         self.runner = CodeRunner()
-        self.test_dir = tempfile.mkdtemp(prefix="prepfly_scratch_test_")
+        self.test_dir = tempfile.mkdtemp(prefix="nextround_scratch_test_")
 
     def tearDown(self):
         if os.path.exists(self.test_dir):
@@ -122,7 +122,7 @@ class TestScratchDirectorySecurity(unittest.TestCase):
         with open(secret_file, "w") as f:
             f.write("top-secret")
 
-        symlink_dir = os.path.join(self.test_dir, "prepfly_sandbox_symlink")
+        symlink_dir = os.path.join(self.test_dir, "nextround_sandbox_symlink")
         if hasattr(os, "symlink"):
             try:
                 os.symlink(real_target, symlink_dir)
@@ -141,7 +141,7 @@ class TestScratchDirectorySecurity(unittest.TestCase):
             self.assertEqual(len(dirs), len(set(dirs)), "Collision detected in scratch directory generation!")
             for d in dirs:
                 self.assertTrue(os.path.isdir(d))
-                self.assertIn("prepfly_sandbox_", os.path.basename(d))
+                self.assertIn("nextround_sandbox_", os.path.basename(d))
         finally:
             for d in dirs:
                 self.runner._safe_cleanup_scratch(d)

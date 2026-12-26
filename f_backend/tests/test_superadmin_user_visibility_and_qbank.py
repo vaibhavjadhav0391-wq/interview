@@ -1,5 +1,5 @@
 """
-PrepFly Super Admin User Visibility & Question Bank Regression Test Suite.
+NextRound Super Admin User Visibility & Question Bank Regression Test Suite.
 Validates:
 1. Candidate roster includes B2C learners (organization_id IS NULL) mapped to "Direct / B2C Learner".
 2. Case-insensitive role filtering excludes admins and includes all candidate roles.

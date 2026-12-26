@@ -1,5 +1,5 @@
 """
-Unit & Integration Tests for PrepFly Per-User API Usage Tracking & Spending Limits.
+Unit & Integration Tests for NextRound Per-User API Usage Tracking & Spending Limits.
 """
 
 import json

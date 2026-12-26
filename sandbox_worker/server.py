@@ -1,5 +1,5 @@
 """
-HTTP API Service for the PrepFly Isolated Sandbox Worker.
+HTTP API Service for the NextRound Isolated Sandbox Worker.
 Provides secure /execute, /health, /metrics, and /audit/recent endpoints with
 HMAC authentication, per-user/per-IP quotas, queue dispatch, and audit logging.
 """
@@ -40,12 +40,12 @@ def validate_sandbox_startup():
                 f"Must be 'container' or 'microvm'."
             )
         secret = getattr(config, "SECRET", "") or os.getenv("ISOLATED_SANDBOX_SECRET", "")
-        if not secret or secret == "prepfly-sandbox-dev-secret-32-chars-long-minimum" or len(secret) < 32:
+        if not secret or secret == "nextround-sandbox-dev-secret-32-chars-long-minimum" or len(secret) < 32:
             raise RuntimeError(
                 "Production security violation: ISOLATED_SANDBOX_SECRET must be configured with a strong, "
                 "unique secret (minimum 32 characters) in production mode."
             )
-        print(f"[PREPFLY SANDBOX WORKER] Production startup verified with strong isolation: '{active_mode}'")
+        print(f"[NEXTROUND SANDBOX WORKER] Production startup verified with strong isolation: '{active_mode}'")
 
 
 validate_sandbox_startup()
@@ -58,7 +58,7 @@ def _verify_auth(req) -> bool:
         or os.getenv("FLASK_ENV", "").lower() == "production"
         or getattr(config, "ENVIRONMENT", "").lower() == "production"
     )
-    if is_prod and (not config.SECRET or config.SECRET == "prepfly-sandbox-dev-secret-32-chars-long-minimum"):
+    if is_prod and (not config.SECRET or config.SECRET == "nextround-sandbox-dev-secret-32-chars-long-minimum"):
         return False
     if not config.SECRET:
         # If no secret configured in dev mode, allow execution with notice
@@ -83,7 +83,7 @@ def health_check():
 
     return jsonify({
         "status": "healthy",
-        "service": "prepfly-sandbox-worker",
+        "service": "nextround-sandbox-worker",
         "isolation_mode": runner.get_isolation_mode(),
         "active_jobs": queue_manager.active_jobs_count,
         "total_processed": queue_manager.total_processed,
@@ -252,5 +252,5 @@ def execute_code():
 
 
 if __name__ == "__main__":
-    print(f"[PREPFLY SANDBOX WORKER] Starting on {config.HOST}:{config.PORT}")
+    print(f"[NEXTROUND SANDBOX WORKER] Starting on {config.HOST}:{config.PORT}")
     app.run(host=config.HOST, port=config.PORT, debug=False, threaded=True)

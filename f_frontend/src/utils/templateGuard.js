@@ -1,5 +1,5 @@
 /**
- * PrepFly Runtime Template Guard
+ * NextRound Runtime Template Guard
  * Golden Rule 5: No unresolved template variables in UI.
  * Any string containing None, null, undefined, {{, or NaN shown to a user is a bug.
  * Add a runtime guard that blocks rendering and logs an error.

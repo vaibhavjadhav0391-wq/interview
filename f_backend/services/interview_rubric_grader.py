@@ -746,7 +746,7 @@ def evaluate_turns_parallel(
         return []
     cap = max(1, int(max_concurrency))
     if sys.platform == "win32":
-        with concurrent.futures.ThreadPoolExecutor(max_workers=cap, thread_name_prefix="prepfly-eval") as pool:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=cap, thread_name_prefix="nextround-eval") as pool:
             futs = [
                 pool.submit(
                     grade_and_persist_turn,

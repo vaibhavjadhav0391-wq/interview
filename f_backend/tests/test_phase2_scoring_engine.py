@@ -1,5 +1,5 @@
 """
-PREPFLY PHASE 2 TEST SUITE: SCORING ENGINE & READINESS
+NEXTROUND PHASE 2 TEST SUITE: SCORING ENGINE & READINESS
 ======================================================
 Validates all Section 5 & Section 6 deliverables:
 - Golden Rules: Code computes numbers; One source of truth; No fake mastery; Unassessed != gap.

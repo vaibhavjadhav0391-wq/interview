@@ -1,5 +1,5 @@
 """
-PrepFly Job-Specific Readiness Assessment and Gap Analysis Engine
+NextRound Job-Specific Readiness Assessment and Gap Analysis Engine
 Production-Ready Comprehensive Candidate Diagnostic and Readiness System.
 
 Fulfills all 16 specification requirements:
@@ -37,7 +37,7 @@ from services.job_intelligence_service import (
     CANONICAL_ALIASES
 )
 
-logger = logging.getLogger("prepfly.job_readiness_engine")
+logger = logging.getLogger("nextround.job_readiness_engine")
 
 # =============================================================================
 # 1. Constants and 6 Requirement Classifications

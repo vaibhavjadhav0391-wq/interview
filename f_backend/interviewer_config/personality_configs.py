@@ -1,5 +1,5 @@
 """
-Personality Configurations for PrepFly AI Interviewer ("Ava").
+Personality Configurations for NextRound AI Interviewer ("Ava").
 Governs conversational tone, warmth, directness, follow-up depth, challenge rate,
 hint policy, silence patience, and pacing, while strictly preserving objective scoring.
 """

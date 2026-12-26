@@ -1,4 +1,4 @@
-# PREPFLY: SUPABASE ROW-LEVEL SECURITY & TRUSTED TENANT ARCHITECTURE
+# NEXTROUND: SUPABASE ROW-LEVEL SECURITY & TRUSTED TENANT ARCHITECTURE
 ## Defense-in-Depth Relational Security Architecture
 
 **Date:** November 17, 2026  
@@ -18,26 +18,26 @@ Historically, web applications using Supabase initialize a single backend client
 A three-tier zero-trust security architecture:
 1. **Application Tier:** Route guards and `TenantContext` compute authoritative claims from cryptographically verified JWT tokens.
 2. **Session Context Tier:** Flask establishes trusted session variables (`SET LOCAL app.current_org_id = ...`) on every pooled transaction.
-3. **Database RLS Tier:** A dedicated restricted database role (`prepfly_app_role`) without `BYPASSRLS` executes normal queries, enforced strictly by PostgreSQL Row-Level Security.
+3. **Database RLS Tier:** A dedicated restricted database role (`nextround_app_role`) without `BYPASSRLS` executes normal queries, enforced strictly by PostgreSQL Row-Level Security.
 
 ---
 
-## 2. Restricted Database Role Design (`prepfly_app_role`)
+## 2. Restricted Database Role Design (`nextround_app_role`)
 
 ```sql
 -- 1. Create a dedicated non-superuser role without BYPASSRLS
-CREATE ROLE prepfly_app_role WITH LOGIN PASSWORD 'secure_app_password';
+CREATE ROLE nextround_app_role WITH LOGIN PASSWORD 'secure_app_password';
 
 -- 2. Strictly deny superuser, replication, and RLS bypass privileges
-ALTER ROLE prepfly_app_role NOBYPASSRLS NOSUPERUSER NOREPLICATION;
+ALTER ROLE nextround_app_role NOBYPASSRLS NOSUPERUSER NOREPLICATION;
 
 -- 3. Grant schema usage and standard DML permissions only
-GRANT USAGE ON SCHEMA public TO prepfly_app_role;
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO prepfly_app_role;
-GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO prepfly_app_role;
+GRANT USAGE ON SCHEMA public TO nextround_app_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO nextround_app_role;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO nextround_app_role;
 
 -- 4. Revoke DDL and destructive permissions
-REVOKE CREATE ON SCHEMA public FROM prepfly_app_role;
+REVOKE CREATE ON SCHEMA public FROM nextround_app_role;
 REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon;
 REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM anon;
 ```
@@ -46,7 +46,7 @@ REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM anon;
 
 ## 3. Trusted Identity & Session Context Bridge
 
-Because PrepFly uses self-signed HS256 JWT tokens rather than frontend GoTrue auth, PostgreSQL needs to receive the authenticated user's claims securely on each query transaction.
+Because NextRound uses self-signed HS256 JWT tokens rather than frontend GoTrue auth, PostgreSQL needs to receive the authenticated user's claims securely on each query transaction.
 
 ### 3.1 SQL Helper Functions in `public`
 ```sql
@@ -67,7 +67,7 @@ $$ LANGUAGE sql STABLE;
 ```
 
 ### 3.2 Flask Database Connection Adapter
-When executing queries for a user request under `prepfly_app_role`, Flask sets session variables scoped to the local transaction:
+When executing queries for a user request under `nextround_app_role`, Flask sets session variables scoped to the local transaction:
 ```python
 def execute_tenant_transaction(db_conn, tenant_context, sql_query, params):
     """
@@ -99,7 +99,7 @@ ALTER TABLE public.org_memberships FORCE ROW LEVEL SECURITY;
 
 -- Org Admin Policy: Can view and manage records strictly within their own organization
 CREATE POLICY "org_admin_tenant_isolation" ON public.org_memberships
-    FOR ALL TO prepfly_app_role
+    FOR ALL TO nextround_app_role
     USING (
         current_app_user_role() IN ('admin', 'org_admin')
         AND organization_id = current_app_org_id()
@@ -111,7 +111,7 @@ CREATE POLICY "org_admin_tenant_isolation" ON public.org_memberships
 
 -- Student Policy: Can view their own membership only
 CREATE POLICY "student_own_membership" ON public.org_memberships
-    FOR SELECT TO prepfly_app_role
+    FOR SELECT TO nextround_app_role
     USING (
         current_app_user_role() = 'candidate'
         AND user_id = current_app_user_id()
@@ -127,7 +127,7 @@ ALTER TABLE public.parsed_resumes FORCE ROW LEVEL SECURITY;
 
 -- Absolute Individual Privacy: ONLY the student owner can read or write their resume
 CREATE POLICY "candidate_exclusive_resume_access" ON public.parsed_resumes
-    FOR ALL TO prepfly_app_role
+    FOR ALL TO nextround_app_role
     USING (
         current_app_user_role() = 'candidate'
         AND user_id = current_app_user_id()
@@ -150,7 +150,7 @@ ALTER TABLE public.sessions FORCE ROW LEVEL SECURITY;
 
 -- 1. Candidate always has access to all their own sessions (private and institutional)
 CREATE POLICY "candidate_all_own_sessions" ON public.sessions
-    FOR ALL TO prepfly_app_role
+    FOR ALL TO nextround_app_role
     USING (
         current_app_user_role() = 'candidate'
         AND user_id = current_app_user_id()
@@ -162,7 +162,7 @@ CREATE POLICY "candidate_all_own_sessions" ON public.sessions
 
 -- 2. College Admin can access sessions ONLY if explicitly linked to their institution
 CREATE POLICY "org_admin_assigned_sessions_only" ON public.sessions
-    FOR SELECT TO prepfly_app_role
+    FOR SELECT TO nextround_app_role
     USING (
         current_app_user_role() IN ('admin', 'org_admin')
         AND organization_id IS NOT NULL
@@ -182,7 +182,7 @@ ALTER TABLE public.users FORCE ROW LEVEL SECURITY;
 
 -- Explicitly revoke all client and app-role permissions
 REVOKE ALL ON public.users FROM anon;
-REVOKE ALL ON public.users FROM prepfly_app_role;
+REVOKE ALL ON public.users FROM nextround_app_role;
 
 -- Only service_role (used by audited internal backend authentication functions) can read/write
 CREATE POLICY "service_role_auth_only" ON public.users
@@ -213,7 +213,7 @@ Consider two institutions:
 - College B (`org_id = 'org_horizon'`)
 - Independent Candidate Priya (`user_id = 'cand_priya'`, `org_id = NULL`)
 
-### Query Executed by College A Admin under `prepfly_app_role`:
+### Query Executed by College A Admin under `nextround_app_role`:
 ```sql
 BEGIN;
 SET LOCAL app.current_user_id = 'admin_aditya';

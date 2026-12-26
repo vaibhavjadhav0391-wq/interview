@@ -1,5 +1,5 @@
 """
-PrepFly Career Intelligence REST API Blueprint
+NextRound Career Intelligence REST API Blueprint
 Exposes endpoints for:
 1. Improvement Tracking & Performance Snapshots
 2. Personalized Preparation Roadmaps (Recommendation & Scheduling)

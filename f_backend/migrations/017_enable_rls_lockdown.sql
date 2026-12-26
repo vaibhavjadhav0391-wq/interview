@@ -1,5 +1,5 @@
 -- ============================================================================
--- PREPFLY: COMPREHENSIVE ROW LEVEL SECURITY (RLS) LOCKDOWN MIGRATION
+-- NEXTROUND: COMPREHENSIVE ROW LEVEL SECURITY (RLS) LOCKDOWN MIGRATION
 -- Migration: 017_enable_rls_lockdown.sql
 -- Description: Enables RLS across all public tables, revokes all privileges
 --              from anon and authenticated roles, and locks default privileges

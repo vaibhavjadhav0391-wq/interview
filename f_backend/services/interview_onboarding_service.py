@@ -1,5 +1,5 @@
 """
-Interview Onboarding Service for PrepFly Adaptive AI Interview Mentor.
+Interview Onboarding Service for NextRound Adaptive AI Interview Mentor.
 Orchestrates conversational onboarding one question at a time, skipping pre-known
 profile/resume/job fields, clearly separating candidate actual experience from job-required
 experience, and persisting active goals to interview_goals.

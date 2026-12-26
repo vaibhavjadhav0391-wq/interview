@@ -1,5 +1,5 @@
 """
-PREPFLY END-TO-END RELEASE VERIFICATION TEST SUITE
+NEXTROUND END-TO-END RELEASE VERIFICATION TEST SUITE
 =================================================
 Automated verification suite executing the 12 core release test cases
 mandated for the production release readiness review.
@@ -71,7 +71,7 @@ class TestE2EReleaseVerification(unittest.TestCase):
 
     def setUp(self):
         self.unique_id = uuid.uuid4().hex[:8]
-        self.test_email = f"release_candidate_{self.unique_id}@prepfly.test"
+        self.test_email = f"release_candidate_{self.unique_id}@nextround.test"
         self.test_password = "SecureCandidatePass2026!"
         self.test_name = f"Aarav Patel {self.unique_id}"
         self.user_id = None

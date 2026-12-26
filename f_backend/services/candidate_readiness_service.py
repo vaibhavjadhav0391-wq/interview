@@ -1,5 +1,5 @@
 """
-PrepFly Candidate Readiness Service (Dimension A)
+NextRound Candidate Readiness Service (Dimension A)
 Aggregates, analyzes, and contextualizes candidate evidence across:
 1. Canonical technical skills and confidence levels.
 2. Coding platform submissions (Judge0 / practice problem outcomes).
@@ -17,7 +17,7 @@ from local_supabase import get_supabase_client
 from services.skill_taxonomy_service import SkillTaxonomyService, SKILL_CATALOG
 from services.skill_profiling_service import SkillProfilingService
 
-logger = logging.getLogger("prepfly.readiness")
+logger = logging.getLogger("nextround.readiness")
 
 
 class CandidateReadinessService:

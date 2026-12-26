@@ -1,8 +1,8 @@
 import React from "react";
-import { usePrepFlyTheme } from "./ThemeContext";
+import { useNextRoundTheme } from "./ThemeContext";
 import heroMountainImg from "../../assets/hero-mountain.jpg";
 
-export function PrepFlyMark({ size = 34 }) {
+export function NextRoundMark({ size = 34 }) {
   return (
     <img
       src="/nextround-icon.svg"
@@ -251,7 +251,7 @@ export function CosmicHero({
   onCtaClick = null,
   children,
 }) {
-  const { isSunrise } = usePrepFlyTheme();
+  const { isSunrise } = useNextRoundTheme();
 
   if (isSunrise) {
     const eyebrow = (sunriseBadge || badge || "YOUR CAREER PREP COMPANION").toUpperCase();

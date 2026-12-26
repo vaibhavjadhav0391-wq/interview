@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { getSupportUnreadCount } from '../../services/supportAPI';
-import { usePrepFlyTheme } from '../ui/ThemeContext';
+import { useNextRoundTheme } from '../ui/ThemeContext';
 
 export default function Sidebar({ activeTab, setActiveTab, isCollapsed, setIsCollapsed, organization = {}, isExpired = false }) {
-  const { isSunrise } = usePrepFlyTheme();
+  const { isSunrise } = useNextRoundTheme();
   const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {

@@ -22,7 +22,7 @@ class SQLiteSupabaseMock:
     def __init__(self, db_path="local_db.sqlite"):
         if db_path in (":memory:", "file::memory:?cache=shared"):
             self.db_path = ":memory:"
-            self._anchor_conn = sqlite3.connect("file:memdb_prepfly?mode=memory&cache=shared", uri=True, timeout=60, check_same_thread=False)
+            self._anchor_conn = sqlite3.connect("file:memdb_nextround?mode=memory&cache=shared", uri=True, timeout=60, check_same_thread=False)
             self._anchor_conn.row_factory = sqlite3.Row
             try:
                 self._anchor_conn.execute("PRAGMA busy_timeout = 60000")
@@ -30,7 +30,7 @@ class SQLiteSupabaseMock:
                 pass
         else:
             if (os.getenv("RENDER") or (os.path.isdir("/tmp") and os.name != "nt")) and db_path == "local_db.sqlite":
-                self.db_path = "/tmp/prepfly_local.sqlite"
+                self.db_path = "/tmp/nextround_local.sqlite"
             else:
                 dir_path = os.path.dirname(os.path.abspath(__file__))
                 self.db_path = os.path.join(dir_path, db_path) if not os.path.isabs(db_path) else db_path
@@ -41,7 +41,7 @@ class SQLiteSupabaseMock:
 
     def _get_conn(self):
         if self.db_path == ":memory:":
-            conn = sqlite3.connect("file:memdb_prepfly?mode=memory&cache=shared", uri=True, timeout=60, check_same_thread=False)
+            conn = sqlite3.connect("file:memdb_nextround?mode=memory&cache=shared", uri=True, timeout=60, check_same_thread=False)
             conn.row_factory = sqlite3.Row
             try:
                 conn.execute("PRAGMA busy_timeout = 60000")
@@ -55,8 +55,8 @@ class SQLiteSupabaseMock:
             return conn
         except Exception:
             if not self._anchor_conn:
-                self._anchor_conn = sqlite3.connect("file:memdb_prepfly?mode=memory&cache=shared", uri=True, timeout=60, check_same_thread=False)
-            conn = sqlite3.connect("file:memdb_prepfly?mode=memory&cache=shared", uri=True, timeout=60, check_same_thread=False)
+                self._anchor_conn = sqlite3.connect("file:memdb_nextround?mode=memory&cache=shared", uri=True, timeout=60, check_same_thread=False)
+            conn = sqlite3.connect("file:memdb_nextround?mode=memory&cache=shared", uri=True, timeout=60, check_same_thread=False)
             conn.row_factory = sqlite3.Row
             return conn
 
@@ -70,7 +70,7 @@ class SQLiteSupabaseMock:
         except sqlite3.OperationalError:
             self.db_path = ":memory:"
             if not self._anchor_conn:
-                self._anchor_conn = sqlite3.connect("file:memdb_prepfly?mode=memory&cache=shared", uri=True, timeout=60, check_same_thread=False)
+                self._anchor_conn = sqlite3.connect("file:memdb_nextround?mode=memory&cache=shared", uri=True, timeout=60, check_same_thread=False)
                 self._anchor_conn.row_factory = sqlite3.Row
             conn = self._get_conn()
             cursor = conn.cursor()

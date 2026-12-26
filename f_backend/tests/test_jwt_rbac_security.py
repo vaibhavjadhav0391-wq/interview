@@ -76,7 +76,7 @@ class TestJWTRBACSecurity(unittest.TestCase):
         # Super Admin Token
         self.token_super_admin = jwt.encode({
             "sub": f"super_{uuid.uuid4().hex[:6]}",
-            "email": "superadmin@prepfly.io",
+            "email": "superadmin@nextround.io",
             "role": "SUPER_ADMIN",
             "exp": datetime.utcnow() + timedelta(days=7)
         }, self.secret, algorithm="HS256")

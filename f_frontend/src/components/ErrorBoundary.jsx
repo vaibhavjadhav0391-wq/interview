@@ -17,8 +17,8 @@ export default class ErrorBoundary extends React.Component {
   handleReset = () => {
     try {
       sessionStorage.removeItem('active_tab');
-      localStorage.removeItem('prepfly_avatab_session');
-      sessionStorage.removeItem('prepfly_avatab_session');
+      localStorage.removeItem('nextround_avatab_session');
+      sessionStorage.removeItem('nextround_avatab_session');
     } catch (_) {}
     this.setState({ hasError: false, error: null });
     if (this.props.onReset) {

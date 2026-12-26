@@ -1,5 +1,5 @@
 """
-Malicious Code Attack Battery for PrepFly Sandbox Worker.
+Malicious Code Attack Battery for NextRound Sandbox Worker.
 Validates defenses against infinite loops, fork bombs, memory bombs,
 filesystem escapes, secret exfiltration, socket connections, reflection exploits,
 and disposable directory cleanup.
@@ -174,11 +174,11 @@ print("clean run")
         self.assertIn("results", res)
         self.assertEqual(res["results"][0]["status"], "success")
 
-        # Verify no orphan prepfly_sandbox_* dirs remain in temp directory
+        # Verify no orphan nextround_sandbox_* dirs remain in temp directory
         import tempfile
         temp_dir = getattr(config, "SCRATCH_BASE_DIR", None) or tempfile.gettempdir()
         # All temp dirs created by this run should have been purged by finally: block
-        active_sandboxes = glob.glob(os.path.join(temp_dir, "prepfly_sandbox_*"))
+        active_sandboxes = glob.glob(os.path.join(temp_dir, "nextround_sandbox_*"))
         self.assertEqual(len(active_sandboxes), 0)
 
     def test_10_unrestricted_network_and_privilege_modules_flagged(self):

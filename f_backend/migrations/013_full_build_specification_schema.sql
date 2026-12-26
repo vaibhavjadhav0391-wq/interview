@@ -1,5 +1,5 @@
 -- ============================================================================
--- Migration 013: PrepFly Master Specification Schema Alignment (Section 10)
+-- Migration 013: NextRound Master Specification Schema Alignment (Section 10)
 -- Idempotent creation of target_profiles, availability, blackout_dates,
 -- pillars, skills, subskills, questions, assessment_sessions, answers,
 -- evidence, skill_snapshots, readiness_snapshots, plans, plan_days,

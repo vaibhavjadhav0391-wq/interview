@@ -30,7 +30,7 @@ class TestSandboxWorkerAPI(unittest.TestCase):
         self.assertEqual(res.status_code, 200)
         data = res.get_json()
         self.assertEqual(data.get("status"), "healthy")
-        self.assertEqual(data.get("service"), "prepfly-sandbox-worker")
+        self.assertEqual(data.get("service"), "nextround-sandbox-worker")
         self.assertIn("toolchains", data)
         self.assertIn("limits", data)
         self.assertIn("quotas", data)
@@ -101,7 +101,7 @@ class TestSandboxWorkerAPI(unittest.TestCase):
             "problem_id": "echo-test",
             "user_id": "user-test-123",
             "test_cases": [
-                {"input": "PrepFly", "expected_output": "Echo: PrepFly", "is_hidden": False},
+                {"input": "NextRound", "expected_output": "Echo: NextRound", "is_hidden": False},
                 {"input": "Security", "expected_output": "Echo: Security", "is_hidden": True}
             ]
         }
@@ -115,7 +115,7 @@ class TestSandboxWorkerAPI(unittest.TestCase):
         tc1 = data["results"][0]
         self.assertEqual(tc1["status"], "success")
         self.assertTrue(tc1["passed"])
-        self.assertEqual(tc1["output"], "Echo: PrepFly")
+        self.assertEqual(tc1["output"], "Echo: NextRound")
         self.assertFalse(tc1["is_hidden"])
 
         # Test case 2 (Hidden)

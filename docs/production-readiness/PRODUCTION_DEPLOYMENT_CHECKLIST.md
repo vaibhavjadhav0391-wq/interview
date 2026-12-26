@@ -1,6 +1,6 @@
-# 🚀 PrepFly Production Deployment Checklist (`PRODUCTION_DEPLOYMENT_CHECKLIST.md`)
+# 🚀 NextRound Production Deployment Checklist (`PRODUCTION_DEPLOYMENT_CHECKLIST.md`)
 
-Use this comprehensive verification checklist before releasing any production build or enabling commercial customer traffic on PrepFly.
+Use this comprehensive verification checklist before releasing any production build or enabling commercial customer traffic on NextRound.
 
 ---
 
@@ -15,7 +15,7 @@ Use this comprehensive verification checklist before releasing any production bu
 - [ ] **`ISOLATED_SANDBOX_SECRET`**: Minimum 32-character shared secret matching the worker container's secret.
 - [ ] **`RAZORPAY_KEY_ID` & `RAZORPAY_KEY_SECRET`**: Production merchant live keys configured (starting with `rzp_live_`).
 - [ ] **`SMTP_PASSWORD` / `RESEND_API_KEY`**: Production transactional email credentials active for OTP dispatch.
-- [ ] **`FRONTEND_URL`**: Set strictly to `https://prepfly.vercel.app` (no wildcard `*` CORS in production).
+- [ ] **`FRONTEND_URL`**: Set strictly to `https://nextround.vercel.app` (no wildcard `*` CORS in production).
 - [ ] **`SENTRY_DSN`**: Sentry project DSN configured for real-time error tracking.
 
 ---
@@ -38,7 +38,7 @@ Use this comprehensive verification checklist before releasing any production bu
   npm run build
   ```
   *(Must exit with code 0 without type or syntax errors).*
-- [ ] **Environment Injection**: `VITE_BACKEND_URL=https://prepfly.up.railway.app` configured in Vercel project settings.
+- [ ] **Environment Injection**: `VITE_BACKEND_URL=https://nextround.up.railway.app` configured in Vercel project settings.
 - [ ] **No Hardcoded Localhost URLs**: Static grep check verifies zero instances of `http://localhost:5000` in `dist/`.
 - [ ] **HTTPS Enforced**: Automatic SSL/TLS certificates active with HTTP → HTTPS redirection on Vercel.
 - [ ] **Content Security Policy (CSP)**: Headers configured to restrict script injection and unauthorized iframe embedding.
@@ -47,7 +47,7 @@ Use this comprehensive verification checklist before releasing any production bu
 
 ## 4. Code Execution Sandbox Infrastructure
 
-- [ ] **Container Deployment**: Docker container `prepfly-sandbox-worker` running and healthy.
+- [ ] **Container Deployment**: Docker container `nextround-sandbox-worker` running and healthy.
 - [ ] **Unprivileged User**: Container process running under `UID 10001` (`sandboxuser`).
 - [ ] **Read-Only Root Filesystem**: `read_only: true` with ephemeral `tmpfs` mounts on `/tmp` and `/app/scratch`.
 - [ ] **Resource Limits Enforced**:
@@ -64,7 +64,7 @@ Use this comprehensive verification checklist before releasing any production bu
 
 - [ ] **Razorpay Live Merchant Mode**: Account activated and KYC completed.
 - [ ] **Webhook Endpoint Configured**:
-  - URL: `https://prepfly.up.railway.app/api/payment/webhook`
+  - URL: `https://nextround.up.railway.app/api/payment/webhook`
   - Active Events: `order.paid`, `payment.captured`, `payment.failed`
   - Secret: Configured and matching `RAZORPAY_KEY_SECRET`.
 - [ ] **GST & Invoice Compliance**: Generated invoices display valid sequential invoice numbering, 18% GST calculation, and official business address.
@@ -87,7 +87,7 @@ Use this comprehensive verification checklist before releasing any production bu
 - [ ] **Terms of Service Published**: Publicly accessible at `/terms` covering acceptable use and placement preparation disclaimers.
 - [ ] **Refund & Cancellation Policy**: Clearly states subscription renewal, cancellation, and refund conditions.
 - [ ] **DPDP Act (2023) Notice**: Explicit consent collected on candidate registration for resume parsing and voice analysis.
-- [ ] **Support Channel Configured**: Monitored support email (`support@prepfly.io`) active and receiving incoming queries.
+- [ ] **Support Channel Configured**: Monitored support email (`support@nextround.io`) active and receiving incoming queries.
 
 ---
 
@@ -97,11 +97,11 @@ Execute these verification commands immediately following production deployment:
 
 ```bash
 # 1. API Health Check
-curl -f https://prepfly.up.railway.app/health
+curl -f https://nextround.up.railway.app/health
 # Expected: {"status": "ok", "timestamp": "..."}
 
 # 2. Multi-Tier Cache Verification
-curl -f https://prepfly.up.railway.app/api/cache/stats
+curl -f https://nextround.up.railway.app/api/cache/stats
 # Expected: {"status": "healthy", "architecture": "Two-Tier..."}
 
 # 3. Sandbox Health Check (From host VM)

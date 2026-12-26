@@ -1,5 +1,5 @@
 """
-Diagnostic Assessment Engine for PrepFly Intelligence.
+Diagnostic Assessment Engine for NextRound Intelligence.
 Generates role-tailored diagnostic evaluations, evaluates concept coverage using rubrics,
 and records verifiable evidence into the skill profiling store.
 """

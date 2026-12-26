@@ -27,7 +27,7 @@ _RESUME_JOB_BY_HASH: Dict[tuple, str] = {}
 _RESUME_JOB_PAYLOADS: Dict[str, Dict[str, Any]] = {}
 _RESUME_JOB_SECRETS: Dict[str, str] = {}
 _RESUME_JOB_RETRY_KEYS: Dict[tuple, str] = {}
-_RESUME_JOB_EXECUTOR = concurrent.futures.ThreadPoolExecutor(max_workers=2, thread_name_prefix="prepfly-resume-job")
+_RESUME_JOB_EXECUTOR = concurrent.futures.ThreadPoolExecutor(max_workers=2, thread_name_prefix="nextround-resume-job")
 MAX_RESUME_JOBS_IN_MEM = 500
 RESUME_JOB_TTL_SECONDS = 3600.0
 
@@ -433,7 +433,7 @@ def _clean_dict_list(val: Any, allowed_keys: tuple) -> List[Dict[str, Any]]:
 
 def _validate_parsed_resume(parsed: object) -> dict:
     """
-    Validates Gemini JSON strictly against PrepFly's resume contract without fabricating missing details.
+    Validates Gemini JSON strictly against NextRound's resume contract without fabricating missing details.
     Preserves all expected keys (including certifications and achievements).
     """
     if not isinstance(parsed, dict):

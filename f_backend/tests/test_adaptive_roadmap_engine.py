@@ -42,7 +42,7 @@ from app import app
 
 
 class TestAdaptiveRoadmapEngine(unittest.TestCase):
-    """Rigorous verification of PrepFly Adaptive Roadmap Engine."""
+    """Rigorous verification of NextRound Adaptive Roadmap Engine."""
 
     def setUp(self):
         self.mock_db = SQLiteSupabaseMock()

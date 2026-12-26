@@ -1,4 +1,4 @@
-# PREPFLY: SUPABASE SECURITY AUDIT (PHASE 0)
+# NEXTROUND: SUPABASE SECURITY AUDIT (PHASE 0)
 ## Comprehensive Database Architecture, RLS, Access Controls & Security Invariants
 
 **Date:** November 17, 2026  
@@ -11,13 +11,13 @@
 
 ## 1. Executive Summary
 
-This Phase 0 security audit inspects the Supabase PostgreSQL database architecture powering PrepFly. It documents every table, column, relationship, constraint, Row-Level Security (RLS) configuration, API key usage pattern, storage state, and backup mechanism across the repository.
+This Phase 0 security audit inspects the Supabase PostgreSQL database architecture powering NextRound. It documents every table, column, relationship, constraint, Row-Level Security (RLS) configuration, API key usage pattern, storage state, and backup mechanism across the repository.
 
 ### Key Audit Findings:
 1. **Frontend Isolation (SAFE):** Zero direct frontend access to Supabase. `f_frontend` has no `@supabase/supabase-js` dependency, no `VITE_SUPABASE_ANON_KEY`, and routes 100% of user traffic through the Flask API layer.
 2. **Backend Service-Role Dominance (CRITICAL ARCHITECTURAL CONTEXT):** Flask initializes a single global Supabase client using `SUPABASE_SERVICE_ROLE_KEY`. Consequently, **all backend queries bypass PostgreSQL Row-Level Security (RLS) entirely**. Route guards and server-side tenancy enforcement (`services/tenancy.py`) currently serve as the primary defensive barrier.
 3. **Severe RLS Coverage Gap (HIGH RISK IF ANON KEY EXPOSED):** Out of 111 tables across the platform, only **28 tables have RLS enabled** in migrations. **83 tables have RLS disabled or missing entirely**, including `users` (credentials & PII), `organization`, `admin`, `parsed_resumes`, `coding_submissions`, and `audit_logs`. If the Supabase REST endpoint (`PostgREST`) is reached with an `anon` key, unmanaged tables are completely exposed.
-4. **Storage Buckets (NOT IN USE):** PrepFly currently persists files (resumes, audio/video, sheets, feedback screenshots) on the server filesystem (`f_backend/uploads`). No Supabase Storage buckets are provisioned or in active use.
+4. **Storage Buckets (NOT IN USE):** NextRound currently persists files (resumes, audio/video, sheets, feedback screenshots) on the server filesystem (`f_backend/uploads`). No Supabase Storage buckets are provisioned or in active use.
 5. **Database Functions & Triggers (CLEAN):** No dangerous un-sandboxed `SECURITY DEFINER` functions exist. Minimal triggers exist solely for `updated_at` timestamps.
 
 ---
@@ -36,7 +36,7 @@ This Phase 0 security audit inspects the Supabase PostgreSQL database architectu
 
 ## 3. Table Inventory & Row-Level Security (RLS) Status
 
-A complete inventory of all 111 tables in the PrepFly architecture, classified by domain and current RLS status in PostgreSQL migrations:
+A complete inventory of all 111 tables in the NextRound architecture, classified by domain and current RLS status in PostgreSQL migrations:
 
 ### 3.1 Authentication, Identity & Tenancy (8 Tables)
 | Table Name | Purpose | Migration | Current RLS Status | Risk Level |
@@ -155,7 +155,7 @@ The migrations currently define **30 RLS policies** across enabled tables. Repre
 
 ### 4.2 Actual Runtime Behavior & Disconnect
 1. **The Backend Bypass:** In `f_backend/app.py`, the Supabase client is initialized with `SUPABASE_SERVICE_ROLE_KEY`. Under PostgreSQL rules, the `service_role` superuser automatically **bypasses all RLS policies**.
-2. **`auth.uid()` Nullity:** Because PrepFly issues its own self-signed HS256 JWT tokens with custom claims (`sub`, `role`, `organization_id`) rather than executing Supabase GoTrue Auth on the frontend, the PostgreSQL session variable `auth.uid()` evaluates to `NULL` for any direct REST request unless mapped.
+2. **`auth.uid()` Nullity:** Because NextRound issues its own self-signed HS256 JWT tokens with custom claims (`sub`, `role`, `organization_id`) rather than executing Supabase GoTrue Auth on the frontend, the PostgreSQL session variable `auth.uid()` evaluates to `NULL` for any direct REST request unless mapped.
 3. **Defense-in-Depth Assessment:** Tenancy isolation and student privacy are currently enforced **strictly at the application tier** (`TenantContext` and `@require_org_admin` in `f_backend/services/tenancy.py`). Database-level RLS acts as a partial secondary shield for 28 tables, but leaves 83 tables completely unprotected at the database layer.
 
 ---
@@ -165,7 +165,7 @@ The migrations currently define **30 RLS policies** across enabled tables. Repre
 ```mermaid
 sequenceDiagram
     participant User as Candidate / Admin (Browser)
-    participant Flask as PrepFly Flask Backend
+    participant Flask as NextRound Flask Backend
     participant Supa as Supabase PostgreSQL
 
     Note over User,Flask: Native HS256 JWT (No Supabase tokens in Browser)

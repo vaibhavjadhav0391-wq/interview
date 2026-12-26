@@ -1,5 +1,5 @@
 """
-Comprehensive Unit Tests for PrepFly AI Mentor.
+Comprehensive Unit Tests for NextRound AI Mentor.
 Tests:
 1. Conversational Onboarding and 9-category JD breakdown.
 2. 7-Step Dedicated Learning Workspace retrieval and taxonomy fallback.
@@ -24,7 +24,7 @@ from services.candidate_profile_service import CandidateProfileService
 from services.skill_profiling_service import SkillProfilingService
 
 
-class TestPrepFlyMentor(unittest.TestCase):
+class TestNextRoundMentor(unittest.TestCase):
     def setUp(self):
         self.client = get_supabase_client()
         self.user_id = f"test_mentor_user_{uuid.uuid4().hex[:8]}"

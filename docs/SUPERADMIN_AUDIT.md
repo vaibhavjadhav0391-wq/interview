@@ -1,4 +1,4 @@
-# PREPFLY SUPER ADMIN: REAL-DATA ACCURACY & INTEGRITY AUDIT
+# NEXTROUND SUPER ADMIN: REAL-DATA ACCURACY & INTEGRITY AUDIT
 
 **Date:** 2026-11-17  
 **Branch:** `ai-inw`  
@@ -123,7 +123,7 @@ Across the 14 Super Admin pages, every single KPI, chart, and badge has been cat
 ## 4. Root-Cause Analysis: "New Users Not Visible in Admin"
 
 ### 4.1 The Bug Mechanism
-When a new student signs up directly on PrepFly (B2C organic user) or via Google OAuth:
+When a new student signs up directly on NextRound (B2C organic user) or via Google OAuth:
 1. Supabase creates the auth user in `auth.users`.
 2. A database webhook or trigger inserts a record into public `users`.
 3. For independent students, `organization_id` is `NULL`.

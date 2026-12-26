@@ -1,5 +1,5 @@
 """
-Continuous Roadmap Adaptation Engine for PrepFly Intelligence.
+Continuous Roadmap Adaptation Engine for NextRound Intelligence.
 Adapts preparation plans dynamically upon performance triggers (coding submissions,
 mock interviews, diagnostic tests, schedule changes) with non-destructive versioning.
 """

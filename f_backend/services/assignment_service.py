@@ -1,5 +1,5 @@
 """
-Assignment Service for PrepFly Adaptive AI Interview Mentor.
+Assignment Service for NextRound Adaptive AI Interview Mentor.
 Derives real-world technical assignments from (skill gap, observed misconception,
 target role, difficulty level).
 Produces concrete deliverables, dataset specifications with deterministic seeds,

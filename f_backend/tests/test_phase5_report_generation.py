@@ -43,7 +43,7 @@ class TestPhase5ReportGeneration(unittest.TestCase):
                 "sub": cls.user_id,
                 "user_id": cls.user_id,
                 "name": "Anushka Saxena",
-                "email": "anushka.p5@prepfly.io",
+                "email": "anushka.p5@nextround.io",
                 "role": "STUDENT",
             },
             cls.jwt_secret,
@@ -234,7 +234,7 @@ class TestPhase5ReportGeneration(unittest.TestCase):
             email_res = self.client.post(
                 f"/interview/{sid}/email-report",
                 headers={"Authorization": f"Bearer {self.token}"},
-                json={"email": "anushka.p5@prepfly.io"},
+                json={"email": "anushka.p5@nextround.io"},
             )
             self.assertEqual(email_res.status_code, 502)
             self.assertFalse(email_res.get_json()["ok"])

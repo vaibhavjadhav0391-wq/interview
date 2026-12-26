@@ -1,5 +1,5 @@
 """
-Configuration for the PrepFly Isolated Sandbox Worker.
+Configuration for the NextRound Isolated Sandbox Worker.
 Defines security boundaries, resource limits, and execution policies.
 """
 
@@ -18,7 +18,7 @@ class SandboxConfig:
 
     
     # Shared secret for inter-service authentication (constant-time verification)
-    SECRET: str = os.getenv("ISOLATED_SANDBOX_SECRET", "prepfly-sandbox-dev-secret-32-chars-long-minimum")
+    SECRET: str = os.getenv("ISOLATED_SANDBOX_SECRET", "nextround-sandbox-dev-secret-32-chars-long-minimum")
 
     # Resource Limits per Execution
     CPU_TIME_LIMIT_SECONDS: float = float(os.getenv("SANDBOX_CPU_LIMIT", "2.0"))
@@ -47,7 +47,7 @@ class SandboxConfig:
     
     # Isolation Backend Mode: "container", "microvm", "process", or "auto"
     ISOLATION_MODE: str = os.getenv("SANDBOX_ISOLATION_MODE", "auto")
-    CONTAINER_IMAGE: str = os.getenv("SANDBOX_CONTAINER_IMAGE", "prepfly-sandbox-runner:latest")
+    CONTAINER_IMAGE: str = os.getenv("SANDBOX_CONTAINER_IMAGE", "nextround-sandbox-runner:latest")
     CONTAINER_RUNTIME: str = os.getenv("SANDBOX_CONTAINER_RUNTIME", "runc")  # or "runsc" for gVisor
 
     # Scratch and Isolation Directory Settings (supports SANDBOX_SCRATCH_DIR and SCRATCH_BASE_DIR)

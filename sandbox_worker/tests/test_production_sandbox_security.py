@@ -42,7 +42,7 @@ os.environ.setdefault("SUPABASE_SERVICE_KEY", "test-service-key-for-unit-testing
 os.environ.setdefault("GEMINI_API_KEY", "test-gemini-key")
 os.environ.setdefault("RAZORPAY_KEY_ID", "rzp_test_dummy_id")
 os.environ.setdefault("RAZORPAY_KEY_SECRET", "test_razorpay_secret_for_testing")
-os.environ.setdefault("SMTP_EMAIL", "test@prepfly.io")
+os.environ.setdefault("SMTP_EMAIL", "test@nextround.io")
 os.environ.setdefault("SMTP_PASSWORD", "test-smtp-password")
 
 from config import config
@@ -233,9 +233,9 @@ print(f"CGROUP_MEM:{val}")
         res = runner.run_submission("python", code, test_cases, "cleanup-test")
         self.assertIn("results", res)
 
-        # Check that no prepfly_sandbox_* folders remain orphaned in system or configured scratch temp
+        # Check that no nextround_sandbox_* folders remain orphaned in system or configured scratch temp
         temp_dir = getattr(config, "SCRATCH_BASE_DIR", None) or tempfile.gettempdir()
-        orphaned = glob.glob(os.path.join(temp_dir, "prepfly_sandbox_*"))
+        orphaned = glob.glob(os.path.join(temp_dir, "nextround_sandbox_*"))
         self.assertEqual(len(orphaned), 0, f"Found orphaned sandbox directories: {orphaned}")
 
     # -------------------------------------------------------------------------
@@ -307,7 +307,7 @@ print(f"CGROUP_MEM:{val}")
             "https://10.0.1.10:5050",            # RFC1918 Class A
             "https://172.16.1.10:5050",          # RFC1918 Class B
             "https://192.168.1.10:5050",         # RFC1918 Class C
-            "https://admin:pass@sandbox.prepfly.io" # Embedded credentials in URL
+            "https://admin:pass@sandbox.nextround.io" # Embedded credentials in URL
         ]
         for url in blocked_urls:
             with self.subTest(url=url):
@@ -320,7 +320,7 @@ print(f"CGROUP_MEM:{val}")
             with patch.object(config, "ISOLATION_MODE", "container"):
                 with patch("runner.is_docker_available", return_value=True):
                     # Default dev secret must be rejected
-                    with patch.object(config, "SECRET", "prepfly-sandbox-dev-secret-32-chars-long-minimum"):
+                    with patch.object(config, "SECRET", "nextround-sandbox-dev-secret-32-chars-long-minimum"):
                         with self.assertRaises(RuntimeError) as cm:
                             validate_sandbox_startup()
                         self.assertIn("ISOLATED_SANDBOX_SECRET must be configured", str(cm.exception))
@@ -365,10 +365,10 @@ print(f"CGROUP_MEM:{val}")
         """Req 10: In production mode, _verify_auth strictly returns False if secret is missing or default."""
         from server import _verify_auth
         req_mock = MagicMock()
-        req_mock.headers = {"X-Sandbox-Secret": "prepfly-sandbox-dev-secret-32-chars-long-minimum"}
+        req_mock.headers = {"X-Sandbox-Secret": "nextround-sandbox-dev-secret-32-chars-long-minimum"}
 
         with patch.dict(os.environ, {"ENVIRONMENT": "production"}):
-            with patch.object(config, "SECRET", "prepfly-sandbox-dev-secret-32-chars-long-minimum"):
+            with patch.object(config, "SECRET", "nextround-sandbox-dev-secret-32-chars-long-minimum"):
                 self.assertFalse(_verify_auth(req_mock))
 
         # Empty secret in production must be rejected

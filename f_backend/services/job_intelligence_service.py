@@ -1,5 +1,5 @@
 """
-PrepFly Job-Specific Preparation Intelligence Service
+NextRound Job-Specific Preparation Intelligence Service
 Production-Grade Multi-Stage Job Description Understanding, Semantic Skill Mapping,
 Role-Aware Interview Blueprint Construction, and Grounded Question Generation Engine.
 
@@ -27,7 +27,7 @@ from local_supabase import get_supabase_client
 from services.skill_taxonomy_service import SkillTaxonomyService, SKILL_CATALOG, normalize_role_id
 from services.skill_profiling_service import SkillProfilingService
 
-logger = logging.getLogger("prepfly.intelligence.jobs")
+logger = logging.getLogger("nextround.intelligence.jobs")
 
 
 # =============================================================================

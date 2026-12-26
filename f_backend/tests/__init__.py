@@ -1,4 +1,4 @@
-# PrepFly Unit Test Suite Package
+# NextRound Unit Test Suite Package
 import os
 
 # Ensure safe dummy environment variables for CI / test runner imports if not provided by .env or host
@@ -8,5 +8,5 @@ os.environ.setdefault("SUPABASE_SERVICE_KEY", "test-service-key-for-unit-testing
 os.environ.setdefault("GEMINI_API_KEY", "test-gemini-key")
 os.environ.setdefault("RAZORPAY_KEY_ID", "rzp_test_dummy_id")
 os.environ.setdefault("RAZORPAY_KEY_SECRET", "test_razorpay_secret_for_testing")
-os.environ.setdefault("SMTP_EMAIL", "test@prepfly.io")
+os.environ.setdefault("SMTP_EMAIL", "test@nextround.io")
 os.environ.setdefault("SMTP_PASSWORD", "test-smtp-password")

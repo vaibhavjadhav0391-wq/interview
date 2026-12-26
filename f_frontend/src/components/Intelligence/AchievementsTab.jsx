@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { intelligenceAPI } from "../../services/intelligenceAPI";
-import { CosmicHero, NavIcon } from "../ui/PrepFlyTheme";
-import { usePrepFlyTheme } from "../ui/ThemeContext";
+import { CosmicHero, NavIcon } from "../ui/NextRoundTheme";
+import { useNextRoundTheme } from "../ui/ThemeContext";
 import journeyHikerImg from "../../assets/journey-hiker.jpg";
 import "./intelligence.css";
 
 export default function AchievementsTab({ onNavigateTab }) {
-  const { isSunrise } = usePrepFlyTheme();
+  const { isSunrise } = useNextRoundTheme();
   const [loading, setLoading] = useState(true);
   const [overview, setOverview] = useState(null);
   const [activeCategory, setActiveCategory] = useState("ALL");

@@ -84,7 +84,7 @@ class TestDataIsolationComprehensive(unittest.TestCase):
 
         cls.token_super_admin = jwt.encode({
             "sub": cls.super_admin_id,
-            "email": "superadmin@prepfly.io",
+            "email": "superadmin@nextround.io",
             "role": "SUPER_ADMIN",
             "aud": "authenticated",
             "exp": datetime.utcnow() + timedelta(days=1)

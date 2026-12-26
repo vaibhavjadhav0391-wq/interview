@@ -1,5 +1,5 @@
 """
-PREPFLY DIAGNOSTIC ENGINE (Section 4)
+NEXTROUND DIAGNOSTIC ENGINE (Section 4)
 =====================================
 Adaptive Computerized Testing and Grading Pipeline:
 - 4.1 Format: Adaptive, covers MANDATORY skills first, then PREFERRED, then SUPPORTING.
@@ -45,7 +45,7 @@ from services.onboarding_service import OnboardingService
 from utils.template_guard import sanitize_user_facing_string
 from local_supabase import get_supabase_client
 
-logger = logging.getLogger("prepfly.diagnostic_engine")
+logger = logging.getLogger("nextround.diagnostic_engine")
 
 STARTING_DIFFICULTY_BY_LEVEL = {
     "JUNIOR": "EASY",

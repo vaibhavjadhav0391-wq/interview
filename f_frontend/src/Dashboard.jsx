@@ -2,8 +2,8 @@ import { getGradeInfo } from './utils/gradingSystem';
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { fetchSubscriptionStatus } from './components/subscription/subscriptionAPI';
-import { PrepFlyMark, NavIcon, CosmicHero } from './components/ui/PrepFlyTheme';
-import { ThemeToggleButton, usePrepFlyTheme } from './components/ui/ThemeContext';
+import { NextRoundMark, NavIcon, CosmicHero } from './components/ui/NextRoundTheme';
+import { ThemeToggleButton, useNextRoundTheme } from './components/ui/ThemeContext';
 
 import DashboardTab from "./components/DashboardTab";
 import CodingTab from "./components/CodingTab";
@@ -99,7 +99,7 @@ const TAB_HERO_META = {
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const { isSunrise } = usePrepFlyTheme();
+  const { isSunrise } = useNextRoundTheme();
 
   const [activeTab, setActiveTab] = useState(() => {
     if (typeof window !== "undefined") {
@@ -161,9 +161,9 @@ export default function Dashboard() {
   const [notifications, setNotifications] = useState(() => {
     try {
       const uid = localStorage.getItem("user_id") || "";
-      const owner = localStorage.getItem("prepfly_cache_owner_id") || "";
+      const owner = localStorage.getItem("nextround_cache_owner_id") || "";
       if (!uid || owner !== uid) return [];
-      const cached = localStorage.getItem("prepfly_cached_notifications");
+      const cached = localStorage.getItem("nextround_cached_notifications");
       const parsed = cached ? JSON.parse(cached) : [];
       return Array.isArray(parsed) ? parsed : [];
     } catch {
@@ -191,9 +191,9 @@ export default function Dashboard() {
   const [history, setHistory] = useState(() => {
     try {
       const uid = localStorage.getItem("user_id") || "";
-      const owner = localStorage.getItem("prepfly_cache_owner_id") || "";
+      const owner = localStorage.getItem("nextround_cache_owner_id") || "";
       if (!uid || owner !== uid) return [];
-      const cached = localStorage.getItem("prepfly_cached_history");
+      const cached = localStorage.getItem("nextround_cached_history");
       const parsed = cached ? JSON.parse(cached) : [];
       return Array.isArray(parsed) ? parsed : [];
     } catch {
@@ -204,9 +204,9 @@ export default function Dashboard() {
   const [userStats, setUserStats] = useState(() => {
     try {
       const uid = localStorage.getItem("user_id") || "";
-      const owner = localStorage.getItem("prepfly_cache_owner_id") || "";
+      const owner = localStorage.getItem("nextround_cache_owner_id") || "";
       if (!uid || owner !== uid) return null;
-      const cached = localStorage.getItem("prepfly_cached_stats");
+      const cached = localStorage.getItem("nextround_cached_stats");
       return cached ? JSON.parse(cached) : null;
     } catch {
       return null;
@@ -244,15 +244,15 @@ export default function Dashboard() {
         if (histRes.ok) {
           const histData = await histRes.json();
           setHistory(histData || []);
-          if (targetUserId) localStorage.setItem("prepfly_cache_owner_id", String(targetUserId));
-          localStorage.setItem("prepfly_cached_history", JSON.stringify(histData || []));
+          if (targetUserId) localStorage.setItem("nextround_cache_owner_id", String(targetUserId));
+          localStorage.setItem("nextround_cached_history", JSON.stringify(histData || []));
         } else if (targetUserId) {
           const fbRes = await apiFetch(`/history/${targetUserId}`);
           if (fbRes.ok) {
             const fbData = await fbRes.json();
             setHistory(fbData || []);
-            localStorage.setItem("prepfly_cache_owner_id", String(targetUserId));
-            localStorage.setItem("prepfly_cached_history", JSON.stringify(fbData || []));
+            localStorage.setItem("nextround_cache_owner_id", String(targetUserId));
+            localStorage.setItem("nextround_cached_history", JSON.stringify(fbData || []));
           }
         }
       } catch (e) {
@@ -264,15 +264,15 @@ export default function Dashboard() {
         if (statsRes.ok) {
           const statsData = await statsRes.json();
           setUserStats(statsData);
-          if (targetUserId) localStorage.setItem("prepfly_cache_owner_id", String(targetUserId));
-          localStorage.setItem("prepfly_cached_stats", JSON.stringify(statsData || null));
+          if (targetUserId) localStorage.setItem("nextround_cache_owner_id", String(targetUserId));
+          localStorage.setItem("nextround_cached_stats", JSON.stringify(statsData || null));
         } else if (targetUserId) {
           const fbStatsRes = await apiFetch(`/user-stats/${targetUserId}`);
           if (fbStatsRes.ok) {
             const fbStatsData = await fbStatsRes.json();
             setUserStats(fbStatsData);
-            localStorage.setItem("prepfly_cache_owner_id", String(targetUserId));
-            localStorage.setItem("prepfly_cached_stats", JSON.stringify(fbStatsData || null));
+            localStorage.setItem("nextround_cache_owner_id", String(targetUserId));
+            localStorage.setItem("nextround_cached_stats", JSON.stringify(fbStatsData || null));
           }
         }
       } catch (e) {
@@ -292,7 +292,7 @@ export default function Dashboard() {
         const notifData = await notifRes.json();
         const list = Array.isArray(notifData) ? notifData : (notifData?.notifications || []);
         setNotifications(list);
-        localStorage.setItem("prepfly_cached_notifications", JSON.stringify(list));
+        localStorage.setItem("nextround_cached_notifications", JSON.stringify(list));
       }
     } catch (e) {
       console.error("Failed to fetch live notifications:", e);
@@ -578,7 +578,7 @@ export default function Dashboard() {
             style={{ cursor: "pointer" }}
             onClick={() => handleTabChange("dashboard")}
           >
-            <PrepFlyMark size={32} />
+            <NextRoundMark size={32} />
             <span className="pf-brand-text">NextRound</span>
           </div>
           {mobileMenuOpen && (

@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { adminLogin } from '../../services/adminAPI';
-import { ThemeToggleButton, usePrepFlyTheme } from '../../components/ui/ThemeContext';
+import { ThemeToggleButton, useNextRoundTheme } from '../../components/ui/ThemeContext';
 
 export default function AdminLogin() {
-  const { isSunrise } = usePrepFlyTheme();
+  const { isSunrise } = useNextRoundTheme();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);

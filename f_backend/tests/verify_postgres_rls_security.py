@@ -3,7 +3,7 @@ Disposable PostgreSQL 16 Native RLS and Tenancy Security Verification Suite.
 Demonstrates:
   1. Initialization of disposable PostgreSQL 16 cluster via pgserver
   2. Setup of Supabase-aligned schema (tables, constraints, RLS)
-  3. Creation of prepfly_app_role with NOBYPASSRLS, NOSUPERUSER, NOREPLICATION
+  3. Creation of nextround_app_role with NOBYPASSRLS, NOSUPERUSER, NOREPLICATION
   4. Real PostgreSQL Row-Level Security (RLS) enforcement across 2 organizations:
      - Org Alpha (admin_alpha, student_alpha)
      - Org Beta (admin_beta, student_beta)
@@ -57,14 +57,14 @@ def run_postgres_verification():
     pg_ver = super_cur.fetchone()[0]
     print(f"      Engine Version: {pg_ver}")
 
-    # 2. Implement prepfly_app_role and session helper functions
-    print("\n[2/7] Creating prepfly_app_role (NOBYPASSRLS) and Context Functions...")
+    # 2. Implement nextround_app_role and session helper functions
+    print("\n[2/7] Creating nextround_app_role (NOBYPASSRLS) and Context Functions...")
     super_cur.execute("""
         -- Create non-superuser restricted app role
         DO $$
         BEGIN
-            IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'prepfly_app_role') THEN
-                CREATE ROLE prepfly_app_role WITH LOGIN PASSWORD 'test_secure_app_pass' NOBYPASSRLS NOSUPERUSER NOREPLICATION;
+            IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'nextround_app_role') THEN
+                CREATE ROLE nextround_app_role WITH LOGIN PASSWORD 'test_secure_app_pass' NOBYPASSRLS NOSUPERUSER NOREPLICATION;
             END IF;
         END $$;
 
@@ -163,11 +163,11 @@ def run_postgres_verification():
             created_at TIMESTAMPTZ DEFAULT NOW()
         );
 
-        -- Grant permissions to prepfly_app_role
-        GRANT USAGE ON SCHEMA public TO prepfly_app_role;
-        GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO prepfly_app_role;
-        REVOKE ALL ON public.users FROM prepfly_app_role;
-        REVOKE ALL ON public.audit_logs FROM prepfly_app_role;
+        -- Grant permissions to nextround_app_role
+        GRANT USAGE ON SCHEMA public TO nextround_app_role;
+        GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO nextround_app_role;
+        REVOKE ALL ON public.users FROM nextround_app_role;
+        REVOKE ALL ON public.audit_logs FROM nextround_app_role;
     """)
 
     # 4. Apply Row-Level Security Policies
@@ -195,7 +195,7 @@ def run_postgres_verification():
         -- 1. Students Policy: Org Admin can only see and manage their own org students
         DROP POLICY IF EXISTS "org_admin_students_policy" ON public.students;
         CREATE POLICY "org_admin_students_policy" ON public.students
-            FOR ALL TO prepfly_app_role
+            FOR ALL TO nextround_app_role
             USING (
                 current_app_user_role() IN ('admin', 'org_admin')
                 AND organization_id = current_app_org_id()
@@ -208,7 +208,7 @@ def run_postgres_verification():
         -- 2. Announcements Policy: Org Admin can only see and manage their own org announcements
         DROP POLICY IF EXISTS "org_admin_announcements_policy" ON public.announcements;
         CREATE POLICY "org_admin_announcements_policy" ON public.announcements
-            FOR ALL TO prepfly_app_role
+            FOR ALL TO nextround_app_role
             USING (
                 current_app_user_role() IN ('admin', 'org_admin')
                 AND organization_id = current_app_org_id()
@@ -221,7 +221,7 @@ def run_postgres_verification():
         -- 3. Resumes Policy: ONLY candidate owner can view or edit resume; ZERO org admin access
         DROP POLICY IF EXISTS "candidate_exclusive_resume_policy" ON public.parsed_resumes;
         CREATE POLICY "candidate_exclusive_resume_policy" ON public.parsed_resumes
-            FOR ALL TO prepfly_app_role
+            FOR ALL TO nextround_app_role
             USING (
                 current_app_user_role() = 'candidate'
                 AND user_id = current_app_user_id()
@@ -236,7 +236,7 @@ def run_postgres_verification():
         -- Org Admin sees ONLY sessions explicitly tagged with their organization_id
         DROP POLICY IF EXISTS "candidate_own_sessions" ON public.sessions;
         CREATE POLICY "candidate_own_sessions" ON public.sessions
-            FOR ALL TO prepfly_app_role
+            FOR ALL TO nextround_app_role
             USING (
                 current_app_user_role() = 'candidate'
                 AND user_id = current_app_user_id()
@@ -248,7 +248,7 @@ def run_postgres_verification():
 
         DROP POLICY IF EXISTS "org_admin_assigned_sessions" ON public.sessions;
         CREATE POLICY "org_admin_assigned_sessions" ON public.sessions
-            FOR SELECT TO prepfly_app_role
+            FOR SELECT TO nextround_app_role
             USING (
                 current_app_user_role() IN ('admin', 'org_admin')
                 AND organization_id IS NOT NULL
@@ -295,12 +295,12 @@ def run_postgres_verification():
     super_cur.close()
     super_conn.close()
 
-    # Connect as prepfly_app_role to test RLS
-    app_uri = uri.replace("postgres:@", "prepfly_app_role:test_secure_app_pass@")
+    # Connect as nextround_app_role to test RLS
+    app_uri = uri.replace("postgres:@", "nextround_app_role:test_secure_app_pass@")
     app_conn = psycopg2.connect(app_uri)
     # Autocommit is false by default: we use standard transactions
 
-    print("\n[6/7] Executing Attack Vectors & RLS Verification as prepfly_app_role...")
+    print("\n[6/7] Executing Attack Vectors & RLS Verification as nextround_app_role...")
 
     results = []
 
@@ -408,7 +408,7 @@ def run_postgres_verification():
     record_test("Independent Student Session Privacy", is_admin_sessions_safe,
                 f"Admin Alpha sees only Org Alpha sessions. Independent Charlie's session ('sess_charlie_indep') invisible.")
 
-    # Test 9: Sensitive Table Access Denied for prepfly_app_role
+    # Test 9: Sensitive Table Access Denied for nextround_app_role
     def test_app_role_read_users_table(cur):
         try:
             cur.execute("SELECT * FROM public.users;")

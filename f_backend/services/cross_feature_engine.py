@@ -1,5 +1,5 @@
 """
-Cross-Feature Weakness Detection & Integration Engine for PrepFly Intelligence.
+Cross-Feature Weakness Detection & Integration Engine for NextRound Intelligence.
 Connects learning signals across Ava mock interviews, coding submissions, and assessments
 to canonical skill IDs in the master taxonomy.
 """
@@ -11,7 +11,7 @@ from services.skill_taxonomy_service import SkillTaxonomyService, SKILL_CATALOG
 from services.skill_profiling_service import SkillProfilingService
 
 class CrossFeatureEngine:
-    """Extracts verifiable performance signals across PrepFly modules and updates skill profiles."""
+    """Extracts verifiable performance signals across NextRound modules and updates skill profiles."""
 
     @classmethod
     def process_coding_submission(

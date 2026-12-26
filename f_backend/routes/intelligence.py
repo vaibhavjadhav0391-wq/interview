@@ -1,5 +1,5 @@
 """
-PrepFly Intelligence REST API Routes.
+NextRound Intelligence REST API Routes.
 Exposes endpoints for candidate profiling, skill taxonomy & evidence profiling,
 diagnostic assessments, deterministic personalized roadmaps, continuous adaptation,
 spaced revision retrieval drills, and progress tracking analytics.
@@ -26,7 +26,7 @@ intelligence_bp = Blueprint("intelligence_bp", __name__)
 
 def intelligence_auth_required(f):
     """
-    Route decorator for PrepFly Intelligence endpoints.
+    Route decorator for NextRound Intelligence endpoints.
     Extracts Bearer JWT, validates token, and injects request.current_user.
     Gracefully falls back to X-User-Id or user_id parameter in dev/sandbox environments.
     """

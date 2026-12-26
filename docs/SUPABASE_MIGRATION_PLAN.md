@@ -1,4 +1,4 @@
-# PREPFLY: SUPABASE RLS HARDENING MIGRATION PLAN
+# NEXTROUND: SUPABASE RLS HARDENING MIGRATION PLAN
 ## Reversible Staged Rollout Strategy & Disposable DB Verification
 
 **Date:** November 17, 2026  
@@ -32,7 +32,7 @@ flowchart TD
 - Purely additive SQL functions. Zero impact on existing queries.
 
 ### Stage 2: Create Restricted Database Role
-- Creates `prepfly_app_role` with `NOBYPASSRLS`.
+- Creates `nextround_app_role` with `NOBYPASSRLS`.
 - Grants `SELECT, INSERT, UPDATE, DELETE` on `public` schema.
 - Revokes permissions from `anon`.
 
@@ -41,7 +41,7 @@ flowchart TD
 - Applies `FORCE ROW LEVEL SECURITY` to prevent bypass.
 
 ### Stage 4: Apply Categorized RLS Policies
-- **GLOBAL:** `FOR SELECT TO prepfly_app_role USING (true)`
+- **GLOBAL:** `FOR SELECT TO nextround_app_role USING (true)`
 - **TENANT_OWNED:** `organization_id = current_app_org_id()`
 - **INDIVIDUAL_OWNED:** `user_id = current_app_user_id()`
 - **SHARED:** Dual policy allowing student access or matching tenant access.
@@ -53,7 +53,7 @@ flowchart TD
 
 ```sql
 -- Migration 017: Comprehensive Row Level Security & Restricted App Role Hardening
--- PrepFly Production Database Security Enhancement
+-- NextRound Production Database Security Enhancement
 
 BEGIN;
 
@@ -90,39 +90,39 @@ END $$;
 
 -- 4. Apply Tenant-Owned Policies for Application Role
 CREATE POLICY "tenant_isolation_org_memberships" ON public.org_memberships
-    FOR ALL TO prepfly_app_role
+    FOR ALL TO nextround_app_role
     USING (organization_id = public.current_app_org_id())
     WITH CHECK (organization_id = public.current_app_org_id());
 
 CREATE POLICY "tenant_isolation_admin_interviews" ON public.admin_interviews
-    FOR ALL TO prepfly_app_role
+    FOR ALL TO nextround_app_role
     USING (organization_id = public.current_app_org_id())
     WITH CHECK (organization_id = public.current_app_org_id());
 
 CREATE POLICY "tenant_isolation_admin_coding" ON public.admin_coding
-    FOR ALL TO prepfly_app_role
+    FOR ALL TO nextround_app_role
     USING (organization_id = public.current_app_org_id() OR organization_id = 'global')
     WITH CHECK (organization_id = public.current_app_org_id());
 
 CREATE POLICY "tenant_isolation_announcements" ON public.announcements
-    FOR ALL TO prepfly_app_role
+    FOR ALL TO nextround_app_role
     USING (organization_id = public.current_app_org_id())
     WITH CHECK (organization_id = public.current_app_org_id());
 
 -- 5. Apply Individual-Owned Policies (Student Privacy)
 CREATE POLICY "individual_isolation_parsed_resumes" ON public.parsed_resumes
-    FOR ALL TO prepfly_app_role
+    FOR ALL TO nextround_app_role
     USING (public.current_app_user_role() = 'candidate' AND user_id = public.current_app_user_id())
     WITH CHECK (public.current_app_user_role() = 'candidate' AND user_id = public.current_app_user_id());
 
 CREATE POLICY "individual_isolation_mentor_conversations" ON public.mentor_conversations
-    FOR ALL TO prepfly_app_role
+    FOR ALL TO nextround_app_role
     USING (public.current_app_user_role() = 'candidate' AND user_id = public.current_app_user_id())
     WITH CHECK (public.current_app_user_role() = 'candidate' AND user_id = public.current_app_user_id());
 
 -- 6. Apply Shared Dual-Context Policies
 CREATE POLICY "shared_sessions_access" ON public.sessions
-    FOR ALL TO prepfly_app_role
+    FOR ALL TO nextround_app_role
     USING (
         (public.current_app_user_role() = 'candidate' AND user_id = public.current_app_user_id())
         OR
@@ -168,11 +168,11 @@ NOTIFY pgrst, 'reload schema';
 ## 5. Disposable Database Verification Strategy
 
 Before applying any SQL to the live Supabase project:
-1. Spin up a temporary local PostgreSQL 16 container (`docker run --name prepfly-pg-audit -p 5433:5432 -e POSTGRES_PASSWORD=audit_pass -d postgres:16`).
+1. Spin up a temporary local PostgreSQL 16 container (`docker run --name nextround-pg-audit -p 5433:5432 -e POSTGRES_PASSWORD=audit_pass -d postgres:16`).
 2. Run migrations `001` through `016` to establish baseline schema.
 3. Apply `017_comprehensive_rls_hardening.sql`.
 4. Execute SQL assertions verifying:
-   - Queries under `prepfly_app_role` without setting `app.current_org_id` return 0 rows.
+   - Queries under `nextround_app_role` without setting `app.current_org_id` return 0 rows.
    - College A cannot read College B student records.
    - College A cannot read candidate private resumes.
    - `service_role` continues to read and write without error.

@@ -1,5 +1,5 @@
 """
-PREPFLY SCORING ENGINE (Section 5 & Section 6)
+NEXTROUND SCORING ENGINE (Section 5 & Section 6)
 ==============================================
 Pure mathematical scoring engine complying with the Full Build Specification.
 Follows Golden Rules:
@@ -15,7 +15,7 @@ from datetime import datetime, date, timezone
 import math
 import logging
 
-logger = logging.getLogger("prepfly.scoring_engine")
+logger = logging.getLogger("nextround.scoring_engine")
 
 # -----------------------------------------------------------------------------
 # CONSTANTS & CONFIGURATION

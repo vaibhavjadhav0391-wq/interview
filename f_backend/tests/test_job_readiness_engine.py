@@ -1,5 +1,5 @@
 """
-Comprehensive Test Suite for PrepFly Job-Specific Readiness Assessment and Gap Analysis Engine.
+Comprehensive Test Suite for NextRound Job-Specific Readiness Assessment and Gap Analysis Engine.
 Validates all 12 test scenarios from Section 14:
 1. AI/ML Engineer fresher (negative guardrails, zero DP/SQL, MLOps drift)
 2. Software Engineer fresher (DSA + Core CS + REST)

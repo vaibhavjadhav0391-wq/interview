@@ -739,12 +739,12 @@ def send_interview_report_email_http(to_email: str, report_payload: Dict[str, An
             return {"ok": False, "provider": "brevo_api", "error": str(err)}
 
     resend_key = os.getenv("RESEND_API_KEY", "").strip()
-    if resend_key and not resend_key.startswith("re_prepfly_rotated"):
+    if resend_key and not resend_key.startswith("re_nextround_rotated"):
         try:
             req = urllib.request.Request(
                 "https://api.resend.com/emails",
                 data=json.dumps({
-                    "from": os.getenv("RESEND_FROM_EMAIL", "PrepFly <onboarding@resend.dev>"),
+                    "from": os.getenv("RESEND_FROM_EMAIL", "NextRound <onboarding@resend.dev>"),
                     "to": [to_email],
                     "subject": subject,
                     "html": html_body,

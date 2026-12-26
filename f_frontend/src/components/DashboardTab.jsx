@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { getGradeInfo } from '../utils/gradingSystem';
-import { usePrepFlyTheme } from './ui/ThemeContext';
-import { NavIcon } from './ui/PrepFlyTheme';
+import { useNextRoundTheme } from './ui/ThemeContext';
+import { NavIcon } from './ui/NextRoundTheme';
 import journeyHikerImg from '../assets/journey-hiker.jpg';
 import { intelligenceAPI } from '../services/intelligenceAPI';
 import { sanitizeUIString } from '../utils/templateGuard';
 
 export default function DashboardTab({ setActiveTab, onOpenReport = null, user = {}, history = [], userStats = null }) {
-  const { isSunrise } = usePrepFlyTheme();
+  const { isSunrise } = useNextRoundTheme();
   const userName = sanitizeUIString(user?.full_name || user?.name || "Anushka", "Candidate");
 
   const [unifiedReadiness, setUnifiedReadiness] = useState(null);

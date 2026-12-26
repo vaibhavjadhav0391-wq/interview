@@ -14,7 +14,7 @@ import logging
 from local_supabase import get_supabase_client
 from services.skill_taxonomy_service import SkillTaxonomyService, normalize_role_id
 
-logger = logging.getLogger("prepfly.career_goals")
+logger = logging.getLogger("nextround.career_goals")
 
 
 class CareerGoalService:

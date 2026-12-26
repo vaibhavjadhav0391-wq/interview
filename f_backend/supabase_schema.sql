@@ -417,7 +417,7 @@ CREATE TABLE IF NOT EXISTS feedback (
 
 
 -- ===========================================================================
--- PrepFly Intelligence Tables
+-- NextRound Intelligence Tables
 -- ===========================================================================
 
 CREATE TABLE IF NOT EXISTS candidate_profiles (
@@ -671,7 +671,7 @@ CREATE TABLE IF NOT EXISTS candidate_resume_claims (
 
 
 -- ===========================================================================
--- PrepFly Career Intelligence Database Migration (003_career_intelligence_schema.sql)
+-- NextRound Career Intelligence Database Migration (003_career_intelligence_schema.sql)
 -- Improvement Tracking, Personalized Roadmaps, Job Preparation & Achievements
 -- ===========================================================================
 

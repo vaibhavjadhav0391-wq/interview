@@ -118,7 +118,7 @@ class TestSuperadminMetricsService(unittest.TestCase):
         # 2. Seed Users: 1 Superadmin, 1 Org Admin, 3 Org Students, 2 B2C Students
         self.mock_db.table("users").insert({
             "id": "usr_sa",
-            "email": "sa@prepfly.com",
+            "email": "sa@nextround.com",
             "role": "SUPER_ADMIN",
             "created_at": now_iso
         }).execute()
@@ -245,7 +245,7 @@ class TestSuperadminMetricsService(unittest.TestCase):
         """Verifies tamper-evident administrative action logging and query retrieval."""
         entry = ms.record_audit_log(
             actor_id="usr_superadmin_01",
-            actor_email="superadmin@prepfly.com",
+            actor_email="superadmin@nextround.com",
             action="update_platform_setting",
             target_type="platform_setting",
             target_id="setting_jwt_expiry",
@@ -262,7 +262,7 @@ class TestSuperadminMetricsService(unittest.TestCase):
         self.assertTrue(len(logs) >= 1)
         match = next((l for l in logs if l["id"] == entry["id"]), None)
         self.assertIsNotNone(match)
-        self.assertEqual(match["actor_email"], "superadmin@prepfly.com")
+        self.assertEqual(match["actor_email"], "superadmin@nextround.com")
         self.assertEqual(match["details"]["new_hours"], 48)
 
 

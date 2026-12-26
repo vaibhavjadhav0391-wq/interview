@@ -1,5 +1,5 @@
 """
-PREPFLY SPECIFICATION API ENDPOINTS (Section 11)
+NEXTROUND SPECIFICATION API ENDPOINTS (Section 11)
 ================================================
 Exposes canonical endpoints required by the Full Build Specification:
 - GET /api/readiness: The single source of truth readiness object used by all pages.
@@ -18,7 +18,7 @@ from services.scoring_engine import (
 )
 from utils.template_guard import sanitize_user_facing_string
 
-logger = logging.getLogger("prepfly.spec_api")
+logger = logging.getLogger("nextround.spec_api")
 
 spec_api_bp = Blueprint("spec_api", __name__)
 

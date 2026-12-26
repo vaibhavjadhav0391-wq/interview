@@ -1,5 +1,5 @@
 """
-Track Configurations for PrepFly AI Interviewer ("Ava").
+Track Configurations for NextRound AI Interviewer ("Ava").
 Governs allowed skills, topic boundaries, forbidden topics, question types,
 time budgets, resume weight, and format expectations.
 """

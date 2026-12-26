@@ -1,4 +1,4 @@
-# PREPFLY: SUPABASE TABLE CLASSIFICATION MATRIX
+# NEXTROUND: SUPABASE TABLE CLASSIFICATION MATRIX
 ## Classification of all 111 Tables by Tenancy, Privacy & Access Boundaries
 
 **Date:** November 17, 2026  
@@ -9,7 +9,7 @@
 
 ## 1. Classification Categories & Security Guarantees
 
-Every table in the PrepFly schema is assigned to exactly one of five security categories:
+Every table in the NextRound schema is assigned to exactly one of five security categories:
 
 1. **`GLOBAL`**: Platform-wide catalog and taxonomy data. Read-only for authenticated students and college admins; editable only by Super Admins.
 2. **`TENANT_OWNED`**: Belongs exclusively to a specific college organization (`organization_id`). Scoped strictly to that college's authenticated admins and enrolled students. Foreign tenants cannot query, modify, or probe by ID (404 anti-probing).

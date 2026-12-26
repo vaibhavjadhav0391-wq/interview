@@ -1,5 +1,5 @@
 """
-PrepFly Complete Candidate Intelligence, Analytics & Career Readiness Engine
+NextRound Complete Candidate Intelligence, Analytics & Career Readiness Engine
 Production-Ready Multi-Dimensional Diagnostic & Intelligence Architecture.
 
 Fulfills all 14 specification parts:
@@ -30,7 +30,7 @@ from services.skill_profiling_service import SkillProfilingService
 from services.candidate_profile_service import CandidateProfileService
 from services.company_intelligence_service import CompanyIntelligenceService
 
-logger = logging.getLogger("prepfly.candidate_intelligence")
+logger = logging.getLogger("nextround.candidate_intelligence")
 
 # Canonical Confidence Levels
 CONF_VERIFIED = "VERIFIED"

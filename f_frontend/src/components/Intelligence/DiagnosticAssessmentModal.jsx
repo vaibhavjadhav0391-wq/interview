@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { intelligenceAPI } from "../../services/intelligenceAPI";
 import "./intelligence.css";
 
-const STORAGE_KEY = "prepfly_adaptive_diagnostic_id";
+const STORAGE_KEY = "nextround_adaptive_diagnostic_id";
 
 const CANONICAL_ROLES = [
   { id: "software_development_engineer", label: "Software Engineer (SDE / SWE)", category: "Core Software" },

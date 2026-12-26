@@ -1,5 +1,5 @@
 /**
- * PREPFLY SCORING ENGINE (Section 5 & Section 6)
+ * NEXTROUND SCORING ENGINE (Section 5 & Section 6)
  * Pure deterministic mathematical functions for scoring and readiness.
  * 
  * Rules:

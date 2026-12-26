@@ -1,8 +1,8 @@
-# 🚀 PrepFly Complete Production Readiness & Commercial Launch Audit Report
+# 🚀 NextRound Complete Production Readiness & Commercial Launch Audit Report
 
 ---
 
-## PrepFly Commercial Readiness Verdict
+## NextRound Commercial Readiness Verdict
 
 **Decision:** **NO-GO**
 
@@ -48,11 +48,11 @@
 
 ## 1. Executive Summary
 
-PrepFly has achieved an impressive technical foundation: an AI interviewer (*Ava*) with dynamic progression through 7 interview stages, a secure containerized code execution sandbox with process/memory caps, an ATS evaluation engine with content-hash caching, and an automated regression test suite covering 124 tests with 100% pass rates.
+NextRound has achieved an impressive technical foundation: an AI interviewer (*Ava*) with dynamic progression through 7 interview stages, a secure containerized code execution sandbox with process/memory caps, an ATS evaluation engine with content-hash caching, and an automated regression test suite covering 124 tests with 100% pass rates.
 
 However, **passing unit tests does not equal commercial readiness**.
 
-An independent audit of the source code reveals that PrepFly is currently an **engineering prototype that will break in production** under paying customers:
+An independent audit of the source code reveals that NextRound is currently an **engineering prototype that will break in production** under paying customers:
 1. **Broken Remote Invoices**: Paying college administrators clicking "View PDF" on their invoice dashboard are directed to `http://localhost:5000/api/invoice/...`, failing completely.
 2. **Coding Submissions Return 503**: The backend `.env` file lacks `ISOLATED_SANDBOX_URL`, causing line 2781 of `app.py` to immediately reject code runs with HTTP 503.
 3. **Commercial Model Unviable**: Subscriptions are hardcoded to ₹500/year ($6 USD) for entire colleges, while a single student practicing 10 AI interviews costs ~$3.50 USD in Gemini API tokens, leading to negative gross margins.

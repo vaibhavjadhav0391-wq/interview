@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
 
-const STORAGE_KEY = "prepfly_ui_theme";
+const STORAGE_KEY = "nextround_ui_theme";
 const VALID_THEMES = ["cosmic", "sunrise"];
 
 const ThemeContext = createContext({
@@ -80,12 +80,12 @@ export function ThemeProvider({ children }) {
   );
 }
 
-export function usePrepFlyTheme() {
+export function useNextRoundTheme() {
   return useContext(ThemeContext);
 }
 
 export function ThemeToggleButton({ className = "", compact = false }) {
-  const { isSunrise, toggleTheme } = usePrepFlyTheme();
+  const { isSunrise, toggleTheme } = useNextRoundTheme();
 
   return (
     <button

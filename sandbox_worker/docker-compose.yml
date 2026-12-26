@@ -5,7 +5,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: prepfly-sandbox-worker
+    container_name: nextround-sandbox-worker
     restart: unless-stopped
     
     # Restrict container resource limits
@@ -30,7 +30,7 @@ services:
       - /app/scratch:rw,noexec,nosuid,size=64m
 
     environment:
-      - ISOLATED_SANDBOX_SECRET=${ISOLATED_SANDBOX_SECRET:-prepfly-sandbox-dev-secret-32-chars-long-minimum}
+      - ISOLATED_SANDBOX_SECRET=${ISOLATED_SANDBOX_SECRET:-nextround-sandbox-dev-secret-32-chars-long-minimum}
       - SANDBOX_CPU_LIMIT=2.0
       - SANDBOX_WALL_LIMIT=4.0
       - SANDBOX_MEM_LIMIT_BYTES=134217728
@@ -43,9 +43,9 @@ services:
       - "127.0.0.1:5050:5050"
 
     networks:
-      - prepfly-internal
+      - nextround-internal
 
 networks:
-  prepfly-internal:
+  nextround-internal:
     driver: bridge
     internal: true  # Blocks outbound internet access from worker container

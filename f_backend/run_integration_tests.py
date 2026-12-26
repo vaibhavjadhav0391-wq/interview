@@ -1,5 +1,5 @@
 """
-PrepFly Dedicated Integration Test Runner
+NextRound Dedicated Integration Test Runner
 Executes all end-to-end integration tests in tests/integration/
 """
 
@@ -13,7 +13,7 @@ sys.path.insert(0, BACKEND_DIR)
 
 def run_integration_suite():
     print("=" * 70)
-    print(" " * 18 + "PREPFLY INTEGRATION TEST RUNNER")
+    print(" " * 18 + "NEXTROUND INTEGRATION TEST RUNNER")
     print("=" * 70)
     print(f"Backend Directory: {BACKEND_DIR}")
     print(f"Python Version:    {sys.version.split()[0]}")
@@ -44,7 +44,7 @@ def run_integration_suite():
     print("=" * 70)
 
     if result.wasSuccessful():
-        print(">>> ALL PREPFLY INTEGRATION TESTS PASSED SUCCESSFULLY! <<<")
+        print(">>> ALL NEXTROUND INTEGRATION TESTS PASSED SUCCESSFULLY! <<<")
         return 0
     else:
         print(">>> INTEGRATION TESTS ENCOUNTERED FAILURES! <<<")

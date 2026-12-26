@@ -1,5 +1,5 @@
 """
-Enterprise Multi-Tier Caching Subsystem for PrepFly.
+Enterprise Multi-Tier Caching Subsystem for NextRound.
 Implements:
 1. L1 High-Performance In-Memory LRU Cache with TTL and Hit/Miss metrics.
 2. L2 Distributed Redis Cache (with graceful local fallback).
@@ -20,7 +20,7 @@ from functools import wraps
 from collections import OrderedDict
 from typing import Any, Optional, Dict, Callable, Tuple, Union
 
-logger = logging.getLogger("prepfly.cache")
+logger = logging.getLogger("nextround.cache")
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 1. Thread-Safe In-Memory LRU Cache with TTL & Eviction
@@ -585,7 +585,7 @@ def _generate_cache_key(func: Callable, key_prefix: str, args: tuple, kwargs: di
 
 def cached(
     ttl: int = 300,
-    key_prefix: str = "prepfly",
+    key_prefix: str = "nextround",
     make_key: Optional[Callable[..., str]] = None,
     unless: Optional[Callable[..., bool]] = None,
 ):

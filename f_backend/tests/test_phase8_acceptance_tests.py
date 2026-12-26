@@ -1,7 +1,7 @@
 """
 PHASE 8 ACCEPTANCE TEST SUITE: COMPLETE SYSTEM VERIFICATION (Section 14 & 16)
 =============================================================================
-Maps and executes all 21 acceptance tests defined in Section 14 of the PrepFly Build Specification:
+Maps and executes all 21 acceptance tests defined in Section 14 of the NextRound Build Specification:
 
 [Consistency]
 AT-1:  Role readiness on Dashboard, Roadmap, Analytics, and Diagnostic modal are identical.

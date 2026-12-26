@@ -1,5 +1,5 @@
 """
-Mentor Conversation Service for PrepFly Adaptive AI Mentor.
+Mentor Conversation Service for NextRound Adaptive AI Mentor.
 Manages persistent, intelligent contextual mentoring sessions, strict token-budgeted context assembly,
 conversational intent routing to real state mutations (daily minutes re-balancing, 24h interview compression,
 rubric-based answer evaluation, escalated difficulty drills, and multi-turn mock interviews).
@@ -87,7 +87,7 @@ class MentorService:
 
         # Add initial welcome greeting message
         welcome_text = (
-            "Hello! I am your PrepFly Adaptive AI Interview Mentor. "
+            "Hello! I am your NextRound Adaptive AI Interview Mentor. "
             "I continuously track your target company, role requirements, and current skill mastery. "
             "Whether you need to rebalance your daily plan ('I only have 30 minutes today'), "
             "prepare for a sudden deadline ('Prepare me for tomorrow's interview'), "

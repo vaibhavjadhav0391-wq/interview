@@ -74,7 +74,7 @@ class TestPhase8InterviewE2E(unittest.TestCase):
     def _new_user(self, name="Anushka Saxena", email=None):
         uid = f"u_p8_{uuid.uuid4().hex[:8]}"
         tok = jwt.encode(
-            {"sub": uid, "user_id": uid, "name": name, "email": email or f"{uid}@prepfly.io", "role": "STUDENT"},
+            {"sub": uid, "user_id": uid, "name": name, "email": email or f"{uid}@nextround.io", "role": "STUDENT"},
             self.jwt_secret,
             algorithm="HS256",
         )

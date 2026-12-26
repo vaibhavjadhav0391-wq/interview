@@ -1,5 +1,5 @@
 """
-PrepFly Timezone Utilities
+NextRound Timezone Utilities
 Golden Rule 8: Dates are timezone-safe. Store the user's IANA timezone (e.g. Asia/Kolkata).
 All 'today', 'tomorrow', 'missed yesterday' logic uses that timezone with date-only comparisons.
 """

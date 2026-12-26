@@ -1,5 +1,5 @@
 """
-Skill Taxonomy & Knowledge Map Service for PrepFly Intelligence.
+Skill Taxonomy & Knowledge Map Service for NextRound Intelligence.
 Provides a normalized, extensible DAG of technical and interview skills,
 prerequisites, and role requirement matrices.
 """
@@ -8,7 +8,7 @@ from typing import Dict, List, Optional, Any
 import json
 import logging
 
-logger = logging.getLogger("prepfly.intelligence.taxonomy")
+logger = logging.getLogger("nextround.intelligence.taxonomy")
 
 # Standardized Categories
 CAT_DSA = "Data Structures and Algorithms"

@@ -1,8 +1,8 @@
-# PrepFly Commercial Launch & Incident Response Runbook
+# NextRound Commercial Launch & Incident Response Runbook
 
 **Document Version:** 1.0.0  
 **Effective Date:** November 2, 2026  
-**Target Systems:** PrepFly Backend (Flask), Sandbox Worker (FastAPI/Docker), Frontend (React/Vite), Supabase PostgreSQL, Redis Cache, Razorpay Gateway, Gemini AI  
+**Target Systems:** NextRound Backend (Flask), Sandbox Worker (FastAPI/Docker), Frontend (React/Vite), Supabase PostgreSQL, Redis Cache, Razorpay Gateway, Gemini AI  
 **Author:** Principal DevOps, Cloud Architect & Site Reliability Engineering (SRE) Lead  
 
 ---
@@ -12,13 +12,13 @@
 Before promoting any build to commercial production, execute and sign off on each pre-launch gate:
 
 ### 1.1 Infrastructure & DNS Sanity Checks
-- [ ] **DNS Records Propagated:** Confirm apex and subdomains (`prepfly.com`, `api.prepfly.com`, `sandbox.internal.prepfly.com`) resolve cleanly with low TTL (300s):
+- [ ] **DNS Records Propagated:** Confirm apex and subdomains (`nextround.com`, `api.nextround.com`, `sandbox.internal.nextround.com`) resolve cleanly with low TTL (300s):
   ```powershell
-  Resolve-DnsName -Name api.prepfly.com -Type A
+  Resolve-DnsName -Name api.nextround.com -Type A
   ```
 - [ ] **TLS/SSL Validation:** Ensure certificates are valid and enforce TLS 1.3:
   ```powershell
-  curl.exe -Iv https://api.prepfly.com/health
+  curl.exe -Iv https://api.nextround.com/health
   ```
 - [ ] **Backend Configuration Audit:** Ensure production environment file contains NO placeholder values:
   ```bash
@@ -60,9 +60,9 @@ python f_backend/local_supabase.py --verify-schema
 Launch the sandboxed code evaluation engine on an isolated network node:
 ```bash
 cd sandbox_worker
-docker build -t prepfly-sandbox:production .
+docker build -t nextround-sandbox:production .
 docker run -d \
-  --name prepfly-sandbox \
+  --name nextround-sandbox \
   --restart unless-stopped \
   --memory="512m" \
   --cpus="1.0" \
@@ -70,7 +70,7 @@ docker run -d \
   --read-only \
   --tmpfs /tmp:rw,noexec,nosuid,size=64m \
   -p 8000:8000 \
-  prepfly-sandbox:production
+  nextround-sandbox:production
 ```
 *Health verification:*
 ```bash
@@ -90,8 +90,8 @@ gunicorn --bind 0.0.0.0:5000 \
          --workers 4 \
          --threads 2 \
          --timeout 60 \
-         --access-logfile /var/log/prepfly/access.log \
-         --error-logfile /var/log/prepfly/error.log \
+         --access-logfile /var/log/nextround/access.log \
+         --error-logfile /var/log/nextround/error.log \
          app:app
 ```
 
@@ -114,11 +114,11 @@ Immediately following deployment, run these non-destructive tests:
 ### 3.1 Backend & Sandbox Heartbeats
 ```powershell
 # 1. Backend Core Health
-curl.exe -i -s https://api.prepfly.com/health
-# Expected: HTTP 200 OK, {"status": "ok", "service": "PrepFly Backend"}
+curl.exe -i -s https://api.nextround.com/health
+# Expected: HTTP 200 OK, {"status": "ok", "service": "NextRound Backend"}
 
 # 2. Multi-Tier Cache Verification
-curl.exe -i -s https://api.prepfly.com/api/cache/stats
+curl.exe -i -s https://api.nextround.com/api/cache/stats
 # Expected: HTTP 200 OK, {"status": "healthy", "redis_connected": true, ...}
 
 # 3. Sandbox Worker Connectivity
@@ -150,7 +150,7 @@ If any critical threshold is breached during the initial 60 minutes post-launch,
 ### 4.2 Frontend Rollback Procedure (Vercel)
 ```bash
 # Instant Edge Rollback: Point alias back to previous stable deployment ID
-vercel alias set dpl_previousStableBuildId prepfly.com
+vercel alias set dpl_previousStableBuildId nextround.com
 ```
 
 ### 4.3 Backend Rollback Procedure
@@ -158,9 +158,9 @@ vercel alias set dpl_previousStableBuildId prepfly.com
 # 1. Rollback git deployment to previous tagged release
 git checkout tags/v1.0.0-stable
 # 2. Restart backend gunicorn workers smoothly (zero downtime HUP signal)
-kill -HUP $(cat /var/run/prepfly-gunicorn.pid)
+kill -HUP $(cat /var/run/nextround-gunicorn.pid)
 # 3. Re-verify health
-curl -f https://api.prepfly.com/health
+curl -f https://api.nextround.com/health
 ```
 
 ### 4.4 Database Rollback (Point-in-Time Recovery)
@@ -180,7 +180,7 @@ curl -f https://api.prepfly.com/health
 2. Confirm payment status is `captured` and copy `razorpay_payment_id`.
 3. Check `f_backend/services/payment_service.py` webhook logs:
    ```bash
-   grep -rn "payment.captured" /var/log/prepfly/error.log
+   grep -rn "payment.captured" /var/log/nextround/error.log
    ```
 4. If webhook signature was rejected due to timestamp mismatch, manually reconcile:
    - Query `payments` table in Supabase:
@@ -224,13 +224,13 @@ curl -f https://api.prepfly.com/health
    ```
 2. Identify runaway processes inside the container:
    ```bash
-   docker top prepfly-sandbox
+   docker top nextround-sandbox
    ```
 3. Terminate and recreate fresh container instance:
    ```bash
-   docker kill prepfly-sandbox
-   docker rm prepfly-sandbox
-   docker run -d --name prepfly-sandbox --restart unless-stopped --memory="512m" --cpus="1.0" --pids-limit=64 --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m -p 8000:8000 prepfly-sandbox:production
+   docker kill nextround-sandbox
+   docker rm nextround-sandbox
+   docker run -d --name nextround-sandbox --restart unless-stopped --memory="512m" --cpus="1.0" --pids-limit=64 --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m -p 8000:8000 nextround-sandbox:production
    ```
 4. Extract user IP and submitter ID from backend logs and apply temporary IP ban via Cloudflare WAF.
 
@@ -242,7 +242,7 @@ curl -f https://api.prepfly.com/health
 **Procedure:**
 1. Locate attacking IP and authorization header token:
    ```bash
-   grep -rn "Authorization" /var/log/prepfly/access.log | grep "/upload"
+   grep -rn "Authorization" /var/log/nextround/access.log | grep "/upload"
    ```
 2. Invalidate the user session token immediately by adding user ID to Redis Token Blocklist:
    ```bash
@@ -301,6 +301,6 @@ def reconcile():
 | Role | Contact Channel | Escalation Trigger |
 | :--- | :--- | :--- |
 | **Lead DevOps / On-Call SRE** | PagerDuty / SRE Slack Channel | Any 5xx spike > 2% or Sandbox Worker offline |
-| **Security Officer** | security@prepfly.com / Emergency Line | Sandbox escape attempt, PII data leak, token exploit |
-| **Finance & Billing Lead** | billing@prepfly.com | Razorpay webhook outage, chargeback dispute > 1% |
-| **Product & Support Lead** | support@prepfly.com | Customer unable to login or interview generation stalls |
+| **Security Officer** | security@nextround.com / Emergency Line | Sandbox escape attempt, PII data leak, token exploit |
+| **Finance & Billing Lead** | billing@nextround.com | Razorpay webhook outage, chargeback dispute > 1% |
+| **Product & Support Lead** | support@nextround.com | Customer unable to login or interview generation stalls |

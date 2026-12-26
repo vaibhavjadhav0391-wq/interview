@@ -1,5 +1,5 @@
 """
-Tests for PrepFly Analytics & Readiness Intelligence Engine.
+Tests for NextRound Analytics & Readiness Intelligence Engine.
 Validates:
 1. Decoupled role readiness mathematical model.
 2. Unassessed skills isolation from 'Needs Focus' degradation.

@@ -21,7 +21,7 @@ import logging
 from services.skill_taxonomy_service import SkillTaxonomyService, SKILL_CATALOG, ROLE_REQUIREMENTS, normalize_role_id
 from services.ai_service import safe_invoke_llm
 
-logger = logging.getLogger("prepfly.question_generator")
+logger = logging.getLogger("nextround.question_generator")
 
 
 # High-Yield Curated Fallback Banks per Engineering Domain (multiple skills & variants)

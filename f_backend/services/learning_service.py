@@ -1,5 +1,5 @@
 """
-Learning Workspace Service for PrepFly Adaptive AI Interview Mentor.
+Learning Workspace Service for NextRound Adaptive AI Interview Mentor.
 Generates structured 7-step workspaces:
     Why this matters -> Learn -> Practice -> Assignment -> Submit -> Evaluate -> Next action
 Conditioned on: skill rubric, JD context, candidate experience level, recurring mistakes,

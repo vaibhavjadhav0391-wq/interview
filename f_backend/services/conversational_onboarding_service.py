@@ -1,5 +1,5 @@
 """
-Conversational Onboarding Service for PrepFly Adaptive AI Mentor.
+Conversational Onboarding Service for NextRound Adaptive AI Mentor.
 Parses Job Descriptions into a structured 9-category taxonomy,
 collects candidate goals, target dates, experience metrics,
 and orchestrates the diagnostic onboarding baseline.

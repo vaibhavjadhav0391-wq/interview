@@ -12,7 +12,7 @@ from unittest.mock import patch
 BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, BACKEND_DIR)
 
-import app as prepfly_app
+import app as nextround_app
 
 class TestProductionConfiguration(unittest.TestCase):
 
@@ -60,14 +60,14 @@ class TestProductionConfiguration(unittest.TestCase):
             with patch("app._is_production_mode", return_value=True):
                 with patch("app.check_dns_resolves", return_value=False):
                     with self.assertRaises(RuntimeError) as ctx:
-                        prepfly_app.SupabaseFallbackClient("https://unreachable-host.supabase.co", "dummy_key")
+                        nextround_app.SupabaseFallbackClient("https://unreachable-host.supabase.co", "dummy_key")
                     self.assertIn("Production startup aborted", str(ctx.exception))
 
     def test_dev_mode_permits_sqlite_fallback(self):
         """In development/test, SupabaseFallbackClient successfully falls back to SQLite."""
         with patch("app._is_production_mode", return_value=False):
             with patch("app.check_dns_resolves", return_value=False):
-                client = prepfly_app.SupabaseFallbackClient("https://test-project.supabase.co", "dummy_key")
+                client = nextround_app.SupabaseFallbackClient("https://test-project.supabase.co", "dummy_key")
                 self.assertTrue(client._use_local)
                 self.assertIsNotNone(client._local_client)
                 # Verify basic query works via local SQLite
@@ -79,23 +79,23 @@ class TestProductionConfiguration(unittest.TestCase):
         with patch("app.check_dns_resolves", return_value=False):
             candidate_redis = "rediss://unreachable-cluster.upstash.io:6379"
             with self.assertRaises(RuntimeError) as ctx:
-                if not prepfly_app.check_dns_resolves(candidate_redis):
+                if not nextround_app.check_dns_resolves(candidate_redis):
                     raise RuntimeError("Production startup failed: Configured Redis storage is unreachable. Shared rate limits cannot be enforced.")
             self.assertIn("Production startup failed", str(ctx.exception))
 
     def test_production_cors_excludes_localhost(self):
         """In production mode, allowed_origins excludes localhost and 127.0.0.1."""
         # Simulated production origins evaluation
-        prod_origins = ["https://prepfly.vercel.app"]
+        prod_origins = ["https://nextround.vercel.app"]
         self.assertNotIn("http://localhost:5173", prod_origins)
         self.assertNotIn("http://localhost:3000", prod_origins)
         self.assertNotIn("http://127.0.0.1:5173", prod_origins)
 
     def test_global_error_handler_masks_internal_details(self):
         """Unhandled exceptions return a generic 500 error without exposing stack traces."""
-        client = prepfly_app.app.test_client()
-        with prepfly_app.app.test_request_context():
-            res = prepfly_app.handle_global_exception(ZeroDivisionError("division by zero"))
+        client = nextround_app.app.test_client()
+        with nextround_app.app.test_request_context():
+            res = nextround_app.handle_global_exception(ZeroDivisionError("division by zero"))
             self.assertEqual(res.status_code, 500)
             self.assertEqual(res.get_json(), {"error": "Internal server error"})
 
