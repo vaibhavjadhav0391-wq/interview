@@ -1,10 +1,10 @@
 <div align="center">
 
-# 🚀 PrepFly
+# 🚀 NextRound
 
-### *AI-Powered Placement Preparation Platform for Computer Science Students*
+### *AI-Powered Placement & Interview Preparation Platform*
 
-Transforming interview preparation with AI-driven mock interviews, coding assessments, resume intelligence, and real-time performance analytics.
+Practice smarter with AI-driven mock interviews, live text interviews, resume ATS scoring, personalized roadmaps, and real-time placement analytics for students, colleges, and placement teams.
 
 ![License](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Python](https://img.shields.io/badge/Python-3.11+-yellow)
@@ -13,7 +13,7 @@ Transforming interview preparation with AI-driven mock interviews, coding assess
 ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-green)
 ![Status](https://img.shields.io/badge/Status-Active-success)
 
-**[🌐 Live App](https://prepfly.vercel.app)** · **[⚙️ API](https://prepfly.up.railway.app)** · **[🐛 Report a Bug](https://github.com/anushkasaxena07/PrepFly/issues)** · **[✨ Request a Feature](https://github.com/anushkasaxena07/PrepFly/issues)**
+**[🌐 Live App](https://nextround-frontend.onrender.com)** · **[⚙️ Backend API](https://nextround-backend-9tgj.onrender.com)** · **[📦 Repository](https://github.com/vaibhavjadhav0391-wq/interview)**
 
 </div>
 
@@ -23,289 +23,133 @@ Transforming interview preparation with AI-driven mock interviews, coding assess
 
 | | |
 |---|---|
-| 🎯 **Live App** | [prepfly.vercel.app](https://prepfly.vercel.app) |
-| ⚙️ **Backend API** | [prepfly.up.railway.app](https://prepfly.up.railway.app) |
-| 📦 **Repository** | [github.com/anushkasaxena07/PrepFly](https://github.com/anushkasaxena07/PrepFly) |
-
-> 💡 Try it out with a demo resume and experience a full AI mock interview in under 5 minutes.
-
----
-
-## 📸 Screenshots
-
-<div align="center">
-
-| Logo | Student Dashboard |
-|:---:|:---:|
-| ![Logo](docs/screenshots/logo.png) | ![Student Dashboard](docs/screenshots/student-dashboard.png) |
-
-| Student Profile | Admin Dashboard |
-|:---:|:---:|
-| ![Student Profile](docs/screenshots/student%20profile.png) | ![Admin Dashboard](docs/screenshots/Admin.%20Dashbord.png) |
-
-| Super Admin Dashboard | Report Page |
-|:---:|:---:|
-| ![Super Admin Dashboard](docs/screenshots/super%20admin%20dashbord.png) | ![Report Page](docs/screenshots/report-page.png) |
-
-| Subscription & Billing | Coding Assessment |
-|:---:|:---:|
-| ![Subscription](docs/screenshots/Subcription.png) | ![Coding Assessment](docs/screenshots/coding-assessment.png) |
-
-| Creating Coding Challenge | Resume Analysis |
-|:---:|:---:|
-| ![Creating Coding Challenge](docs/screenshots/creating%20coding%20chalange.png) | ![Resume Analysis](docs/screenshots/resume-analysis.png) |
-
-| Speech Analysis | AI Interview *(with Ava)* |
-|:---:|:---:|
-| ![Speech Analysis](docs/screenshots/speech-analysis.png) | 🔜 *Coming soon* |
-
-| Peer-to-Peer Interview | |
-|:---:|:---:|
-| 🔜 *Coming soon* | |
-
-</div>
-
-> 📁 Add your screenshots to a `docs/screenshots/` folder in the repo root, matching the filenames above. The **AI Interview (Ava)** and **Peer-to-Peer Interview** screenshots will be added soon.
+| 🎯 **Live App** | [nextround-frontend.onrender.com](https://nextround-frontend.onrender.com) |
+| ⚙️ **Backend API** | [nextround-backend-9tgj.onrender.com](https://nextround-backend-9tgj.onrender.com) |
+| 📦 **Repository** | [github.com/vaibhavjadhav0391-wq/interview](https://github.com/vaibhavjadhav0391-wq/interview) |
 
 ---
 
 ## 📖 About
 
-Preparing for placements usually means juggling multiple websites—one for coding, another for resumes, another for mock interviews, and yet another for tracking progress.
+Preparing for placements usually means juggling multiple tools — one for mock interviews, one for resumes, one for progress tracking, and another for college coordination.
 
-**PrepFly** brings everything together into a single platform.
-
-Designed specifically for **Computer Science students**, it combines AI-powered interviews, coding assessments, resume analysis, recruiter dashboards, and placement analytics into one seamless experience.
-
-Whether you're preparing for your first internship or your dream software engineering role, PrepFly helps you identify weaknesses, practice smarter, and track measurable improvement.
+**NextRound** brings everything together in one clean, multi-tenant platform with dedicated portals for **Students**, **Organization Admins**, and **Super Admins**.
 
 ---
 
-# ✨ Features
+## ✨ Features
 
-## 👨‍🎓 Student Portal
+### 👨‍🎓 Student Portal
 
-- 🎤 AI Voice Mock Interviews (with **Ava**, your AI interviewer)
-- 🤝 Peer-to-Peer Mock Interviews
-- 📄 Resume-Based Interview Generation
-- 🧠 Technical + HR + Behavioral Interviews
-- 💻 Coding Assessment Environment
-- 📊 AI Resume Score & ATS Analysis
-- 🗣 Speech & Communication Analysis
-- 📈 Performance Dashboard
-- 📑 Downloadable PDF Reports
-- 🎯 Personalized Improvement Suggestions
-- 📜 Interview History
-- 💬 Support & Feedback System
+- 🤖 **AI Mock Interviews (Ava)** — Dynamic, resume-aware or topic-based questions with instant structured feedback and rubric scoring.
+- 💬 **Live Text Interview Rooms** — Real-time chat + shared notes interview rooms with post-interview reports.
+- 📄 **Resume Analyzer & ATS Score** — Upload PDF/DOCX resumes and view ATS compatibility scores directly on the dashboard.
+- 🗺️ **Personalized Roadmap** — Guided preparation plan tailored to target role and timeline.
+- 📊 **Analytics & History** — Score trend chart, role breakdown, and clickable `Mock N` history cards opening full Q&A reports.
+- 🏆 **Achievements** — Server-validated milestones and badges synced with Supabase.
+- ⏰ **Scheduled Interviews** — Receive targeted notifications with a live countdown timer that unlocks right when the interview starts.
 
----
+### 🏫 Organization Admin Portal
 
-## 🏫 Admin Portal
+- 👨‍🎓 **Student Management** — Add, manage, and track student progress across your organization.
+- 🗓️ **Schedule AI Interviews** — Set title, topics/description, and start time; students get notified and see a live countdown.
+- 📊 **Reports & Analytics** — View real-time student performance, averages, and exportable reports.
+- 💬 **Feedback Hub** — Submit and review organization feedback.
 
-- 📚 Central Question Bank
-- 🤖 AI Question Generation
-- 📊 Student Performance Analytics
-- 📈 Placement Readiness Dashboard
-- 📥 PDF & Excel Report Generation
-- 👨‍💼 Student Management
-- 📢 Announcement & Notification System
-- 📝 Interview Configuration
-- 🎯 Coding Assessment Management
+### 👑 Super Admin Portal
+
+- 🏢 **Organization Management** — Create, monitor, and manage multiple organizations (multi-tenant).
+- 🎓 **Global Students Directory** — View and manage students across the platform.
+- 👑 **Subscriptions & Payments** — Plans, coupons, Razorpay payment tracking, and invoice generation.
+- 📈 **Analytics, Activity Logs & Data Integrity** — Real-time monitoring, notifications, and feedback management.
 
 ---
 
-## 👑 Super Admin
-
-- 🏢 Organization Management
-- 💳 Subscription Management
-- 📈 Revenue Dashboard
-- 📨 Feedback Management
-- 🔐 Multi-Tenant Management
-- ⚙ Platform Configuration
-- 📊 Global Analytics
-
----
-
-# 🏗 Architecture
+## 🏗 Architecture
 
 ```
-                  React + Vite
-                       │
-                       │
-                 HTTPS REST API
-                       │
-                 Flask Backend
-                       │
-        ┌──────────────┼──────────────┐
-        │              │              │
-    Supabase      Gemini AI      Judge0 API
- PostgreSQL         Interview      Coding
-        │
- Supabase Storage
+                  React 19 + Vite 6
+                        │
+                  HTTPS REST API
+                        │
+                  Flask Backend (Gunicorn)
+                        │
+         ┌──────────────┼──────────────┐
+         │              │              │
+     Supabase     Google Gemini     Razorpay
+   (PostgreSQL)        AI          (Billing)
 ```
 
 ---
 
-# 🧠 Core Modules
+## 🛠 Tech Stack
 
-### 🎤 AI Interview Engine
-
-Conducts realistic voice interviews with **Ava**, PrepFly's AI interviewer, based on:
-
-- Resume
-- Selected Role
-- Experience Level
-- Difficulty
-- Interview Type
-
-### 🤝 Peer-to-Peer Interview
-
-Practice mock interviews live with fellow students, swapping the roles of interviewer and candidate for realistic, human-driven practice.
+- **Frontend:** React 19, Vite 6, React Router 7, Axios, FontAwesome
+- **Backend:** Python, Flask, Flask-CORS, Gunicorn, PyMuPDF, python-docx, openpyxl, Werkzeug
+- **Database:** Supabase (PostgreSQL)
+- **Authentication:** Email/Password + Google OAuth (GSI)
+- **AI Engine:** Google Gemini (`google-generativeai`, `langchain-google-genai`)
+- **Payments:** Razorpay
+- **Deployment:** Render (Frontend & Backend auto-deploy from GitHub)
 
 ---
 
-### 💻 Coding Module
-
-Supports coding assessments with:
-
-- Multiple Languages
-- Hidden Test Cases
-- Execution Reports
-- Runtime Analysis
-
----
-
-### 📄 Resume Intelligence
-
-Automatically evaluates:
-
-- ATS Compatibility
-- Formatting
-- Keywords
-- Missing Skills
-- Resume Quality Score
-
----
-
-### 📊 Analytics
-
-Tracks:
-
-- Interview Progress
-- Coding Performance
-- Communication Skills
-- Placement Readiness
-- Historical Improvement
-
----
-
-# 🛠 Tech Stack
-
-### Frontend
-
-- React
-- Vite
-- Tailwind CSS
-- React Router
-
-### Backend
-
-- Flask
-- Python
-
-### Database
-
-- Supabase PostgreSQL
-
-### Authentication
-
-- Supabase Auth
-
-### Storage
-
-- Supabase Storage
-
-### AI
-
-- Google Gemini
-
-### Payments
-
-- Razorpay
-
-### Deployment
-
-- Vercel (Frontend)
-- Railway (Backend)
-
----
-
-# 📂 Project Structure
+## 📂 Project Structure
 
 ```
-PrepFly
-│
-├── f_frontend/
-│
-├── f_backend/
-│   ├── services/
-│   ├── uploads/
-│   ├── app.py
-│   ├── payment.py
-│   ├── subscription.py
-│   ├── webhook.py
+NextRound
+├── f_frontend/          # React 19 + Vite 6 frontend
+│   ├── public/          # Static assets & icons
+│   └── src/
+│       ├── components/  # Student, Admin, SuperAdmin & shared UI components
+│       ├── pages/       # Portal pages & containers
+│       ├── services/    # API clients
+│       └── config/      # Environment & API config
+├── f_backend/           # Python Flask backend
+│   ├── routes/          # API blueprints
+│   ├── services/        # Business logic (AI, resume, email, billing, etc.)
+│   ├── migrations/      # SQL migration scripts
+│   ├── app.py           # Main Flask application
 │   └── requirements.txt
-│
-└── scraper/
+├── render.yaml          # Render deployment config
+└── README.md
 ```
 
 ---
 
-# 🚀 Getting Started
+## 🚀 Getting Started
 
 ### Clone Repository
 
 ```bash
-git clone https://github.com/anushkasaxena07/PrepFly.git
-cd PrepFly
+git clone https://github.com/vaibhavjadhav0391-wq/interview.git
+cd interview
 ```
 
----
-
-### Backend
+### Backend Setup
 
 ```bash
 cd f_backend
-
 pip install -r requirements.txt
-
 python app.py
 ```
 
----
-
-### Frontend
+### Frontend Setup
 
 ```bash
 cd f_frontend
-
 npm install
-
 npm run dev
 ```
 
----
-
 ### Environment Variables
 
-Create a `.env` file inside `f_backend/` with the following keys before running the backend:
+Create `f_backend/.env`:
 
-```
+```env
 GEMINI_API_KEY=
 SUPABASE_URL=
 SUPABASE_SERVICE_KEY=
-SMTP_EMAIL=
-SMTP_PASSWORD=
 GOOGLE_CLIENT_ID=
 RAZORPAY_KEY_ID=
 RAZORPAY_KEY_SECRET=
@@ -313,42 +157,16 @@ JWT_SECRET_KEY=
 FRONTEND_URL=
 ```
 
----
+Create `f_frontend/.env`:
 
-# 🌟 Why PrepFly?
-
-Unlike traditional placement preparation platforms, PrepFly doesn't just conduct interviews—it understands the student's journey.
-
-Every interview, coding challenge, and resume analysis contributes to a personalized learning path, helping students continuously improve instead of simply receiving scores.
-
----
-
-# 📊 Roadmap
-
-- [x] AI Mock Interviews (Ava)
-- [x] Resume Analysis
-- [x] Coding Assessments
-- [x] PDF Reports
-- [x] Admin Dashboard
-- [x] Super Admin Dashboard
-- [x] Feedback System
-- [x] Subscription Management
-- [ ] Peer-to-Peer Live Interview Screenshots & Docs
-- [ ] Live Coding Collaboration
-- [ ] Company-Specific Interview Simulation
-- [ ] Mobile Application
+```env
+VITE_BACKEND_URL=
+VITE_GOOGLE_CLIENT_ID=
+```
 
 ---
 
-# 🤝 Contributing
-
-Contributions, feature requests, and suggestions are always welcome.
-
-If you have an idea that can improve PrepFly, feel free to open an [issue](https://github.com/anushkasaxena07/PrepFly/issues) or submit a pull request.
-
----
-
-# 📜 License
+## 📜 License
 
 This project is licensed under the MIT License.
 
@@ -356,8 +174,6 @@ This project is licensed under the MIT License.
 
 <div align="center">
 
-### 💙 Built to help Computer Science students prepare with confidence.
-
-**If you found this project useful, consider giving it a ⭐ on GitHub!**
+**Built with ❤️ for NextRound.**
 
 </div>
