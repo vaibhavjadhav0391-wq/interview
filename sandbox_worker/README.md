@@ -1,6 +1,6 @@
-# PrepFly Isolated Sandbox Worker
+# NextRound Isolated Sandbox Worker
 
-The PrepFly Sandbox Worker is an isolated, dedicated execution service designed to execute untrusted user-submitted code inside a hardened security boundary.
+The NextRound Sandbox Worker is an isolated, dedicated execution service designed to execute untrusted user-submitted code inside a hardened security boundary.
 
 Untrusted candidate code is **never** executed inside the core Flask web process.
 
@@ -115,7 +115,7 @@ docker run --rm \
   --tmpfs /tmp:rw,noexec,nosuid,size=32m \
   -v <scratch_dir>:/scratch:rw \
   -w /scratch \
-  prepfly-sandbox-runner:latest python3 -I -B solution.py
+  nextround-sandbox-runner:latest python3 -I -B solution.py
 ```
 
 ### 3. MicroVM / gVisor Integration
