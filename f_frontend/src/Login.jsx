@@ -81,7 +81,7 @@ export default function Login() {
 
   const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
-  /* ── Google SDK ── */
+  /* ── Google SDK + Backend Pre-warm ── */
   useEffect(() => {
     const src = "https://accounts.google.com/gsi/client";
     if (!document.querySelector(`script[src="${src}"]`)) {
@@ -91,6 +91,8 @@ export default function Login() {
       s.defer = true;
       document.head.appendChild(s);
     }
+    // Pre-warm Render backend immediately so login doesn't wait on cold-start
+    fetch(`${API}/health`, { method: "GET" }).catch(() => {});
   }, []);
 
   /* ── helpers ── */
@@ -171,11 +173,17 @@ export default function Login() {
     setGoogleLoading(true); setMessage({ text: "", type: "" });
     try {
       const { data } = await axios.post(`${API}/auth/google/verify`,
-        { credential: gRes.credential }, { withCredentials: true });
+        { credential: gRes.credential }, { withCredentials: true, timeout: 25000 });
       saveUser(data);
       ok("Signed in with Google! Redirecting…");
-      setTimeout(() => handleRoleRedirect(data), 800);
-    } catch (e) { err(e, "Google sign-in failed."); }
+      handleRoleRedirect(data);
+    } catch (e) {
+      if (e?.code === "ECONNABORTED") {
+        msg("Server is waking up. Please try Google Sign-In again in a few seconds.");
+      } else {
+        err(e, "Google sign-in failed.");
+      }
+    }
     finally { setGoogleLoading(false); }
   };
 
@@ -289,20 +297,31 @@ export default function Login() {
     const { email, password } = formData;
     if (!email || !password) { msg("Email and password are required."); return; }
     setIsLoading(true); setMessage({ text: "", type: "" });
+    const slowTimer = setTimeout(() => {
+      setMessage({ text: "Server is waking up, please wait a moment…", type: "success" });
+    }, 3500);
     try {
-      const { data } = await axios.post(`${API}/login`, { email, password }, { withCredentials: true });
+      const { data } = await axios.post(`${API}/login`, { email, password }, { withCredentials: true, timeout: 25000 });
+      clearTimeout(slowTimer);
       if (data?.access_token && !data?.otp_required) {
         saveUser(data);
         ok("Login successful! Redirecting…");
-        setTimeout(() => handleRoleRedirect(data), 400);
+        handleRoleRedirect(data);
         return;
       }
       ok(data.message);
       setOtpEmail(email);
       setOtpCountdown(300);
       goTo("login-otp");
-    } catch (e) { err(e, "Invalid credentials."); }
-    finally { setIsLoading(false); }
+    } catch (e) {
+      clearTimeout(slowTimer);
+      if (e?.code === "ECONNABORTED") {
+        msg("Server is waking up. Please click Login again in a few seconds.");
+      } else {
+        err(e, "Invalid credentials.");
+      }
+    }
+    finally { clearTimeout(slowTimer); setIsLoading(false); }
   };
 
   const handleVerifyLoginOtp = async (e) => {
