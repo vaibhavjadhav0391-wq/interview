@@ -33,11 +33,16 @@ export default function SuperAdminContainer() {
   };
 
   useEffect(() => {
-    const token = localStorage.getItem("superadmin_access_token") || localStorage.getItem("access_token");
-    if (!token) {
-      window.location.href = "/superadmin/login";
-      return;
-    }
+    const checkAuth = () => {
+      const token = localStorage.getItem("superadmin_access_token");
+      if (!token) {
+        window.location.replace("/superadmin/login");
+        return false;
+      }
+      return true;
+    };
+
+    if (!checkAuth()) return;
 
     try {
       const u = JSON.parse(localStorage.getItem("superadmin_user") || "{}");
@@ -45,7 +50,19 @@ export default function SuperAdminContainer() {
     } catch (e) {
       console.error("Parse SuperAdmin session error:", e);
     }
+
+    // Re-check auth if browser restores page via Back button (bfcache)
+    window.addEventListener("pageshow", checkAuth);
+    window.addEventListener("storage", checkAuth);
+    return () => {
+      window.removeEventListener("pageshow", checkAuth);
+      window.removeEventListener("storage", checkAuth);
+    };
   }, []);
+
+  if (!localStorage.getItem("superadmin_access_token")) {
+    return null;
+  }
 
   const renderContent = () => {
     switch (activeTab) {

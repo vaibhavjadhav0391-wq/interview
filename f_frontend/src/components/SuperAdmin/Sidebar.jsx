@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNextRoundTheme } from '../ui/ThemeContext';
+import { clearSuperAdminCache } from '../../services/superAdminAPI';
 
 export default function Sidebar({ activeTab, setActiveTab, isCollapsed, setIsCollapsed }) {
   const { isSunrise } = useNextRoundTheme();
@@ -18,9 +19,16 @@ export default function Sidebar({ activeTab, setActiveTab, isCollapsed, setIsCol
   ];
 
   const handleLogout = () => {
+    const saToken = localStorage.getItem("superadmin_access_token");
     localStorage.removeItem("superadmin_access_token");
     localStorage.removeItem("superadmin_user");
-    window.location.href = "/superadmin/login";
+    if (saToken && localStorage.getItem("access_token") === saToken) {
+      localStorage.removeItem("access_token");
+      localStorage.removeItem("user");
+    }
+    sessionStorage.removeItem("superadmin_active_tab");
+    clearSuperAdminCache();
+    window.location.replace("/superadmin/login");
   };
 
   return (

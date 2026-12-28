@@ -11,9 +11,12 @@ export const getSuperAdminCache = (key, maxAgeMs = 120000) => {
 export const setSuperAdminCache = (key, data) => {
   _saCache.set(key, { data, ts: Date.now() });
 };
+export const clearSuperAdminCache = () => {
+  _saCache.clear();
+};
 
 export const superAdminFetch = async (endpoint, options = {}) => {
-  const token = localStorage.getItem("superadmin_access_token") || localStorage.getItem("access_token");
+  const token = localStorage.getItem("superadmin_access_token");
 
   const headers = {
     "Content-Type": "application/json",
