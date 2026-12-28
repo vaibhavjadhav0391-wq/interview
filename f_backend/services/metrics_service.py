@@ -1,9 +1,14 @@
 import calendar
 import json
 import logging
+import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
+
+_DASHBOARD_CACHE: Dict[str, Any] = {"data": None, "ts": 0.0}
+_DASHBOARD_CACHE_TTL_S = 60.0
 
 
 def get_supabase():
@@ -200,6 +205,10 @@ def get_dashboard_overview() -> Dict[str, Any]:
     Calculates 100% verified real dashboard overview metrics from live database tables.
     Zero synthetic fallbacks, zero hardcoded numbers.
     """
+    now_ts = time.time()
+    if _DASHBOARD_CACHE["data"] is not None and (now_ts - _DASHBOARD_CACHE["ts"]) < _DASHBOARD_CACHE_TTL_S:
+        return _DASHBOARD_CACHE["data"]
+
     now = datetime.now(timezone.utc)
     today_start = datetime(now.year, now.month, now.day, tzinfo=timezone.utc)
     current_month_start = datetime(now.year, now.month, 1, tzinfo=timezone.utc)
@@ -215,13 +224,20 @@ def get_dashboard_overview() -> Dict[str, Any]:
     thirty_days_ago = now - timedelta(days=30)
     sixty_days_ago = now - timedelta(days=60)
 
-    # Fetch source rows
-    all_orgs = _fetch_organizations()
-    all_users = _fetch_rows("users")
-    all_payments = _fetch_rows("payment")
-    all_interviews = _fetch_interviews()
-    all_code_subs = _fetch_code_submissions()
-    all_api_usage = _fetch_api_usage()
+    # Fetch all source tables in parallel for fast initial dashboard load
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        f_orgs = pool.submit(_fetch_organizations)
+        f_users = pool.submit(_fetch_rows, "users")
+        f_payments = pool.submit(_fetch_rows, "payment")
+        f_interviews = pool.submit(_fetch_interviews)
+        f_code_subs = pool.submit(_fetch_code_submissions)
+        f_api_usage = pool.submit(_fetch_api_usage)
+        all_orgs = f_orgs.result()
+        all_users = f_users.result()
+        all_payments = f_payments.result()
+        all_interviews = f_interviews.result()
+        all_code_subs = f_code_subs.result()
+        all_api_usage = f_api_usage.result()
 
     # Organizations breakdown
     total_orgs = len(all_orgs)
@@ -423,7 +439,7 @@ def get_dashboard_overview() -> Dict[str, Any]:
     # Percentage changes
     revenue_growth_badge = compute_percentage_change(current_month_rev_paise, prev_month_rev_paise)
 
-    return {
+    result = {
         "total_organizations": total_orgs,
         "colleges_count": colleges_count,
         "companies_count": companies_count,
@@ -466,6 +482,9 @@ def get_dashboard_overview() -> Dict[str, Any]:
             "label2": "Coding Challenges"
         }
     }
+    _DASHBOARD_CACHE["data"] = result
+    _DASHBOARD_CACHE["ts"] = now_ts
+    return result
 
 
 # ==============================================================================
