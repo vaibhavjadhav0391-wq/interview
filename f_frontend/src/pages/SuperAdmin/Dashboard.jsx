@@ -47,7 +47,7 @@ export default function Dashboard() {
         <StatsCard title="AI Interviews" value={stats?.total_interviews ?? 0} subtext="Conducted Platform-wide" icon="🎤" color="#3b82f6" />
         <StatsCard title="Coding Tests" value={stats?.total_coding_tests ?? 0} subtext="Submissions Evaluated" icon="💻" color="#a855f7" />
         <StatsCard title="AI API Calls" value={stats?.total_ai_api_calls ?? 0} subtext="Gemini & Speech Calls" icon="🤖" color="#6d28d9" />
-        <StatsCard title="Storage Used" value={stats?.storage_used_gb ?? "0.0 GB"} subtext="PostgreSQL & Records" icon="💾" color="#64748b" />
+        <StatsCard title="Total Records" value={stats?.total_records ?? stats?.storage_used_gb ?? 0} subtext="Live Supabase Rows" icon="💾" color="#64748b" />
       </div>
 
       {/* SECTION 2: REVENUE & GROWTH CHARTS */}

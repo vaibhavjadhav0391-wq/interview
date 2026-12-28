@@ -11344,7 +11344,15 @@ def superadmin_dashboard():
         "total_interviews": overview["total_interviews"],
         "total_coding_tests": overview["total_coding_tests"],
         "total_ai_api_calls": overview["total_ai_api_calls"],
-        "storage_used_gb": f"{round(overview['total_interviews'] * 0.15 + overview['total_students'] * 0.05, 1)} GB",
+        "total_records": (
+            overview["total_organizations"]
+            + overview["total_admins"]
+            + overview["total_students"]
+            + overview["total_interviews"]
+            + overview["total_coding_tests"]
+            + overview["total_ai_api_calls"]
+        ),
+        "storage_used_gb": f"{(overview['total_organizations'] + overview['total_admins'] + overview['total_students'] + overview['total_interviews'] + overview['total_coding_tests'] + overview['total_ai_api_calls'])} rows",
         "recent_payments": overview["recent_payments"],
         "recent_organizations": overview["recent_organizations"],
         "revenue_trend": overview["revenue_trend"],
