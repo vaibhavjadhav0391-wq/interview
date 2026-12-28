@@ -456,16 +456,16 @@ export default function ActivityLogs() {
 
       {/* BULK ACTIONS TOOLBAR (WHEN ROWS SELECTED) */}
       {selectedIds.length > 0 && (
-        <div style={{ background: 'rgba(109,40,217,0.12)', border: '1px solid rgba(109,40,217,0.3)', borderRadius: '10px', padding: '10px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span style={{ fontSize: '12px', fontWeight: 800, color: '#fff' }}>
-            ✓ {selectedIds.length} event logs selected
+        <div style={{ background: '#f5f3ff', border: '1px solid #c4b5fd', borderRadius: '10px', padding: '10px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span style={{ fontSize: '13px', fontWeight: 700, color: '#4c1d95' }}>
+            ✓ {selectedIds.length} log(s) selected
           </span>
           <div style={{ display: 'flex', gap: '8px' }}>
-            <button onClick={exportCSV} style={{ background: '#6d28d9', border: 'none', color: '#090d16', padding: '6px 12px', borderRadius: '6px', fontSize: '11px', fontWeight: 900, cursor: 'pointer' }}>
-              📥 Export Selected
+            <button onClick={exportCSV} style={{ background: '#6d28d9', border: 'none', color: '#ffffff', padding: '7px 14px', borderRadius: '7px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}>
+              Export Selected
             </button>
-            <button onClick={handleBulkDelete} style={{ background: '#ef4444', border: 'none', color: '#fff', padding: '6px 12px', borderRadius: '6px', fontSize: '11px', fontWeight: 900, cursor: 'pointer' }}>
-              🗑 Delete Selected
+            <button onClick={handleBulkDelete} style={{ background: '#ef4444', border: 'none', color: '#ffffff', padding: '7px 14px', borderRadius: '7px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}>
+              Delete Selected
             </button>
           </div>
         </div>
@@ -473,33 +473,31 @@ export default function ActivityLogs() {
 
       {/* VIEW CONTENT: TABLE / TIMELINE / ANALYTICS */}
       {loading ? (
-        <div style={{ color: '#6d28d9', padding: '60px', textAlign: 'center', fontWeight: 800 }}>
-          ⚡ Loading SOC telemetry & audit events...
+        <div style={{ color: '#6d28d9', padding: '40px', textAlign: 'center', fontWeight: 700 }}>
+          Loading Activity Logs...
         </div>
       ) : viewMode === 'table' ? (
         
-        /* VIEW 1: ENTERPRISE AUDIT LOG TABLE */
-        <div className="card" style={{ background: 'rgba(12,18,32,0.85)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '16px', padding: '20px', overflowX: 'auto' }}>
+        /* VIEW 1: SIMPLE READABLE AUDIT LOG TABLE */
+        <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '14px', padding: '16px', overflowX: 'auto' }}>
           {logsList.length === 0 ? (
-            <div style={{ color: '#94a3b8', padding: '40px', textAlign: 'center' }}>
-              No audit logs matching your SOC filter criteria.
+            <div style={{ color: '#64748b', padding: '36px', textAlign: 'center' }}>
+              No activity logs found.
             </div>
           ) : (
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', textAlign: 'left', color: '#f0f4fd' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px', textAlign: 'left', color: '#0f172a' }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)', color: '#94a3b8', fontSize: '11px', textTransform: 'uppercase' }}>
-                  <th style={{ padding: '10px 6px', width: '30px' }}>
+                <tr style={{ borderBottom: '2px solid #e2e8f0', color: '#475569', fontSize: '11px', textTransform: 'uppercase', background: '#f8fafc' }}>
+                  <th style={{ padding: '10px 8px', width: '32px' }}>
                     <input type="checkbox" onChange={handleSelectAll} checked={selectedIds.length === logsList.length && logsList.length > 0} />
                   </th>
-                  <th style={{ padding: '10px' }}>Event ID</th>
-                  <th style={{ padding: '10px' }}>Timestamp</th>
-                  <th style={{ padding: '10px' }}>Severity</th>
+                  <th style={{ padding: '10px' }}>Time</th>
+                  <th style={{ padding: '10px' }}>Level</th>
                   <th style={{ padding: '10px' }}>Category</th>
-                  <th style={{ padding: '10px' }}>Action & Target</th>
-                  <th style={{ padding: '10px' }}>Performed By</th>
+                  <th style={{ padding: '10px' }}>Action</th>
+                  <th style={{ padding: '10px' }}>User</th>
                   <th style={{ padding: '10px' }}>Organization</th>
                   <th style={{ padding: '10px' }}>Status</th>
-                  <th style={{ padding: '10px' }}>IP / Location</th>
                   <th style={{ padding: '10px', textAlign: 'right' }}>Details</th>
                 </tr>
               </thead>
@@ -507,83 +505,75 @@ export default function ActivityLogs() {
                 {logsList.map(log => {
                   const sInfo = getSeverityBadge(log.severity);
                   const isChecked = selectedIds.includes(log.id);
+                  const cleanTime = (log.created_at || '').replace('T', ' ').slice(0, 19);
                   return (
                     <tr
                       key={log.id}
                       style={{
-                        borderBottom: '1px solid rgba(255,255,255,0.04)',
-                        background: isChecked ? 'rgba(109,40,217,0.05)' : log.severity === 'Critical' ? 'rgba(239,68,68,0.05)' : 'transparent',
+                        borderBottom: '1px solid #f1f5f9',
+                        background: isChecked ? '#f5f3ff' : log.severity === 'Critical' ? '#fef2f2' : '#ffffff',
                         borderLeft: log.severity === 'Critical' ? '3px solid #ef4444' : log.severity === 'Warning' ? '3px solid #f59e0b' : '3px solid transparent'
                       }}
                     >
-                      <td style={{ padding: '12px 6px' }}>
+                      <td style={{ padding: '12px 8px' }}>
                         <input type="checkbox" checked={isChecked} onChange={() => handleSelectRow(log.id)} />
                       </td>
 
-                      <td style={{ padding: '12px 10px', fontWeight: 900, color: '#a78bfa', fontFamily: 'monospace' }}>
-                        {log.id}
-                      </td>
-
-                      <td style={{ padding: '12px 10px', color: '#94a3b8', whiteSpace: 'nowrap' }}>
-                        {log.created_at}
+                      <td style={{ padding: '12px 10px', color: '#475569', whiteSpace: 'nowrap', fontSize: '12px' }}>
+                        {cleanTime}
                       </td>
 
                       <td style={{ padding: '12px 10px' }}>
-                        <span style={{ fontSize: '10px', padding: '2px 8px', borderRadius: '4px', background: sInfo.bg, color: sInfo.color, border: `1px solid ${sInfo.border}`, fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                          {sInfo.icon} {log.severity}
+                        <span style={{ fontSize: '11px', padding: '3px 8px', borderRadius: '6px', background: sInfo.bg, color: sInfo.color, border: `1px solid ${sInfo.border}`, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                          {sInfo.icon} {log.severity || 'Info'}
                         </span>
                       </td>
 
-                      <td style={{ padding: '12px 10px', fontWeight: 800, color: '#6d28d9' }}>
-                        {log.category}
+                      <td style={{ padding: '12px 10px', fontWeight: 700, color: '#6d28d9' }}>
+                        {log.category || 'General'}
                       </td>
 
                       <td style={{ padding: '12px 10px', maxWidth: '240px' }}>
-                        <div style={{ fontWeight: 800, color: '#fff' }}>{log.action}</div>
-                        {log.target && <div style={{ fontSize: '10px', color: '#94a3b8' }}>Target: {log.target}</div>}
+                        <div style={{ fontWeight: 700, color: '#0f172a' }}>{log.action || '—'}</div>
+                        {log.target && <div style={{ fontSize: '11px', color: '#64748b' }}>{log.target}</div>}
                       </td>
 
                       <td style={{ padding: '12px 10px' }}>
-                        <div style={{ fontWeight: 700, color: '#fff' }}>{log.performed_by_name || log.performed_by_email || log.actor_id}</div>
-                        <span style={{ fontSize: '9px', padding: '1px 6px', borderRadius: '4px', background: 'rgba(255,255,255,0.06)', color: '#cbd5e1' }}>
-                          {log.performed_by_role || log.actor_type}
+                        <div style={{ fontWeight: 600, color: '#0f172a' }}>{log.performed_by_name || log.performed_by_email || log.actor_id || '—'}</div>
+                        <span style={{ fontSize: '10px', padding: '2px 6px', borderRadius: '4px', background: '#f1f5f9', color: '#475569', fontWeight: 600 }}>
+                          {log.performed_by_role || log.actor_type || 'User'}
                         </span>
                       </td>
 
-                      <td style={{ padding: '12px 10px', color: '#e2e8f0', fontWeight: 600 }}>
-                        {log.organization_name || log.organization_id}
+                      <td style={{ padding: '12px 10px', color: '#334155', fontWeight: 600 }}>
+                        {log.organization_name || log.organization_id || '—'}
                       </td>
 
                       <td style={{ padding: '12px 10px' }}>
                         <span style={{
-                          fontSize: '10px', padding: '2px 8px', borderRadius: '4px', fontWeight: 800,
-                          background: log.status === 'Success' ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)',
-                          color: log.status === 'Success' ? '#10b981' : '#f87171'
+                          fontSize: '11px', padding: '3px 8px', borderRadius: '6px', fontWeight: 700,
+                          background: log.status === 'Success' ? '#ecfdf5' : '#fef2f2',
+                          color: log.status === 'Success' ? '#059669' : '#dc2626'
                         }}>
-                          {log.status === 'Success' ? '✓ Success' : '✕ Failed'}
+                          {log.status === 'Success' ? 'Success' : (log.status || 'Failed')}
                         </span>
-                      </td>
-
-                      <td style={{ padding: '12px 10px', fontFamily: 'monospace', color: '#94a3b8', fontSize: '11px' }}>
-                        <div>{log.ip_address}</div>
-                        {log.location && <div style={{ fontSize: '10px', color: '#64748b' }}>{log.location}</div>}
                       </td>
 
                       <td style={{ padding: '12px 10px', textAlign: 'right' }}>
                         <button
                           onClick={() => openInspector(log)}
                           style={{
-                            background: 'rgba(255,255,255,0.06)',
-                            border: '1px solid rgba(255,255,255,0.12)',
-                            color: '#fff',
+                            background: '#f1f5f9',
+                            border: '1px solid #cbd5e1',
+                            color: '#0f172a',
                             padding: '5px 12px',
                             borderRadius: '6px',
-                            fontSize: '11px',
-                            fontWeight: 800,
+                            fontSize: '11.5px',
+                            fontWeight: 700,
                             cursor: 'pointer'
                           }}
                         >
-                          👁 Details
+                          View
                         </button>
                       </td>
                     </tr>

@@ -1,5 +1,17 @@
 import { BACKEND_URL } from '../config/apiConfig';
 
+// Lightweight in-memory cache for instant SuperAdmin tab switching
+const _saCache = new Map();
+export const getSuperAdminCache = (key, maxAgeMs = 120000) => {
+  const hit = _saCache.get(key);
+  if (!hit) return null;
+  if (Date.now() - hit.ts > maxAgeMs) return null;
+  return hit.data;
+};
+export const setSuperAdminCache = (key, data) => {
+  _saCache.set(key, { data, ts: Date.now() });
+};
+
 export const superAdminFetch = async (endpoint, options = {}) => {
   const token = localStorage.getItem("superadmin_access_token") || localStorage.getItem("access_token");
 

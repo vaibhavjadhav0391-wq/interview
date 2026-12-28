@@ -2,11 +2,12 @@ import React, { useState, useEffect } from 'react';
 import StatsCard from '../../components/SuperAdmin/StatsCard';
 import RevenueChart from '../../components/SuperAdmin/RevenueChart';
 import AnalyticsChart from '../../components/Admin/AnalyticsChart';
-import { getSuperAdminDashboardStats } from '../../services/superAdminAPI';
+import { getSuperAdminDashboardStats, getSuperAdminCache, setSuperAdminCache } from '../../services/superAdminAPI';
 
 export default function Dashboard() {
-  const [stats, setStats] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const cached = getSuperAdminCache('dashboard_stats');
+  const [stats, setStats] = useState(cached);
+  const [loading, setLoading] = useState(!cached);
 
   useEffect(() => {
     fetchStats();
@@ -16,6 +17,7 @@ export default function Dashboard() {
     try {
       const data = await getSuperAdminDashboardStats();
       setStats(data);
+      setSuperAdminCache('dashboard_stats', data);
     } catch (e) {
       console.error(e);
     } finally {
@@ -23,8 +25,8 @@ export default function Dashboard() {
     }
   };
 
-  if (loading) {
-    return <div style={{ color: "#ec4899", padding: "40px", textAlign: "center" }}>👑 Loading Super Admin Executive Metrics...</div>;
+  if (loading && !stats) {
+    return <div style={{ color: "#6d28d9", padding: "40px", textAlign: "center", fontWeight: 700 }}>Loading Dashboard...</div>;
   }
 
   return (

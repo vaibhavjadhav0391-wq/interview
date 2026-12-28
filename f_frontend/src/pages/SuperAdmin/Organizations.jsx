@@ -3,12 +3,15 @@ import OrganizationTable from '../../components/SuperAdmin/OrganizationTable';
 import {
   getSuperAdminOrganizations,
   deleteSuperAdminOrganization,
-  sendSuperAdminNotification
+  sendSuperAdminNotification,
+  getSuperAdminCache,
+  setSuperAdminCache
 } from '../../services/superAdminAPI';
 
 export default function Organizations({ onNavigateCreate }) {
-  const [orgs, setOrgs] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const cachedOrgs = getSuperAdminCache('organizations');
+  const [orgs, setOrgs] = useState(cachedOrgs || []);
+  const [loading, setLoading] = useState(!cachedOrgs);
   const [activeTab, setActiveTab] = useState('directory');
 
   // Drawer state
@@ -36,9 +39,10 @@ export default function Organizations({ onNavigateCreate }) {
       const data = await getSuperAdminOrganizations();
       const list = Array.isArray(data) ? data : (data?.organizations || data?.data || data?.items || []);
       setOrgs(list);
+      setSuperAdminCache('organizations', list);
     } catch (e) {
       console.error(e);
-      setOrgs([]);
+      if (!cachedOrgs) setOrgs([]);
     } finally {
       setLoading(false);
     }
@@ -91,10 +95,10 @@ export default function Organizations({ onNavigateCreate }) {
     }
   };
 
-  if (loading) {
+  if (loading && orgs.length === 0) {
     return (
-      <div style={{ color: "#6d28d9", padding: "60px", textAlign: "center", fontWeight: 800 }}>
-        ⚡ Loading Global Organization Management Center...
+      <div style={{ color: "#6d28d9", padding: "40px", textAlign: "center", fontWeight: 700 }}>
+        Loading Organizations...
       </div>
     );
   }

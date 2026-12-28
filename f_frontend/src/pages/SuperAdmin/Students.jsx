@@ -3,12 +3,15 @@ import {
   getSuperAdminStudents,
   updateSuperAdminStudent,
   deleteSuperAdminStudent,
-  sendSuperAdminNotification
+  sendSuperAdminNotification,
+  getSuperAdminCache,
+  setSuperAdminCache
 } from '../../services/superAdminAPI';
 
 export default function Students() {
-  const [students, setStudents] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const cachedStudents = getSuperAdminCache('students');
+  const [students, setStudents] = useState(cachedStudents || []);
+  const [loading, setLoading] = useState(!cachedStudents);
   const [activeTab, setActiveTab] = useState('directory');
 
   // Search and Filter States
@@ -43,9 +46,10 @@ export default function Students() {
       const data = await getSuperAdminStudents();
       const list = Array.isArray(data) ? data : (data?.students || data?.data || data?.items || []);
       setStudents(list);
+      setSuperAdminCache('students', list);
     } catch (e) {
       console.error("Error fetching students:", e);
-      setStudents([]);
+      if (!cachedStudents) setStudents([]);
     } finally {
       setLoading(false);
     }
