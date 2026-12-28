@@ -257,7 +257,8 @@ export default function Subscriptions() {
 
   const filteredPlans = plans.filter(p => {
     const matchesSearch = !searchPlan || p.plan_name?.toLowerCase().includes(searchPlan.toLowerCase());
-    const matchesStatus = statusFilter === 'All' || p.status === statusFilter;
+    const pStatus = p.status || 'Active';
+    const matchesStatus = statusFilter === 'All' || pStatus === statusFilter;
     return matchesSearch && matchesStatus;
   });
 

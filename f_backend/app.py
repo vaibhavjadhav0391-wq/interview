@@ -11039,11 +11039,28 @@ def superadmin_subscriptions():
             "orgs_count": data.get("orgs_count", 8),
             "updated_at": datetime.utcnow().strftime("%Y-%m-%d")
         }
-        try:
-            supabase.table("platform_plans").upsert(new_plan).execute()
-        except Exception as e:
-            print("Upsert plan notice:", e)
-        return jsonify({"message": "Subscription plan saved successfully", "plan": new_plan}), 201
+        saved_row = dict(new_plan)
+        upsert_payload = dict(new_plan)
+        upsert_ok = False
+        last_err = None
+        for _ in range(12):
+            try:
+                res = supabase.table("platform_plans").upsert(upsert_payload).execute()
+                if res and getattr(res, "data", None):
+                    saved_row = {**new_plan, **res.data[0]}
+                upsert_ok = True
+                break
+            except Exception as e:
+                last_err = e
+                m = re.search(r"Could not find the '([^']+)' column", str(e))
+                if m and m.group(1) in upsert_payload:
+                    upsert_payload.pop(m.group(1), None)
+                    continue
+                break
+        if not upsert_ok:
+            print("Upsert plan error:", last_err)
+            return jsonify({"error": f"Failed to save subscription plan: {last_err}"}), 500
+        return jsonify({"message": "Subscription plan saved successfully", "plan": saved_row}), 201
 
     plans = []
     try:

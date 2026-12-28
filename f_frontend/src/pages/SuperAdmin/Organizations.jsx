@@ -136,13 +136,6 @@ export default function Organizations({ onNavigateCreate }) {
           >
             ➕ Create Organization &amp; Admin
           </button>
-          
-          <button
-            onClick={() => setShowBulkImportModal(true)}
-            style={{ background: "#f1f5f9", border: "1px solid #cbd5e1", borderRadius: "8px", padding: "9px 14px", color: "#0f172a", fontSize: "12px", fontWeight: 700, cursor: "pointer" }}
-          >
-            📥 Bulk Import (CSV)
-          </button>
 
           <button
             onClick={() => setShowBroadcastModal(true)}
