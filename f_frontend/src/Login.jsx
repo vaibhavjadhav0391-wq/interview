@@ -267,6 +267,12 @@ export default function Login() {
     setIsLoading(true); setMessage({ text: "", type: "" });
     try {
       const { data } = await axios.post(`${API}/register`, { name, email, password });
+      if (data?.access_token && !data?.otp_required) {
+        saveUser(data);
+        ok("Account created! Redirecting…");
+        handleRoleRedirect(data);
+        return;
+      }
       ok(data.message);
       setOtpEmail(email);
       setOtpCountdown(300);

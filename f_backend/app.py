@@ -1537,6 +1537,17 @@ def register():
             return jsonify({"error": "Email already registered"}), 400
 
         if os.getenv("LOGIN_OTP_REQUIRED", "false").strip().lower() != "true":
+            hashed_pw = generate_password_hash(password)
+            new_user_payload = {
+                "id": str(uuid.uuid4()),
+                "name": name,
+                "email": email,
+                "password": hashed_pw,
+                "role": "candidate",
+                "created_at": datetime.utcnow().isoformat()
+            }
+            ins = supabase.table("users").insert(new_user_payload).execute()
+            user = (ins.data[0] if ins and getattr(ins, "data", None) else new_user_payload)
             access_token = jwt.encode({
                 "sub": user["id"],
                 "role": user.get("role", "candidate"),
@@ -1544,18 +1555,18 @@ def register():
                 "organization_id": user.get("organization_id"),
                 "exp": datetime.utcnow() + timedelta(days=7)
             }, _get_jwt_secret(), algorithm="HS256")
-            log_authentication(email, "email_password", True, get_client_ip())
+            log_authentication(email, "email_password_signup", True, get_client_ip())
             return jsonify({
-                "message": "Login successful",
+                "message": "Account created successfully",
                 "access_token": access_token,
                 "user_id": user["id"],
                 "id": user["id"],
-                "name": user.get("name", ""),
+                "name": user.get("name", name),
                 "email": user["email"],
                 "role": user.get("role", "candidate"),
                 "organization_id": user.get("organization_id"),
                 "otp_required": False
-            }), 200
+            }), 201
 
         if not check_otp_rate_limit(email):
             return jsonify({"error": "Too many requests. Try again in 10 minutes."}), 429
