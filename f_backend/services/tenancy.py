@@ -272,6 +272,43 @@ def link_student_to_college(user_id: str, org_id: str, db_client, roll_number: s
     except Exception as err:
         logger.debug("Failed to update users organization_id: %s", err)
 
+    # 4. Also upsert/reactivate the student in the `students` roster so Admin immediately sees them
+    try:
+        u_res = db_client.table("users").select("name,email").eq("id", user_id).limit(1).execute()
+        u_info = (u_res.data[0] if u_res and getattr(u_res, "data", None) else {}) or {}
+        s_email = str(u_info.get("email") or "").strip().lower()
+        s_name = str(u_info.get("name") or (s_email.split("@")[0] if s_email else "Student")).strip()
+        s_dept = department or "General"
+
+        s_exist = None
+        if s_email:
+            s_q = db_client.table("students").select("id").eq("organization_id", org_id).eq("email", s_email).limit(1).execute()
+            if s_q and getattr(s_q, "data", None):
+                s_exist = s_q.data[0]["id"]
+        if not s_exist:
+            s_q2 = db_client.table("students").select("id").eq("organization_id", org_id).eq("id", user_id).limit(1).execute()
+            if s_q2 and getattr(s_q2, "data", None):
+                s_exist = s_q2.data[0]["id"]
+
+        if s_exist:
+            db_client.table("students").update({
+                "status": "Active",
+                "name": s_name,
+                "department": s_dept,
+            }).eq("id", s_exist).execute()
+        else:
+            db_client.table("students").insert({
+                "id": str(user_id),
+                "organization_id": org_id,
+                "name": s_name,
+                "email": s_email,
+                "department": s_dept,
+                "status": "Active",
+                "created_at": now_iso,
+            }).execute()
+    except Exception as err:
+        logger.warning("Failed to sync students roster on college join: %s", err)
+
     return True
 
 
