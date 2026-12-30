@@ -13040,6 +13040,137 @@ def cache_clear_endpoint():
     }), 200
 
 
+@app.route("/api/practice/attempts", methods=["POST"])
+@app.route("/practice/attempts", methods=["POST"])
+def save_practice_attempt():
+    """Stores a student's Technical MCQ or Aptitude test score in activity_logs (zero DB migration)."""
+    auth_header = request.headers.get("Authorization", "")
+    if not auth_header.startswith("Bearer "):
+        return jsonify({"error": "Authentication required"}), 401
+    token = auth_header.split(" ", 1)[1].strip()
+    try:
+        payload = jwt.decode(token, _get_jwt_secret(), algorithms=["HS256"])
+    except Exception:
+        return jsonify({"error": "Invalid or expired token"}), 401
+
+    user_id = str(payload.get("sub") or "")
+    email = str(payload.get("email") or "").strip().lower()
+    org_id = str(payload.get("organization_id") or "").strip()
+
+    # Resolve student name & org_id from DB if missing from token
+    student_name = email.split("@")[0] if email else "Student"
+    try:
+        u_res = supabase.table("users").select("name,email,organization_id").eq("id", user_id).limit(1).execute()
+        if u_res and u_res.data:
+            u = u_res.data[0]
+            student_name = u.get("name") or student_name
+            email = u.get("email") or email
+            org_id = str(u.get("organization_id") or org_id or "").strip()
+    except Exception:
+        pass
+
+    data = request.get_json(silent=True) or {}
+    subject = str(data.get("subject") or "General").strip()
+    group = str(data.get("group") or "Technical").strip()
+    score = int(data.get("score") or 0)
+    total = max(1, int(data.get("total") or 10))
+    pct = int(round((score / total) * 100))
+    time_spent = int(data.get("time_spent_sec") or 0)
+
+    log_id = f"PRC-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}"
+    details = {
+        "subject": subject,
+        "group": group,
+        "score": score,
+        "total": total,
+        "pct": pct,
+        "time_spent_sec": time_spent,
+        "student_id": user_id,
+        "student_name": student_name,
+        "student_email": email,
+        "organization_id": org_id,
+    }
+    try:
+        supabase.table("activity_logs").insert({
+            "id": log_id,
+            "actor_id": user_id or None,
+            "actor_type": "Student",
+            "action": f"Practice Test ({subject}): {score}/{total} ({pct}%)",
+            "ip_address": get_client_ip(),
+            "details": json.dumps(details),
+            "created_at": datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S"),
+            "user_id": email or user_id,
+            "entity_type": "practice_test",
+            "entity_id": subject,
+        }).execute()
+        return jsonify({"message": "Practice attempt saved", "attempt": {**details, "id": log_id}}), 201
+    except Exception as e:
+        print("Save practice attempt error:", e)
+        return jsonify({"error": f"Failed to save attempt: {e}"}), 500
+
+
+@app.route("/api/admin/practice-attempts", methods=["GET"])
+@app.route("/admin/practice-attempts", methods=["GET"])
+@require_org_admin
+def get_admin_practice_attempts():
+    """Returns real Technical MCQ & Aptitude test attempts for the admin's organization."""
+    org_id = str(get_admin_org_id() or "").strip()
+    try:
+        res = (
+            supabase.table("activity_logs")
+            .select("*")
+            .eq("entity_type", "practice_test")
+            .order("created_at", desc=True)
+            .limit(200)
+            .execute()
+        )
+        rows = res.data or []
+    except Exception as e:
+        print("Fetch practice attempts error:", e)
+        return jsonify([]), 200
+
+    # Also build allowed org user_ids set for strict multi-tenant filtering
+    org_user_ids = set()
+    org_emails = set()
+    if org_id:
+        try:
+            u_res = supabase.table("users").select("id,email").eq("organization_id", org_id).execute()
+            for u in (u_res.data or []):
+                if u.get("id"):
+                    org_user_ids.add(str(u["id"]))
+                if u.get("email"):
+                    org_emails.add(str(u["email"]).strip().lower())
+        except Exception:
+            pass
+
+    attempts = []
+    for r in rows:
+        raw_d = r.get("details")
+        try:
+            d = json.loads(raw_d) if isinstance(raw_d, str) else (raw_d or {})
+        except Exception:
+            d = {}
+        d_org = str(d.get("organization_id") or "").strip()
+        d_uid = str(d.get("student_id") or r.get("actor_id") or "")
+        d_email = str(d.get("student_email") or r.get("user_id") or "").strip().lower()
+        if org_id and (d_org != org_id and d_uid not in org_user_ids and d_email not in org_emails):
+            continue
+        attempts.append({
+            "id": r.get("id"),
+            "student_name": d.get("student_name") or d_email.split("@")[0] or "Student",
+            "student_email": d_email,
+            "subject": d.get("subject") or r.get("entity_id") or "General",
+            "group": d.get("group") or "Technical",
+            "score": d.get("score", 0),
+            "total": d.get("total", 10),
+            "pct": d.get("pct", 0),
+            "time_spent_sec": d.get("time_spent_sec", 0),
+            "created_at": r.get("created_at") or "",
+        })
+
+    return jsonify(attempts), 200
+
+
 if __name__ == "__main__":
     port = int(os.getenv("PORT", 5000))
     app.run(host="0.0.0.0", debug=os.getenv("FLASK_DEBUG") == "1", port=port)

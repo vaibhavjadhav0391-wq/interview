@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { BACKEND_URL } from "../config/apiConfig";
 
 const QUESTION_BANK = {
   C: {
@@ -225,6 +226,25 @@ export default function PracticeTestsTab({ user }) {
       localStorage.setItem(storageKey, JSON.stringify(nextHistory));
     } catch {
       // ignore storage quota errors
+    }
+    // Sync attempt to backend so Organization Admin can view student scores in Reports
+    const token = localStorage.getItem("access_token");
+    if (token) {
+      fetch(`${BACKEND_URL}/api/practice/attempts`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          subject: selectedSubject,
+          group: bank.group,
+          score: correct,
+          total,
+          pct,
+          time_spent_sec: QUIZ_DURATION_SEC - timeLeft,
+        }),
+      }).catch(() => {});
     }
     setResult(attempt);
   };

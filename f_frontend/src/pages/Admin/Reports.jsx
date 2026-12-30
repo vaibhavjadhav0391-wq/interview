@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { getAdminReports, generateCustomReport, openStudentDossierPDF } from '../../services/adminAPI';
+import { BACKEND_URL } from '../../config/apiConfig';
 
 export default function Reports() {
   const [reportsData, setReportsData] = useState(null);
+  const [practiceAttempts, setPracticeAttempts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   
@@ -31,6 +33,20 @@ export default function Reports() {
       console.error("Fetch reports error:", e);
     } finally {
       setLoading(false);
+    }
+    try {
+      const token = localStorage.getItem("admin_access_token") || localStorage.getItem("access_token");
+      if (token) {
+        const res = await fetch(`${BACKEND_URL}/api/admin/practice-attempts`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const list = await res.json();
+          setPracticeAttempts(Array.isArray(list) ? list : []);
+        }
+      }
+    } catch {
+      // silent fallback
     }
   };
 
@@ -258,6 +274,56 @@ export default function Reports() {
                             📄 25-Pg Dossier PDF
                           </button>
                         </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* PRACTICE & APTITUDE TEST RESULTS (TECHNICAL MCQs & APTITUDE) */}
+          <div className="card" style={{ background: "#ffffff", border: "1px solid #e5e8f2", borderRadius: "16px", padding: "20px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px", flexWrap: "wrap", gap: "8px" }}>
+              <div>
+                <h3 style={{ fontSize: "16px", fontWeight: 900, color: "#0f172a", margin: 0 }}>📝 Student Practice &amp; Aptitude Test Scores</h3>
+                <p style={{ fontSize: "12px", color: "#64748b", margin: "2px 0 0" }}>Live Technical MCQ (C, C++, Java, Python, DBMS, OS) &amp; Aptitude (Maths, Reasoning) attempts from your students.</p>
+              </div>
+              <span style={{ fontSize: "11px", fontWeight: 800, color: "#6d28d9", background: "#f5f3ff", padding: "4px 10px", borderRadius: "999px" }}>
+                {practiceAttempts.length} Attempt{practiceAttempts.length === 1 ? "" : "s"}
+              </span>
+            </div>
+            <div style={{ overflowX: "auto" }}>
+              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12.5px", textAlign: "left" }}>
+                <thead>
+                  <tr style={{ borderBottom: "1px solid #e2e8f0", color: "#64748b", fontSize: "11px", textTransform: "uppercase" }}>
+                    <th style={{ padding: "8px" }}>Student</th>
+                    <th style={{ padding: "8px" }}>Subject</th>
+                    <th style={{ padding: "8px" }}>Type</th>
+                    <th style={{ padding: "8px" }}>Score</th>
+                    <th style={{ padding: "8px" }}>Percentage</th>
+                    <th style={{ padding: "8px" }}>Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {practiceAttempts.length === 0 ? (
+                    <tr>
+                      <td colSpan="6" style={{ padding: "24px 12px", textAlign: "center", color: "#64748b", fontSize: "12px" }}>
+                        No practice or aptitude test attempts yet. Scores will appear here automatically after students submit a test.
+                      </td>
+                    </tr>
+                  ) : (
+                    practiceAttempts.map((a) => (
+                      <tr key={a.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
+                        <td style={{ padding: "9px 8px" }}>
+                          <div style={{ fontWeight: 700, color: "#0f172a" }}>{a.student_name}</div>
+                          <div style={{ fontSize: "11px", color: "#64748b" }}>{a.student_email}</div>
+                        </td>
+                        <td style={{ padding: "9px 8px", fontWeight: 700, color: "#6d28d9" }}>{a.subject}</td>
+                        <td style={{ padding: "9px 8px", color: "#475569" }}>{a.group}</td>
+                        <td style={{ padding: "9px 8px", fontWeight: 700, color: "#0f172a" }}>{a.score} / {a.total}</td>
+                        <td style={{ padding: "9px 8px", fontWeight: 800, color: a.pct >= 80 ? "#059669" : a.pct >= 50 ? "#d97706" : "#dc2626" }}>{a.pct}%</td>
+                        <td style={{ padding: "9px 8px", color: "#64748b", fontSize: "11.5px" }}>{String(a.created_at || "").slice(0, 19).replace("T", " ")}</td>
                       </tr>
                     ))
                   )}
