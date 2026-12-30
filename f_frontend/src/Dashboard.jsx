@@ -677,14 +677,13 @@ export default function Dashboard() {
               }}
             >
               <div style={{ padding: "12px 14px", borderBottom: "1px solid #e5e8f2" }}>
-                <div style={{ fontSize: "13px", fontWeight: 800, color: "#0f172a" }}>{safeUser.name || "Anushka"}</div>
+                <div style={{ fontSize: "13px", fontWeight: 800, color: "#0f172a" }}>{safeUser.name || "Student"}</div>
                 <div style={{ fontSize: "11px", color: "#64748b", overflow: "hidden", textOverflow: "ellipsis" }}>{safeUser.email || ""}</div>
               </div>
               <div style={{ padding: "6px" }}>
                 <div className="profile-menu-item" onClick={() => { setProfileInitialSubTab("info"); setActiveTab("profile"); setShowProfile(false); }}>My Profile</div>
                 <div className="profile-menu-item" onClick={() => { setProfileInitialSubTab("subscription"); setActiveTab("profile"); setShowProfile(false); }}>Subscription</div>
                 <div className="profile-menu-item" onClick={() => { setSettings((prev) => ({ ...prev, name: safeUser.name })); setShowSettings(true); setShowProfile(false); }}>Settings</div>
-                <div className="profile-menu-item" onClick={() => { setShowLinkedIn(true); setShowProfile(false); }}>Connect LinkedIn</div>
               </div>
               <div style={{ padding: "6px", borderTop: "1px solid #e5e8f2" }}>
                 <div className="profile-menu-item" style={{ color: "#dc2626" }} onClick={handleLogout}>Sign Out</div>
