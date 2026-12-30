@@ -8436,8 +8436,8 @@ def student_my_college():
         return jsonify({"college": None}), 200
 
     user_id = user.get("sub") or user.get("id")
-    org_id = user.get("organization_id")
-    
+    org_id = None
+
     membership = None
     if user_id:
         try:
@@ -8445,6 +8445,15 @@ def student_my_college():
             if m_res and m_res.data:
                 membership = m_res.data[0]
                 org_id = membership.get("organization_id")
+        except Exception:
+            pass
+
+    # Fallback ONLY to live users.organization_id in DB (never stale JWT claim)
+    if not org_id and user_id:
+        try:
+            u_res = supabase.table("users").select("organization_id").eq("id", user_id).limit(1).execute()
+            if u_res and u_res.data:
+                org_id = u_res.data[0].get("organization_id")
         except Exception:
             pass
 

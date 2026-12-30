@@ -143,6 +143,8 @@ export default function CollegeAffiliation() {
         }
       });
       if (res.ok) {
+        setCollege(null);
+        localStorage.removeItem("organization_id");
         showNotification("Account unlinked from college. Your profile has reverted to independent candidate status.");
         setShowLeaveConfirm(false);
         fetchMyCollege();
