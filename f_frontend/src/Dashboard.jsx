@@ -16,6 +16,7 @@ import RoadmapTab from "./components/Intelligence/RoadmapTab";
 import ProgressDashboard from "./components/Intelligence/ProgressDashboard";
 import JobPreparationTab from "./components/Intelligence/JobPreparationTab";
 import AchievementsTab from "./components/Intelligence/AchievementsTab";
+import PracticeTestsTab from "./components/PracticeTestsTab";
 import ErrorBoundary from "./components/ErrorBoundary";
 import ScheduledInterviewBanner from "./components/ScheduledInterviewBanner";
 import "./components/Intelligence/intelligence.css";
@@ -25,6 +26,7 @@ const NAV_ITEMS = [
   { id: "dashboard", label: "Dashboard", icon: "dashboard" },
   { id: "roadmap", label: "Prep Roadmap", icon: "roadmap" },
   { id: "coding", label: "Coding", icon: "coding" },
+  { id: "practice", label: "Practice Tests", icon: "achievements" },
   // Speech AI tab removed from sidebar
   { id: "resume", label: "Resume AI", icon: "resume" },
   { id: "ava", label: "AI Interview", icon: "ava" },
@@ -88,6 +90,12 @@ const TAB_HERO_META = {
     titleWhite: "Job Prep",
     titleAccent: "Intelligence",
     subtitle: "Paste a target job description to extract core requirements, score skill gaps, and launch targeted mock drills.",
+  },
+  practice: {
+    badge: "MCQ & Aptitude",
+    titleWhite: "Practice",
+    titleAccent: "Tests",
+    subtitle: "Instant technical MCQs (C, C++, Java, Python, DBMS, OS) and aptitude tests (Mathematics & Reasoning) with explanations.",
   },
   profile: {
     badge: "Account & Plan",
@@ -812,6 +820,7 @@ export default function Dashboard() {
                 )}
                 {activeTab === "roadmap" && <RoadmapTab onNavigateTab={(tab) => handleTabChange(tab)} />}
                 {activeTab === "coding" && <CodingTab apiFetch={apiFetch} isLoggedIn={isLoggedIn} user={user} />}
+                {activeTab === "practice" && <PracticeTestsTab user={user} />}
                 {/* Speech AI removed */}
                 {activeTab === "resume" && <ResumeTab apiFetch={apiFetch} isLoggedIn={isLoggedIn} user={user} />}
                 {activeTab === "ava" && (
