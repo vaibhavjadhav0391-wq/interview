@@ -3,7 +3,7 @@
 **Document Reference:** `docs/production-readiness/NEXTROUND_SECURITY_AUDIT.md`  
 **Role:** Principal Application Security Engineer & Linux Infrastructure Reviewer  
 **Audit Date:** November 2, 2026  
-**Repository:** `https://github.com/anushkasaxena07/NextRound.git` (Base Commit: `8744277`)  
+**Repository:** `https://github.com/vaibhavjadhav0391-wq/interview` (Base Commit: `8744277`)  
 **Target Architecture:** Flask Backend (`f_backend/`) • Coding Sandbox Daemon (`sandbox_worker/`) • Ubuntu 22.04 LTS Dedicated VPS  
 **Status:** Pre-Provisioning Audit Complete • Local Automated Tests 100% Passed • Staging Deployment Plan Verified • Linux Kernel Isolation Gates Preserved as `NOT TESTED`  
 
@@ -135,7 +135,7 @@ Candidate Browser (React / CodingTab.jsx)
 * **Severity:** **HIGH (Operational / Deployment Blocker)**
 * **Affected Component:** Git tracking.
 * **Vulnerability Analysis:**
-  The `sandbox_worker/` directory is currently untracked locally on branch `main`. If a staging host clones `https://github.com/anushkasaxena07/NextRound.git`, the worker directory will not exist on the remote host, causing deployment to fail at Phase 3.
+  The `sandbox_worker/` directory is currently untracked locally on branch `main`. If a staging host clones `https://github.com/vaibhavjadhav0391-wq/interview`, the worker directory will not exist on the remote host, causing deployment to fail at Phase 3.
 * **Action Required:**
   Before provisioning, review and stage `sandbox_worker/`, `docs/production-readiness/`, and runbooks to a dedicated staging branch or commit to `main`.
 

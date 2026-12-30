@@ -42,7 +42,7 @@ class TestResumeService(unittest.TestCase):
             "id": "res_123456789012",
             "hash": "sample_sha256_hash",
             "raw_text": "Sample resume content",
-            "structured_data": '{"name": "Anushka Saxena", "skills": ["Python", "Flask"]}',
+            "structured_data": '{"name": "Demo Student", "skills": ["Python", "Flask"]}',
             "ats_score": 88,
             "missing_info": '["Certifications"]'
         }])
@@ -50,7 +50,7 @@ class TestResumeService(unittest.TestCase):
         cached = get_cached_resume("sample_sha256_hash")
         self.assertIsNotNone(cached)
         self.assertEqual(cached["ats_score"], 88)
-        self.assertEqual(cached["structured_data"]["name"], "Anushka Saxena")
+        self.assertEqual(cached["structured_data"]["name"], "Demo Student")
         self.assertIn("Python", cached["structured_data"]["skills"])
 
     @patch("services.resume_service.get_supabase")

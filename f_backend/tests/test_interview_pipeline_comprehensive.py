@@ -361,7 +361,7 @@ class TestInterviewPipelineComprehensive(unittest.TestCase):
                 {"accuracy_score": 0, "score": 0.0, "correctness": CLASS_NO_ANSWER, "strength": ""}
             ],
             interview_mode="job_description",
-            candidate_name="Anushka"
+            candidate_name="Student"
         )
 
         # 1 valid response out of 10 total questions: score must be prorated by completion rate (1/10)
@@ -408,14 +408,14 @@ class TestInterviewPipelineComprehensive(unittest.TestCase):
                 {"accuracy_score": 85, "score": 8.5, "correctness": CLASS_CORRECT_COMPLETE, "strength": "Employee Engagement"}
             ],
             interview_mode="job_description",
-            candidate_name="Anushka Saxena"
+            candidate_name="Demo Student"
         )
 
         exec_sum = report.get("executive_summary", "")
         self.assertTrue(isinstance(exec_sum, dict))
 
         # 1. Candidate Name
-        self.assertEqual(exec_sum.get("candidate_name"), "Anushka Saxena")
+        self.assertEqual(exec_sum.get("candidate_name"), "Demo Student")
         # 2. Target Role
         self.assertEqual(exec_sum.get("target_role"), "HR Manager")
         self.assertNotIn("None", exec_sum.get("target_role"))

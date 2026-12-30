@@ -19,7 +19,7 @@ class TestSuperAdminAuth(unittest.TestCase):
             supabase.table("super_admin").upsert({
                 "id": "sa_test_01",
                 "name": "Super Admin",
-                "email": "saxenaanushka9645@gmail.com",
+                "email": "student@nextround.io",
                 "password_hash": generate_password_hash("valid_admin_password"),
                 "role": "SUPER_ADMIN"
             }).execute()
@@ -29,7 +29,7 @@ class TestSuperAdminAuth(unittest.TestCase):
     def test_superadmin_login_success(self):
         """Authorized superadmin email should log in and receive token and permissions."""
         res = self.client.post("/api/superadmin/login", json={
-            "email": "saxenaanushka9645@gmail.com",
+            "email": "student@nextround.io",
             "password": "valid_admin_password"
         })
         self.assertEqual(res.status_code, 200)
@@ -55,7 +55,7 @@ class TestSuperAdminAuth(unittest.TestCase):
 
         # Authorized with genuine JWT bearer token
         login_res = self.client.post("/api/superadmin/login", json={
-            "email": "saxenaanushka9645@gmail.com",
+            "email": "student@nextround.io",
             "password": "valid_admin_password"
         })
         token = login_res.get_json()["access_token"]

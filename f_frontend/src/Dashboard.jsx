@@ -460,7 +460,7 @@ export default function Dashboard() {
   }, [user?._id, user?.role]);
 
   const safeUser = user || {};
-  const firstName = (safeUser.name || "Anushka").split(" ")[0];
+  const firstName = (safeUser.name || "Student").split(" ")[0];
   const initials = (safeUser.avatar && safeUser.avatar.length <= 3)
     ? safeUser.avatar
     : (safeUser.name ? safeUser.name.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2) : "AS");

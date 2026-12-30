@@ -60,7 +60,7 @@ class TestSecurityRegressions(unittest.TestCase):
     def test_02_superadmin_login_rejects_wrong_password(self):
         """2. Superadmin login with a wrong password returns 401, even with no DB row."""
         res = self.client.post("/api/superadmin/login", json={
-            "email": "saxenaanushka9645@gmail.com",
+            "email": "student@nextround.io",
             "password": "wrong_attacker_password_xyz"
         })
         self.assertEqual(res.status_code, 401)

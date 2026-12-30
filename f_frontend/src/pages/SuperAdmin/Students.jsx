@@ -571,7 +571,7 @@ export default function Students() {
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "16px" }}>
             <div style={{ background: "rgba(109,40,217,0.08)", border: "1px solid rgba(109,40,217,0.3)", borderRadius: "12px", padding: "16px" }}>
               <div style={{ fontSize: "12px", fontWeight: 800, color: "#6d28d9" }}>🏆 Top Performing Candidates</div>
-              <div style={{ fontSize: "13px", color: "#0f172a", marginTop: "8px" }}>Anushka Saxena (9.8/10 AI Score, 96% ATS Match)</div>
+              <div style={{ fontSize: "13px", color: "#0f172a", marginTop: "8px" }}>Demo Student (9.8/10 AI Score, 96% ATS Match)</div>
               <div style={{ fontSize: "13px", color: "#0f172a", marginTop: "4px" }}>Sneha Reddy (9.5/10 AI Score, 94% ATS Match)</div>
             </div>
 

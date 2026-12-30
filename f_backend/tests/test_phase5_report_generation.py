@@ -42,8 +42,8 @@ class TestPhase5ReportGeneration(unittest.TestCase):
             {
                 "sub": cls.user_id,
                 "user_id": cls.user_id,
-                "name": "Anushka Saxena",
-                "email": "anushka.p5@nextround.io",
+                "name": "Demo Student",
+                "email": "student.p5@nextround.io",
                 "role": "STUDENT",
             },
             cls.jwt_secret,
@@ -59,7 +59,7 @@ class TestPhase5ReportGeneration(unittest.TestCase):
             "level": "Senior",
             "mode": "resume",
             "status": "completed",
-            "display_name": "Anushka Saxena",
+            "display_name": "Demo Student",
             "display_name_source": "google",
             "active": False,
             "consent_given": 1,
@@ -117,7 +117,7 @@ class TestPhase5ReportGeneration(unittest.TestCase):
             self.assertEqual(res.status_code, 200)
             rep = res.get_json()
 
-            self.assertEqual(rep["candidate_name"], "Anushka Saxena")
+            self.assertEqual(rep["candidate_name"], "Demo Student")
             self.assertEqual(rep["report_status"], "EVALUATED")
             self.assertIsNotNone(rep["grade"])
             self.assertIsNotNone(rep["recommendation"])
@@ -214,7 +214,7 @@ class TestPhase5ReportGeneration(unittest.TestCase):
             app_module.chat_model = None
             res = self.client.get(f"/interview/{sid}/report", headers={"Authorization": f"Bearer {self.token}"})
             rep = res.get_json()
-            self.assertEqual(rep["candidate_name"], "Anushka Saxena")
+            self.assertEqual(rep["candidate_name"], "Demo Student")
             self.assertNotEqual(rep["candidate_name"], "Candidate")
             self.assertEqual(rep["report_status"], "EVALUATION_FAILED")
             self.assertIsNone(rep["grade"])
@@ -234,7 +234,7 @@ class TestPhase5ReportGeneration(unittest.TestCase):
             email_res = self.client.post(
                 f"/interview/{sid}/email-report",
                 headers={"Authorization": f"Bearer {self.token}"},
-                json={"email": "anushka.p5@nextround.io"},
+                json={"email": "student.p5@nextround.io"},
             )
             self.assertEqual(email_res.status_code, 502)
             self.assertFalse(email_res.get_json()["ok"])

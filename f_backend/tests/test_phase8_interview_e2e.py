@@ -71,7 +71,7 @@ class TestPhase8InterviewE2E(unittest.TestCase):
         cls.client = app.test_client()
         cls.jwt_secret = os.getenv("JWT_SECRET_KEY", "test-secret-key-32-chars-long-for-testing-only-12345")
 
-    def _new_user(self, name="Anushka Saxena", email=None):
+    def _new_user(self, name="Demo Student", email=None):
         uid = f"u_p8_{uuid.uuid4().hex[:8]}"
         tok = jwt.encode(
             {"sub": uid, "user_id": uid, "name": name, "email": email or f"{uid}@nextround.io", "role": "STUDENT"},
@@ -86,7 +86,7 @@ class TestPhase8InterviewE2E(unittest.TestCase):
             h.update(extra)
         return h
 
-    def _create_session(self, uid, tok, role="Senior Backend Engineer", name="Anushka Saxena", source="google", total_questions=6, status="completed"):
+    def _create_session(self, uid, tok, role="Senior Backend Engineer", name="Demo Student", source="google", total_questions=6, status="completed"):
         sid = str(uuid.uuid4())
         supabase.table("sessions").insert({
             "session_id": sid, "user_id": uid, "role": role,
@@ -118,7 +118,7 @@ class TestPhase8InterviewE2E(unittest.TestCase):
         }, on_conflict="id").execute()
 
     def test_01_complete_interview_good_answers_evaluated_grade_name_strengths(self):
-        uid, tok = self._new_user("Anushka Saxena")
+        uid, tok = self._new_user("Demo Student")
         sid = self._create_session(uid, tok)
         orig_cm = app_module.chat_model
         app_module.chat_model = None
@@ -134,14 +134,14 @@ class TestPhase8InterviewE2E(unittest.TestCase):
             rep = self.client.get(f"/interview/{sid}/report", headers=self._headers(tok)).get_json()
             self.assertEqual(rep["report_status"], "EVALUATED")
             self.assertIn(rep["grade"], ("A", "B"))
-            self.assertEqual(rep["header"]["candidate_name"], "Anushka Saxena")
+            self.assertEqual(rep["header"]["candidate_name"], "Demo Student")
             self.assertTrue(len(rep["strengths"]) > 0)
             self.assertTrue(all(s.get("quote") and s.get("turn_id") for s in rep["strengths"]))
         finally:
             app_module.chat_model = orig_cm
 
     def test_02_original_bug_spoken_answers_present_empty_evals_never_fake_reject(self):
-        uid, tok = self._new_user("Anushka Saxena")
+        uid, tok = self._new_user("Demo Student")
         sid = self._create_session(uid, tok)
         orig_cm = app_module.chat_model
         app_module.chat_model = None
@@ -154,7 +154,7 @@ class TestPhase8InterviewE2E(unittest.TestCase):
                     input_mode="speech", stt_engine="web_speech_api", stt_confidence=0.95, audio_duration_s=5.0,
                 )
             rep = self.client.get(f"/interview/{sid}/report", headers=self._headers(tok)).get_json()
-            self.assertEqual(rep["header"]["candidate_name"], "Anushka Saxena")
+            self.assertEqual(rep["header"]["candidate_name"], "Demo Student")
             self.assertEqual(rep["report_status"], "EVALUATION_FAILED")
             self.assertIsNone(rep["grade"])
             self.assertIsNone(rep["recommendation"])
@@ -166,7 +166,7 @@ class TestPhase8InterviewE2E(unittest.TestCase):
             app_module.chat_model = orig_cm
 
     def test_03_zero_candidate_turns_incomplete_no_grade_no_recommendation(self):
-        uid, tok = self._new_user("Anushka Saxena")
+        uid, tok = self._new_user("Demo Student")
         sid = self._create_session(uid, tok)
         orig_cm = app_module.chat_model
         app_module.chat_model = None
@@ -180,7 +180,7 @@ class TestPhase8InterviewE2E(unittest.TestCase):
             app_module.chat_model = orig_cm
 
     def test_04_all_evaluations_fail_503_then_retry_recovers(self):
-        uid, tok = self._new_user("Anushka Saxena")
+        uid, tok = self._new_user("Demo Student")
         sid = self._create_session(uid, tok)
         t_ids = []
         for i in range(1, 5):
@@ -213,7 +213,7 @@ class TestPhase8InterviewE2E(unittest.TestCase):
             app_module.chat_model = orig_cm
 
     def test_05_speech_timing_missing_null_delivery_not_evaluated_overall_unaffected(self):
-        uid, tok = self._new_user("Anushka Saxena")
+        uid, tok = self._new_user("Demo Student")
         sid = self._create_session(uid, tok)
         orig_cm = app_module.chat_model
         app_module.chat_model = None
@@ -236,7 +236,7 @@ class TestPhase8InterviewE2E(unittest.TestCase):
             app_module.chat_model = orig_cm
 
     def test_06_typed_only_answers_score_content_dimensions(self):
-        uid, tok = self._new_user("Anushka Saxena")
+        uid, tok = self._new_user("Demo Student")
         sid = self._create_session(uid, tok)
         orig_cm = app_module.chat_model
         app_module.chat_model = None
@@ -258,7 +258,7 @@ class TestPhase8InterviewE2E(unittest.TestCase):
             app_module.chat_model = orig_cm
 
     def test_07_mix_strong_weak_answers_only_weak_cited_as_weakness(self):
-        uid, tok = self._new_user("Anushka Saxena")
+        uid, tok = self._new_user("Demo Student")
         sid = self._create_session(uid, tok)
         orig_cm = app_module.chat_model
         app_module.chat_model = None
@@ -278,7 +278,7 @@ class TestPhase8InterviewE2E(unittest.TestCase):
             app_module.chat_model = orig_cm
 
     def test_08_dont_know_answer_low_score_alone_never_strong_reject(self):
-        uid, tok = self._new_user("Anushka Saxena")
+        uid, tok = self._new_user("Demo Student")
         sid = self._create_session(uid, tok)
         orig_cm = app_module.chat_model
         app_module.chat_model = None
@@ -301,7 +301,7 @@ class TestPhase8InterviewE2E(unittest.TestCase):
             app_module.chat_model = orig_cm
 
     def test_09_small_talk_turns_excluded_from_scoring(self):
-        uid, tok = self._new_user("Anushka Saxena")
+        uid, tok = self._new_user("Demo Student")
         sid = self._create_session(uid, tok)
         orig_cm = app_module.chat_model
         app_module.chat_model = None
@@ -344,7 +344,7 @@ class TestPhase8InterviewE2E(unittest.TestCase):
             app_module.chat_model = orig_cm
 
     def test_11_duplicate_submit_idempotent_no_double_evidence_or_score_inflation(self):
-        uid, tok = self._new_user("Anushka Saxena")
+        uid, tok = self._new_user("Demo Student")
         sid = self._create_session(uid, tok, status="in_progress")
         supabase.table("sessions").update({"active": True}).eq("session_id", sid).execute()
 
@@ -401,7 +401,7 @@ class TestPhase8InterviewE2E(unittest.TestCase):
             app_module.chat_model = orig_cm
 
     def test_13_page_reload_after_report_identical_persisted_output(self):
-        uid, tok = self._new_user("Anushka Saxena")
+        uid, tok = self._new_user("Demo Student")
         sid = self._create_session(uid, tok)
         orig_cm = app_module.chat_model
         app_module.chat_model = None
@@ -420,7 +420,7 @@ class TestPhase8InterviewE2E(unittest.TestCase):
             app_module.chat_model = orig_cm
 
     def test_14_interview_evidence_updates_prep_roadmap_mapped_skills_only(self):
-        uid, tok = self._new_user("Anushka Saxena")
+        uid, tok = self._new_user("Demo Student")
         # Seed an unrelated unassessed skill state
         untouched_id = f"css_untouched_{uuid.uuid4().hex[:8]}"
         supabase.table("candidate_skill_states").insert({

@@ -3,7 +3,7 @@
 **Document Reference:** `docs/production-readiness/NEXTROUND_STAGING_PRE_PROVISIONING_REVIEW.md`  
 **Role:** Senior Application Security Engineer, Python Backend Engineer, DevSecOps Engineer & Linux Infrastructure Engineer  
 **Date:** November 2, 2026  
-**Repository:** `https://github.com/anushkasaxena07/NextRound.git` (Base Commit: `8744277`)  
+**Repository:** `https://github.com/vaibhavjadhav0391-wq/interview` (Base Commit: `8744277`)  
 **Target Environment:** Dedicated Ubuntu 22.04 LTS (x86_64) Staging Host • Gunicorn • Docker Daemon • Caddy Reverse Proxy  
 **Current Status:** Pre-Provisioning Validation Complete • Zero Cloud Resources Created • All 8 Linux Isolation Gates Preserved as `NOT TESTED`  
 
@@ -25,7 +25,7 @@ This pre-provisioning review evaluates the technical implementation, security co
 
 * **Active Git Branch:** `main`
 * **Base Commit Hash:** `8744277` (`fix: adjust speech engine metrics to penalize filler word ratio and short response completeness accurately`)
-* **Remote:** `origin https://github.com/anushkasaxena07/NextRound.git`
+* **Remote:** `origin https://github.com/vaibhavjadhav0391-wq/interview`
 * **Development Host OS:** Windows 10/11 x86_64
 * **Python Version:** 3.11.5 (`f_backend/venv/Scripts/python.exe`)
 * **Docker CLI Availability:** Not installed on development host (`CommandNotFoundException`). All container tests are mocked or skipped on Windows.

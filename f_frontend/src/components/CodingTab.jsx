@@ -3,7 +3,7 @@ import { attachStreamToMediaElement } from '../utils/mediaPlayback';
 import { BACKEND_URL } from '../config/apiConfig';
 
 const USER_COLORS = [
-  "#3b82f6", // Blue (Anushka)
+  "#3b82f6", // Blue (Student)
   "#10b981", // Emerald Green (Rahul)
   "#a855f7", // Purple (Aditi)
   "#f59e0b", // Amber (Rohan)

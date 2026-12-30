@@ -446,7 +446,7 @@ class TestSubscriptionService(unittest.TestCase):
 
         sb = get_supabase()
         unique_email = f"google_{uuid.uuid4().hex[:8]}@example.com"
-        created = get_or_create_user(unique_email, name="Anushka Google", google_id="107605240944621582348")
+        created = get_or_create_user(unique_email, name="Student Google", google_id="107605240944621582348")
         self.assertIsNotNone(created)
         self.assertTrue(bool(created.get("id")))
 

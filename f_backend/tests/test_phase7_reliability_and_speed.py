@@ -96,7 +96,7 @@ class TestPhase7ReliabilityAndSpeed(unittest.TestCase):
         cls.jwt_secret = os.getenv("JWT_SECRET_KEY", "test-secret-key-32-chars-long-for-testing-only-12345")
         cls.user_id = f"u_p7_{uuid.uuid4().hex[:8]}"
         cls.token = jwt.encode(
-            {"sub": cls.user_id, "user_id": cls.user_id, "name": "Anushka Saxena", "role": "STUDENT"},
+            {"sub": cls.user_id, "user_id": cls.user_id, "name": "Demo Student", "role": "STUDENT"},
             cls.jwt_secret,
             algorithm="HS256",
         )
@@ -111,7 +111,7 @@ class TestPhase7ReliabilityAndSpeed(unittest.TestCase):
             "level": "Senior", "mode": "resume", "status": "in_progress",
             "questions": ["Explain B-tree indexes."], "responses": [], "feedbacks": [],
             "question_index": 1, "total_questions": 6,
-            "display_name": "Anushka Saxena", "display_name_source": "google",
+            "display_name": "Demo Student", "display_name_source": "google",
             "active": True, "consent_given": 1,
         }).execute()
         return sid
@@ -128,7 +128,7 @@ class TestPhase7ReliabilityAndSpeed(unittest.TestCase):
             "answer": "Secret salary or personal experience string",
             "resume_text": "Private PII phone 555-1234",
             "email": "private@example.com",
-            "display_name": "Anushka Saxena",
+            "display_name": "Demo Student",
             "latency_ms": 42.1,
         })
         self.assertEqual(clean_fields["answer"], "[REDACTED]")

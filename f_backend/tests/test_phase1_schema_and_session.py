@@ -42,8 +42,8 @@ class TestPhase1SchemaAndSession(unittest.TestCase):
             {
                 "sub": cls.user_a_id,
                 "user_id": cls.user_a_id,
-                "email": "anushka.google@nextround.io",
-                "name": "Anushka Saxena",
+                "email": "student.google@nextround.io",
+                "name": "Demo Student",
                 "role": "STUDENT",
             },
             cls.jwt_secret,
@@ -146,35 +146,35 @@ class TestPhase1SchemaAndSession(unittest.TestCase):
         uid = f"u_{uuid.uuid4().hex[:8]}"
         # Without DB profile -> uses Google claim
         name, src = resolve_candidate_display_name(
-            user_payload={"sub": uid, "name": "Anushka Google"},
+            user_payload={"sub": uid, "name": "Student Google"},
             user_id=uid,
             parsed_resume={"full_name": "Resume Name"},
             supabase_client=local_mock,
         )
-        self.assertEqual((name, src), ("Anushka Google", "google"))
+        self.assertEqual((name, src), ("Student Google", "google"))
 
         # With DB profile -> profile takes priority over Google
-        local_mock.table("users").insert({"id": uid, "email": "a@b.com", "name": "Anushka Profile"}).execute()
+        local_mock.table("users").insert({"id": uid, "email": "a@b.com", "name": "Student Profile"}).execute()
         name2, src2 = resolve_candidate_display_name(
-            user_payload={"sub": uid, "name": "Anushka Google"},
+            user_payload={"sub": uid, "name": "Student Google"},
             user_id=uid,
             parsed_resume={"full_name": "Resume Name"},
             supabase_client=local_mock,
         )
-        self.assertEqual((name2, src2), ("Anushka Profile", "profile"))
+        self.assertEqual((name2, src2), ("Student Profile", "profile"))
 
         # Existing real name is never overwritten with "Candidate"
         name3, src3 = resolve_candidate_display_name(
             user_payload={},
-            existing_name="Anushka Existing",
+            existing_name="Student Existing",
             existing_source="google",
             supabase_client=local_mock,
         )
-        self.assertEqual((name3, src3), ("Anushka Existing", "google"))
+        self.assertEqual((name3, src3), ("Student Existing", "google"))
 
     @patch("werkzeug.datastructures.FileStorage.save", return_value=None)
     @patch("time.sleep", return_value=None)
-    @patch("app.extract_text_from_pdf", return_value="Anushka Saxena\nSenior Backend Engineer\nPython, Flask, Postgres")
+    @patch("app.extract_text_from_pdf", return_value="Demo Student\nSenior Backend Engineer\nPython, Flask, Postgres")
     def test_05_upload_fails_loudly_on_gemini_503_no_ghost_session(self, mock_extract, mock_sleep, mock_save):
         before_count = len((supabase.table("sessions").select("session_id").eq("user_id", self.user_a_id).execute().data) or [])
         failing_model = MagicMock()
@@ -222,7 +222,7 @@ class TestPhase1SchemaAndSession(unittest.TestCase):
         self.assertEqual(res1.status_code, 200)
         d1 = res1.get_json()
         self.assertEqual(d1["session_id"], new_sid)
-        self.assertEqual(d1["display_name"], "Anushka Saxena")
+        self.assertEqual(d1["display_name"], "Demo Student")
         self.assertEqual(d1["display_name_source"], "google")
         self.assertEqual(d1["question_number"], 1)
 

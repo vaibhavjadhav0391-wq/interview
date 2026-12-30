@@ -307,7 +307,7 @@ class TestProductionRemediationComprehensive(unittest.TestCase):
         from services.interview_reliability_service import record_report_audit_log
 
         self.assertEqual(parse_valid_uuid(self.user_uuid), self.user_uuid)
-        self.assertIsNone(parse_valid_uuid("anushka.gghs@gmail.com"))
+        self.assertIsNone(parse_valid_uuid("student@nextround.io"))
         self.assertIsNone(parse_valid_uuid("anonymous"))
         self.assertIsNone(parse_valid_uuid(""))
         self.assertIsNone(parse_valid_uuid(None))
@@ -675,7 +675,7 @@ class TestProductionRemediationComprehensive(unittest.TestCase):
         perm_model.invoke.side_effect = RuntimeError("403 PERMISSION_DENIED: API key lacks access")
 
         perm_job = create_resume_parse_job(
-            f"Anushka Sharma\nPython Flask Docker PostgreSQL\nDRDO Intern {uuid.uuid4().hex}",
+            f"Demo Student\nPython Flask Docker PostgreSQL\nDRDO Intern {uuid.uuid4().hex}",
             perm_model,
             user_id=self.user_uuid,
             org_id="org_remed",

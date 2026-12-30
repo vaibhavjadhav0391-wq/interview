@@ -195,7 +195,7 @@ class TestSuperAdminUserVisibilityAndQBank(unittest.TestCase):
 
         sa_token = jwt.encode({
             "sub": "superadmin_test",
-            "email": "saxenaanushka9645@gmail.com",
+            "email": "student@nextround.io",
             "role": "SUPER_ADMIN"
         }, _get_jwt_secret(), algorithm="HS256")
         headers = {"Authorization": f"Bearer {sa_token}"}

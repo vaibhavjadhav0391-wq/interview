@@ -8,7 +8,7 @@ import { sanitizeUIString } from '../utils/templateGuard';
 
 export default function DashboardTab({ setActiveTab, onOpenReport = null, user = {}, history = [], userStats = null }) {
   const { isSunrise } = useNextRoundTheme();
-  const userName = sanitizeUIString(user?.full_name || user?.name || "Anushka", "Candidate");
+  const userName = sanitizeUIString(user?.full_name || user?.name || "Student", "Candidate");
 
   const [unifiedReadiness, setUnifiedReadiness] = useState(null);
 

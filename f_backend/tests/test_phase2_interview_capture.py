@@ -46,8 +46,8 @@ class TestPhase2InterviewCapture(unittest.TestCase):
             {
                 "sub": cls.user_id,
                 "user_id": cls.user_id,
-                "name": "Anushka Saxena",
-                "email": "anushka.p2@nextround.io",
+                "name": "Demo Student",
+                "email": "student.p2@nextround.io",
                 "role": "STUDENT",
             },
             cls.jwt_secret,
