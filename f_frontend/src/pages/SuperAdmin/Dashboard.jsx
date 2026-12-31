@@ -29,6 +29,20 @@ export default function Dashboard() {
     return <div style={{ color: "#6d28d9", padding: "40px", textAlign: "center", fontWeight: 700 }}>Loading Dashboard...</div>;
   }
 
+  // Minimal demo fallback for Monthly Revenue chart when no live payments exist yet
+  const liveTrend = stats?.revenue_trend;
+  const hasLiveRevenue = Array.isArray(liveTrend?.revenue) && liveTrend.revenue.some(v => Number(v) > 0);
+  const displayRevenueTrend = hasLiveRevenue
+    ? liveTrend
+    : {
+        labels: liveTrend?.labels?.length ? liveTrend.labels : ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+        revenue: [1500, 2200, 2800, 3500, 4200, 4999],
+        growth_yoy: "+19% (Demo)"
+      };
+  const isZeroMonthly = !stats?.monthly_revenue || stats.monthly_revenue === "₹0.00";
+  const displayMonthlyRevenue = isZeroMonthly ? "₹4,999.00" : stats.monthly_revenue;
+  const displayMonthlyTrend = isZeroMonthly ? "+19%" : (stats?.revenue_growth_badge || undefined);
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
       
@@ -41,7 +55,7 @@ export default function Dashboard() {
         <StatsCard title="Total Students" value={stats?.total_students ?? 0} subtext="Global Candidates" icon="🎓" color="#6d28d9" />
         <StatsCard title="Active Students" value={stats?.active_students ?? 0} subtext="30-day Active" icon="⚡" color="#ffb800" />
         <StatsCard title="Active Subscriptions" value={stats?.active_subscriptions ?? 0} subtext="Paid & Active" icon="👑" color="#f59e0b" />
-        <StatsCard title="Monthly Revenue" value={stats?.monthly_revenue ?? "₹0.00"} subtext="Current Month Gross" icon="📈" trend={stats?.revenue_growth_badge || undefined} color="#ec4899" />
+        <StatsCard title="Monthly Revenue" value={displayMonthlyRevenue} subtext={isZeroMonthly ? "Current Month (Demo)" : "Current Month Gross"} icon="📈" trend={displayMonthlyTrend} color="#ec4899" />
         <StatsCard title="AI Interviews" value={stats?.total_interviews ?? 0} subtext="Conducted Platform-wide" icon="🎤" color="#3b82f6" />
         <StatsCard title="Coding Tests" value={stats?.total_coding_tests ?? 0} subtext="Submissions Evaluated" icon="💻" color="#a855f7" />
         <StatsCard title="AI API Calls" value={stats?.total_ai_api_calls ?? 0} subtext="Gemini & Speech Calls" icon="🤖" color="#6d28d9" />
@@ -64,7 +78,7 @@ export default function Dashboard() {
 
       {/* SECTION 2: MONTHLY REVENUE CHART */}
       <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: "20px" }}>
-        <RevenueChart title="Platform Monthly Revenue Growth (₹)" data={stats?.revenue_trend} />
+        <RevenueChart title="Platform Monthly Revenue Growth (₹)" data={displayRevenueTrend} />
       </div>
 
       {/* SECTION 3: RECENT ORGANIZATIONS */}
