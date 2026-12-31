@@ -2,11 +2,54 @@ import { downloadInvoice } from '../../services/adminAPI';
 import React, { useState } from 'react';
 import { BACKEND_URL } from '../../config/apiConfig';
 
+const DEMO_PAYMENTS = [
+  {
+    id: "demo_pay_1",
+    transaction_id: "pay_DEMO_1001",
+    invoice_number: "INV-202612-001",
+    organization_name: "syp (Demo)",
+    plan: "Academic Starter",
+    amount: 1999,
+    gst: 359.82,
+    payment_method: "Razorpay UPI",
+    status: "Success",
+    created_at: "2026-12-22",
+    is_demo: true,
+  },
+  {
+    id: "demo_pay_2",
+    transaction_id: "pay_DEMO_1002",
+    invoice_number: "INV-202612-002",
+    organization_name: "ABCD (Demo)",
+    plan: "Standard Plan",
+    amount: 1500,
+    gst: 270.0,
+    payment_method: "Razorpay Card",
+    status: "Success",
+    created_at: "2026-12-26",
+    is_demo: true,
+  },
+  {
+    id: "demo_pay_3",
+    transaction_id: "pay_DEMO_1003",
+    invoice_number: "INV-202612-003",
+    organization_name: "PQRS (Demo)",
+    plan: "Standard Plan",
+    amount: 1500,
+    gst: 270.0,
+    payment_method: "Razorpay UPI",
+    status: "Success",
+    created_at: "2026-12-29",
+    is_demo: true,
+  },
+];
+
 export default function PaymentTable({ payments = [] }) {
   const [statusFilter, setStatusFilter] = useState("All");
   const [search, setSearch] = useState("");
+  const activePayments = payments.length > 0 ? payments : DEMO_PAYMENTS;
 
-  const filtered = payments.filter(p => {
+  const filtered = activePayments.filter(p => {
     if (statusFilter !== "All" && p.status !== statusFilter) return false;
     if (search) {
       const q = search.toLowerCase();
@@ -15,8 +58,8 @@ export default function PaymentTable({ payments = [] }) {
     return true;
   });
 
-  const totalRev = payments.reduce((sum, p) => sum + (p.amount || 0), 0);
-  const totalGst = payments.reduce((sum, p) => sum + (p.gst || 0), 0);
+  const totalRev = activePayments.reduce((sum, p) => sum + (p.amount || 0), 0);
+  const totalGst = activePayments.reduce((sum, p) => sum + (p.gst || 0), 0);
 
   const handleExportCSV = () => {
     if (!filtered || filtered.length === 0) return alert("No payment transactions to export");
@@ -67,7 +110,7 @@ export default function PaymentTable({ payments = [] }) {
         </div>
         <div className="card" style={{ background: "#ffffff", border: "1px solid #e5e8f2", borderRadius: "12px", padding: "16px" }}>
           <div style={{ fontSize: "10px", color: "var(--text2)", fontWeight: 800 }}>TOTAL SUCCESSFUL TRANSACTIONS</div>
-          <div style={{ fontSize: "24px", fontWeight: 900, color: "#8b5cf6", marginTop: "4px" }}>{payments.length}</div>
+          <div style={{ fontSize: "24px", fontWeight: 900, color: "#8b5cf6", marginTop: "4px" }}>{activePayments.length}</div>
         </div>
       </div>
 
@@ -129,7 +172,12 @@ export default function PaymentTable({ payments = [] }) {
                   <td style={{ padding: "12px 10px" }}><span className="pill pill-cyan" style={{ fontSize: "10px" }}>● {p.status}</span></td>
                   <td style={{ padding: "12px 10px", textAlign: "right" }}>
                     <div style={{ display: "flex", gap: "6px", justifyContent: "flex-end" }}>
-                      <button className="btn btn-ghost btn-xs" onClick={() => handleDownloadInvoice(p.invoice_id || p.id)}>📥 Invoice PDF</button>
+                      <button
+                        className="btn btn-ghost btn-xs"
+                        onClick={() => p.is_demo ? alert("Demo transaction — real invoices download automatically for live Razorpay payments.") : handleDownloadInvoice(p.invoice_id || p.id)}
+                      >
+                        📥 Invoice PDF
+                      </button>
                     </div>
                   </td>
                 </tr>
