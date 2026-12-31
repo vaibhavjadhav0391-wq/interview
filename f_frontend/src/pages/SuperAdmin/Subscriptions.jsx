@@ -367,8 +367,7 @@ export default function Subscriptions() {
           { id: 'plans', label: '👑 Plans Management Table' },
           { id: 'coupons', label: '🏷️ Coupons & Discounts' },
           { id: 'renewals', label: '🔄 Renewal & Billing Config' },
-          { id: 'analytics', label: '📊 Revenue & Usage Analytics' },
-          { id: 'ab', label: '🔬 A/B Experiments & Activity Log' }
+          { id: 'analytics', label: '📊 Revenue & Usage Analytics' }
         ].map(t => (
           <button
             key={t.id}
@@ -593,29 +592,6 @@ export default function Subscriptions() {
               <div style={{ fontSize: "10px", color: "#94a3b8", fontWeight: 800 }}>TRIAL-TO-PAID CONVERSION</div>
               <div style={{ fontSize: "18px", fontWeight: 900, color: "#a78bfa", marginTop: "4px" }}>85.7% Conversion Rate</div>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* TAB 5: A/B EXPERIMENTS & LOG */}
-      {activeTab === 'ab' && (
-        <div style={{ background: "#ffffff", border: "1px solid #e5e8f2", borderRadius: "16px", padding: "24px" }}>
-          <h3 style={{ fontSize: "16px", fontWeight: 800, color: "#0f172a", marginBottom: "16px", margin: 0 }}>
-            📜 Pricing Audit Log & A/B Experiment Records
-          </h3>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: "10px", fontSize: "12px" }}>
-            {[
-              { time: "2026-07-21 18:24", action: "Super Admin published Enterprise Scale plan (₹9,999/yr)", user: "Super Admin" },
-              { time: "2026-07-20 14:10", action: "Created Coupon Code 'SUMMER25' (25% Off)", user: "Super Admin" },
-              { time: "2026-07-18 11:05", action: "Updated Free Trial Duration from 7 Days to 14 Days", user: "Super Admin" },
-              { time: "2026-07-15 09:30", action: "Enabled Razorpay Auto-Debit Webhook Integration", user: "System System" }
-            ].map((log, idx) => (
-              <div key={idx} style={{ background: "#f8fafc", padding: "12px 14px", borderRadius: "8px", display: "flex", justifyContent: "space-between" }}>
-                <div style={{ color: "#0f172a", fontWeight: 700 }}>{log.action}</div>
-                <div style={{ color: "#94a3b8", fontSize: "11px" }}>{log.time} • {log.user}</div>
-              </div>
-            ))}
           </div>
         </div>
       )}
