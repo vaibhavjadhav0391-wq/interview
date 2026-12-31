@@ -124,7 +124,7 @@ export default function Organizations({ onNavigateCreate }) {
             🏢 Global Organization Management Center
           </h2>
           <p style={{ fontSize: "12px", color: "#94a3b8", margin: "4px 0 0 0" }}>
-            AWS &amp; Salesforce-level command center to onboard, monitor, manage, and scale every College, University, and Recruiter Company.
+            Manage all colleges, universities, and companies.
           </p>
         </div>
 
@@ -203,8 +203,6 @@ export default function Organizations({ onNavigateCreate }) {
       <div style={{ display: "flex", gap: "8px", borderBottom: "1px solid #e5e8f2", paddingBottom: "10px", flexWrap: "wrap" }}>
         {[
           { id: 'directory', label: '🏢 Organization Directory (Table View)' },
-          { id: 'analytics', label: '📊 Institution Growth & Revenue Distribution' },
-          { id: 'health', label: '🩺 Health Score Index & SLA Meters' },
           { id: 'subscription', label: '💳 Subscription & Renewal Center' }
         ].map(t => (
           <button

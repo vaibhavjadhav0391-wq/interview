@@ -277,7 +277,7 @@ export default function Subscriptions() {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "16px" }}>
         <div>
           <h2 style={{ fontSize: "22px", fontWeight: 900, color: "#0f172a", margin: 0, display: "flex", alignItems: "center", gap: "10px" }}>
-            👑 SaaS Plan Tiers & Limits
+            👑 Subscription Plans
           </h2>
           <p style={{ fontSize: "12px", color: "#94a3b8", margin: "4px 0 0 0" }}>
             Manage subscription plans, pricing, billing cycles and platform usage limits.
@@ -325,24 +325,12 @@ export default function Subscriptions() {
       {/* 2. DYNAMIC KPI CARDS */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: "14px" }}>
         
-        <div style={{ background: "#ffffff", border: "1px solid rgba(109,40,217,0.2)", borderRadius: "12px", padding: "14px" }}>
-          <div style={{ fontSize: "10px", color: "#94a3b8", fontWeight: 800 }}>TODAY'S REVENUE</div>
-          <div style={{ fontSize: "20px", fontWeight: 900, color: "#6d28d9", marginTop: "4px" }}>{stats?.today_revenue || "₹0.00"}</div>
-          <div style={{ fontSize: "10px", color: "#64748b", marginTop: "2px", fontWeight: 700 }}>Live Platform Gross</div>
-        </div>
-
         <div style={{ background: "#ffffff", border: "1px solid rgba(236,72,153,0.2)", borderRadius: "12px", padding: "14px" }}>
           <div style={{ fontSize: "10px", color: "#94a3b8", fontWeight: 800 }}>MONTHLY REVENUE</div>
           <div style={{ fontSize: "20px", fontWeight: 900, color: "#ec4899", marginTop: "4px" }}>{stats?.monthly_revenue || "₹0.00"}</div>
           <div style={{ fontSize: "10px", color: stats?.revenue_growth_badge?.startsWith('-') ? "#dc2626" : "#10b981", marginTop: "2px", fontWeight: 700 }}>
             {stats?.revenue_growth_badge ? `Growth: ${stats.revenue_growth_badge}` : "Current Month"}
           </div>
-        </div>
-
-        <div style={{ background: "#ffffff", border: "1px solid rgba(139,92,246,0.2)", borderRadius: "12px", padding: "14px" }}>
-          <div style={{ fontSize: "10px", color: "#94a3b8", fontWeight: 800 }}>ANNUAL REVENUE</div>
-          <div style={{ fontSize: "20px", fontWeight: 900, color: "#a78bfa", marginTop: "4px" }}>{stats?.yearly_revenue || "₹0.00"}</div>
-          <div style={{ fontSize: "10px", color: "#64748b", marginTop: "2px", fontWeight: 700 }}>YTD Gross Total</div>
         </div>
 
         <div style={{ background: "#ffffff", border: "1px solid #e5e8f2", borderRadius: "12px", padding: "14px" }}>
@@ -367,22 +355,6 @@ export default function Subscriptions() {
           <div style={{ fontSize: "10px", color: "#94a3b8", fontWeight: 800 }}>EXPIRED PLANS</div>
           <div style={{ fontSize: "20px", fontWeight: 900, color: "#f87171", marginTop: "4px" }}>{stats?.expired_subscriptions ?? 0}</div>
           <div style={{ fontSize: "10px", color: "#f87171", marginTop: "2px", fontWeight: 700 }}>Renewal Due</div>
-        </div>
-
-        <div style={{ background: "#ffffff", border: "1px solid rgba(56,189,248,0.2)", borderRadius: "12px", padding: "14px" }}>
-          <div style={{ fontSize: "10px", color: "#94a3b8", fontWeight: 800 }}>MRR (RUN-RATE)</div>
-          <div style={{ fontSize: "20px", fontWeight: 900, color: "#38bdf8", marginTop: "4px" }}>
-            ₹{(Number(stats?.mrr_paise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-          </div>
-          <div style={{ fontSize: "10px", color: "#64748b", marginTop: "2px", fontWeight: 700 }}>Current Month Run-rate</div>
-        </div>
-
-        <div style={{ background: "#ffffff", border: "1px solid rgba(168,85,247,0.2)", borderRadius: "12px", padding: "14px" }}>
-          <div style={{ fontSize: "10px", color: "#94a3b8", fontWeight: 800 }}>ARR (PROJECTED)</div>
-          <div style={{ fontSize: "20px", fontWeight: 900, color: "#c084fc", marginTop: "4px" }}>
-            ₹{(Number(stats?.arr_paise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-          </div>
-          <div style={{ fontSize: "10px", color: "#64748b", marginTop: "2px", fontWeight: 700 }}>Annual Projected Run-rate</div>
         </div>
 
       </div>
@@ -645,17 +617,6 @@ export default function Subscriptions() {
           </div>
         </div>
       )}
-
-      {/* 4. FOOTER QUICK ACTION BAR */}
-      <div style={{ background: "#ffffff", border: "1px solid #e5e8f2", borderRadius: "14px", padding: "16px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
-        <div style={{ fontSize: "12px", fontWeight: 800, color: "#0f172a" }}>⚡ Super Admin Quick Pricing Controls</div>
-        
-        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-          <button onClick={handleOpenNewPlan} style={{ background: "linear-gradient(135deg, #6d28d9, #7c3aed)", border: "none", color: "#fff", padding: "6px 12px", borderRadius: "6px", fontSize: "11px", fontWeight: 800, cursor: "pointer" }}>➕ New Plan</button>
-          <button onClick={handleExportRevenueCSV} style={{ background: "rgba(109,40,217,0.15)", border: "1px solid rgba(109,40,217,0.3)", color: "#6d28d9", padding: "6px 12px", borderRadius: "6px", fontSize: "11px", fontWeight: 800, cursor: "pointer" }}>📊 Export Revenue Report</button>
-          <button onClick={() => setShowCouponModal(true)} style={{ background: "rgba(139,92,246,0.15)", border: "none", color: "#a78bfa", padding: "6px 12px", borderRadius: "6px", fontSize: "11px", fontWeight: 800, cursor: "pointer" }}>🏷️ Manage Coupons</button>
-        </div>
-      </div>
 
       {/* 5. SLIDING SIDE DRAWER PLAN EDITOR */}
       {drawerOpen && editingPlan && (

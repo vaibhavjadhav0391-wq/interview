@@ -326,8 +326,6 @@ export default function Students() {
       <div style={{ display: "flex", gap: "8px", borderBottom: "1px solid #e5e8f2", paddingBottom: "10px", flexWrap: "wrap" }}>
         {[
           { id: 'directory', label: '🎓 Candidate Directory (Table View)' },
-          { id: 'analytics', label: '📊 Candidate Analytics & Distributions' },
-          { id: 'insights', label: '💡 AI Insights & Placement Radar' },
           { id: 'reports', label: '📄 Institutional Reports' }
         ].map(t => (
           <button

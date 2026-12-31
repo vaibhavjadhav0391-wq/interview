@@ -33,7 +33,7 @@ export default function Navbar({ activeTab, setActiveTab, superAdmin = {} }) {
     createorg: 'Create Organization & Admin',
     admins: 'Global Organization Admins',
     students: 'Global Candidate Directory',
-    subscriptions: 'SaaS Plan Tiers & Limits',
+    subscriptions: 'Subscription Plans',
     payments: 'Global Payments & Revenue',
     qbank: 'Global AI Question Bank',
     aiconfig: 'LLM & Speech AI Configuration',
