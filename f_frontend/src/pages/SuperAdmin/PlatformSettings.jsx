@@ -3,7 +3,7 @@ import { getSuperAdminSettings, saveSuperAdminSettings } from '../../services/su
 
 export default function PlatformSettings() {
   const [settings, setSettings] = useState({
-    platform_name: 'NextRound Enterprise SaaS Platform',
+    platform_name: 'NextRound Platform',
     contact_email: 'support@nextround.io',
     contact_phone: '+1 (800) 555-0199',
     timezone: 'UTC',

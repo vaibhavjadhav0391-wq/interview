@@ -444,7 +444,7 @@ export default function Subscriptions() {
                             {plan.badge || 'Popular'}
                           </span>
                         </div>
-                        <div style={{ fontSize: "11px", color: "#94a3b8" }}>{plan.subtitle || "Enterprise SaaS Tier"}</div>
+                        <div style={{ fontSize: "11px", color: "#94a3b8" }}>{plan.subtitle || "Subscription Plan"}</div>
                       </td>
 
                       <td style={{ padding: "12px 10px", fontWeight: 800, color: "#6d28d9" }}>₹{plan.price_monthly} / mo</td>
@@ -629,7 +629,7 @@ export default function Subscriptions() {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #cbd5e1", paddingBottom: "16px", marginBottom: "16px" }}>
               <div>
                 <h3 style={{ fontSize: "18px", fontWeight: 900, margin: 0, color: "#0f172a" }}>
-                  {editingPlan.id ? "✏️ Edit Subscription Plan" : "➕ Create SaaS Plan Tier"}
+                  {editingPlan.id ? "✏️ Edit Subscription Plan" : "➕ Create Subscription Plan"}
                 </h3>
                 <p style={{ fontSize: "11px", color: "#94a3b8", margin: "2px 0 0 0" }}>Configure pricing, billing limits, and feature toggles.</p>
               </div>
@@ -798,7 +798,7 @@ export default function Subscriptions() {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
               <div>
                 <span style={{ fontSize: "11px", color: "#ec4899", fontWeight: 800, textTransform: "uppercase" }}>Public Student & Admin Preview</span>
-                <h2 style={{ fontSize: "22px", fontWeight: 900, margin: "4px 0 0 0" }}>NextRound Enterprise SaaS Pricing</h2>
+                <h2 style={{ fontSize: "22px", fontWeight: 900, margin: "4px 0 0 0" }}>NextRound Subscription Pricing</h2>
               </div>
               <button onClick={() => setPreviewPricingModal(false)} style={{ background: "none", border: "none", color: "#94a3b8", fontSize: "20px", cursor: "pointer" }}>✕</button>
             </div>

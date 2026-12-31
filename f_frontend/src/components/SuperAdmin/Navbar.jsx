@@ -6,7 +6,7 @@ export default function Navbar({ activeTab, setActiveTab, superAdmin = {} }) {
   const [showNotifications, setShowNotifications] = useState(false);
   const [notifications, setNotifications] = useState([
     { id: 1, title: "New Organization Onboarded", desc: "IIT Bombay registered with 500 Candidate seats", time: "15 min ago", unread: true },
-    { id: 2, title: "SaaS Plan Upgrade", desc: "Stanford University upgraded to Enterprise Plan", time: "2 hours ago", unread: true },
+    { id: 2, title: "Plan Upgrade", desc: "Stanford University upgraded to Enterprise Plan", time: "2 hours ago", unread: true },
     { id: 3, title: "System Audit Alert", desc: "All 12 AI Voice synthesis nodes operating smoothly", time: "5 hours ago", unread: false }
   ]);
   const dropdownRef = useRef(null);
@@ -37,7 +37,7 @@ export default function Navbar({ activeTab, setActiveTab, superAdmin = {} }) {
     payments: 'Global Payments & Revenue',
     qbank: 'Global AI Question Bank',
     aiconfig: 'LLM & Speech AI Configuration',
-    analytics: 'SaaS Platform & Growth Analytics',
+    analytics: 'Platform Growth & Analytics',
     activitylogs: 'Platform Security Audit Logs',
     notifications: 'Targeted System Broadcasts',
     support: 'Enterprise Support Queue',

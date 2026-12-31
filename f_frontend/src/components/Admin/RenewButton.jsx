@@ -17,7 +17,7 @@ export default function RenewButton({ onSuccess, label = "Renew Subscription (â‚
         key: key_id || "rzp_test_demoKey123",
         amount: amount || 50000,
         currency: currency || "INR",
-        name: "NextRound Enterprise SaaS",
+        name: "NextRound",
         image: "/nextround-icon.svg",
         description: "1-Year Unlimited Annual Subscription (â‚¹500)",
         order_id: order_id,

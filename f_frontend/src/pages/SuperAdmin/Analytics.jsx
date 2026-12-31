@@ -67,7 +67,7 @@ export default function Analytics() {
   });
 
   if (loading && !data) {
-    return <div style={{ color: "#ec4899", padding: "60px", textAlign: "center", fontWeight: 800 }}>⚡ Synchronizing Platform SaaS & LLM Analytics...</div>;
+    return <div style={{ color: "#ec4899", padding: "60px", textAlign: "center", fontWeight: 800 }}>Loading Platform Analytics...</div>;
   }
 
   return (
@@ -77,7 +77,7 @@ export default function Analytics() {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
         <div>
           <h2 style={{ fontSize: "22px", fontWeight: 900, color: "#0f172a", margin: 0, display: "flex", alignItems: "center", gap: "8px" }}>
-            📈 Platform SaaS Analytics & AI Call Metrics
+            📈 Platform Analytics & AI Usage
             {refreshing && <span style={{ fontSize: "12px", color: "var(--cyan)", fontWeight: 700 }}>⚡ Syncing...</span>}
           </h2>
           <p style={{ fontSize: "12px", color: "var(--text2)", marginTop: "3px" }}>Institutional growth, revenue expansion, LLM API call consumption, and peak hours.</p>

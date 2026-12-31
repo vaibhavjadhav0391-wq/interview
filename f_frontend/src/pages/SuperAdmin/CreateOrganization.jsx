@@ -39,7 +39,7 @@ export default function CreateOrganization({ onDone }) {
     <div style={{ maxWidth: "800px", margin: "0 auto" }}>
       <div className="card" style={{ background: "#ffffff", border: "1px solid rgba(236,72,153,0.3)", borderRadius: "16px", padding: "28px" }}>
         <h2 style={{ fontSize: "20px", fontWeight: 900, color: "#0f172a", marginBottom: "4px" }}>🏢 Create New Organization & Admin</h2>
-        <p style={{ fontSize: "12px", color: "var(--text2)", marginBottom: "20px" }}>Atomically registers the Organization, provisions the primary Admin account, and assigns a SaaS subscription tier.</p>
+        <p style={{ fontSize: "12px", color: "var(--text2)", marginBottom: "20px" }}>Creates the Organization, primary Admin account, and assigns a subscription plan.</p>
 
         {success && (
           <div style={{ background: "rgba(109,40,217,0.15)", border: "1px solid rgba(109,40,217,0.3)", color: "var(--cyan)", padding: "12px", borderRadius: "10px", marginBottom: "16px", fontWeight: 800, fontSize: "13px" }}>

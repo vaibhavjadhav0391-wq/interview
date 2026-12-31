@@ -199,7 +199,7 @@ const Profile = ({ onBackToDashboard, setActiveTab, apiFetch, initialSubTab = "i
         {/* Page title */}
         <div className="pr-page-header">
           <h2 className="pr-page-title">My Profile &amp; Membership</h2>
-          <p className="pr-page-sub">Manage your personal information, preferences, and SaaS subscription.</p>
+          <p className="pr-page-sub">Manage your personal information, preferences, and subscription.</p>
         </div>
 
         {/* Profile Sub Tabs */}
