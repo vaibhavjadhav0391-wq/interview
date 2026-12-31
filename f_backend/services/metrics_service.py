@@ -842,12 +842,21 @@ def get_data_integrity_audit() -> Dict[str, Any]:
     })
 
     all_passed = all(c["passed"] for c in checks)
+    total_rev_paise = dash_metrics.get("total_revenue_paise", 0)
     return {
         "healthy": all_passed,
         "total_checks": len(checks),
         "passed_checks": sum(1 for c in checks if c["passed"]),
         "failed_checks": sum(1 for c in checks if not c["passed"]),
         "timestamp": datetime.now(timezone.utc).isoformat(),
+        "database_metrics": {
+            "total_users": len(all_users),
+            "total_organizations": len(all_orgs),
+            "total_sessions": dash_metrics.get("total_interviews", 0),
+            "total_payments": len(all_payments),
+            "total_revenue_paise": total_rev_paise,
+            "total_revenue_inr": round(total_rev_paise / 100.0, 2),
+        },
         "checks": checks
     }
 

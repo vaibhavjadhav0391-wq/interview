@@ -45,10 +45,10 @@ export default function DataIntegrity() {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "16px" }}>
         <div>
           <h2 style={{ fontSize: "22px", fontWeight: 900, color: "#0f172a", margin: 0, display: "flex", alignItems: "center", gap: "10px" }}>
-            ⚖️ Data Integrity & Financial Reconciliation Audit
+            ⚖️ Data Integrity &amp; Health Check
           </h2>
           <p style={{ fontSize: "12px", color: "#64748b", margin: "4px 0 0 0" }}>
-            Automated verification engine checking entity balances, ledger consistency, zero-fabrication constraints, and orphaned records.
+            Checks that all student, organization, interview, and payment records in Supabase are accurate and balanced.
           </p>
         </div>
 
@@ -96,22 +96,22 @@ export default function DataIntegrity() {
         </div>
 
         <div style={{ background: "#ffffff", border: "1px solid #e5e8f2", borderRadius: "14px", padding: "18px" }}>
-          <div style={{ fontSize: "10px", color: "#64748b", fontWeight: 800 }}>TOTAL REVENUE AUDITED</div>
+          <div style={{ fontSize: "10px", color: "#64748b", fontWeight: 800 }}>TOTAL REVENUE CHECKED</div>
           <div style={{ fontSize: "22px", fontWeight: 900, color: "#0f172a", marginTop: "4px" }}>
             ₹{(metrics?.total_revenue_inr || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </div>
           <div style={{ fontSize: "11px", color: "#64748b", marginTop: "4px" }}>
-            {metrics?.total_revenue_paise?.toLocaleString() || 0} paise computed
+            {metrics?.total_payments || 0} live payment record(s)
           </div>
         </div>
 
         <div style={{ background: "#ffffff", border: "1px solid #e5e8f2", borderRadius: "14px", padding: "18px" }}>
-          <div style={{ fontSize: "10px", color: "#64748b", fontWeight: 800 }}>DATABASE ENTITIES AUDITED</div>
+          <div style={{ fontSize: "10px", color: "#64748b", fontWeight: 800 }}>TOTAL RECORDS CHECKED</div>
           <div style={{ fontSize: "22px", fontWeight: 900, color: "#0f172a", marginTop: "4px" }}>
-            {(metrics?.total_users || 0) + (metrics?.total_sessions || 0) + (metrics?.total_payments || 0)}
+            {(metrics?.total_users || 0) + (metrics?.total_organizations || 0) + (metrics?.total_sessions || 0) + (metrics?.total_payments || 0)}
           </div>
           <div style={{ fontSize: "11px", color: "#64748b", marginTop: "4px" }}>
-            {metrics?.total_users || 0} users · {metrics?.total_sessions || 0} sessions
+            {metrics?.total_users || 0} users · {metrics?.total_organizations || 0} orgs · {metrics?.total_sessions || 0} interviews
           </div>
         </div>
 
@@ -120,7 +120,7 @@ export default function DataIntegrity() {
       {/* CHECK RESULTS TABLE */}
       <div className="card" style={{ background: "#ffffff", border: "1px solid #e5e8f2", borderRadius: "16px", padding: "20px" }}>
         <h3 style={{ fontSize: "15px", fontWeight: 800, color: "#0f172a", margin: "0 0 16px 0" }}>
-          📋 Invariant Verification Checks
+          📋 Database Health Checks
         </h3>
 
         <div style={{ overflowX: "auto" }}>
