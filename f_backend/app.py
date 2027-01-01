@@ -10609,15 +10609,23 @@ def superadmin_create_organization():
         return jsonify({"error": "Forbidden: Super Admin access required"}), 403
 
     data = request.get_json() or {}
-    org_name = data.get("name")
-    org_type = data.get("type", "College")
-    email = data.get("email")
-    admin_name = data.get("admin_name") or f"Admin for {org_name}"
-    admin_email = data.get("admin_email") or email
-    temp_password = data.get("temp_password") or secrets.token_urlsafe(12)
+    org_name = str(data.get("name") or "").strip()
+    org_type = str(data.get("type") or "College").strip()
+    email = str(data.get("email") or "").strip().lower()
+    admin_name = str(data.get("admin_name") or f"Admin for {org_name}").strip()
+    admin_email = str(data.get("admin_email") or email).strip().lower()
+    temp_password = str(data.get("temp_password") or "").strip() or secrets.token_urlsafe(10)
 
     if not org_name or not email:
         return jsonify({"error": "Organization name and email are required"}), 400
+
+    # Prevent duplicate admin email so login always resolves unambiguously
+    try:
+        ex_adm = supabase.table("admin").select("id").eq("email", admin_email).limit(1).execute()
+        if ex_adm and getattr(ex_adm, "data", None):
+            return jsonify({"error": f"Admin email '{admin_email}' is already registered. Use a different email."}), 400
+    except Exception as e_chk:
+        print("Admin duplicate check notice:", e_chk)
 
     org_id = f"org_{uuid.uuid4().hex[:8]}"
     admin_id = f"admin_{uuid.uuid4().hex[:8]}"
@@ -10650,9 +10658,19 @@ def superadmin_create_organization():
 
     try:
         supabase.table("organization").insert(new_org).execute()
+    except Exception as e:
+        print("Create org DB error:", e)
+        return jsonify({"error": f"Failed to create organization: {e}"}), 500
+
+    try:
         supabase.table("admin").insert(new_admin).execute()
     except Exception as e:
-        print("Create org DB notice:", e)
+        print("Create admin DB error:", e)
+        try:
+            supabase.table("organization").delete().eq("id", org_id).execute()
+        except Exception:
+            pass
+        return jsonify({"error": f"Failed to create admin login account: {e}"}), 500
 
     admin_response = {k: v for k, v in new_admin.items() if k != "password_hash"}
     admin_response["temp_password"] = temp_password

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { createSuperAdminOrganization } from '../../services/superAdminAPI';
+import { createSuperAdminOrganization, clearSuperAdminCache } from '../../services/superAdminAPI';
 
 export default function CreateOrganization({ onDone }) {
   const [form, setForm] = useState({
@@ -16,18 +16,29 @@ export default function CreateOrganization({ onDone }) {
   });
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState("");
+  const [createdCreds, setCreatedCreds] = useState(null);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     setSuccess("");
+    setCreatedCreds(null);
 
     try {
-      await createSuperAdminOrganization(form);
-      setSuccess("🎉 Organization, Admin Account & Enterprise Subscription created atomically!");
-      setTimeout(() => {
-        if (onDone) onDone();
-      }, 1500);
+      const res = await createSuperAdminOrganization({
+        ...form,
+        email: form.email.trim().toLowerCase(),
+        admin_email: form.admin_email.trim().toLowerCase(),
+        temp_password: form.temp_password.trim(),
+      });
+      clearSuperAdminCache();
+      setSuccess("Organization & Admin Account created! Save the login details below:");
+      setCreatedCreds({
+        orgName: res?.organization?.name || form.name,
+        joinCode: res?.organization?.join_code || "",
+        adminEmail: res?.admin?.email || form.admin_email.trim().toLowerCase(),
+        adminPassword: res?.admin?.temp_password || form.temp_password.trim(),
+      });
     } catch (err) {
       alert(err.message || "Failed to create organization");
     } finally {
@@ -42,8 +53,24 @@ export default function CreateOrganization({ onDone }) {
         <p style={{ fontSize: "12px", color: "var(--text2)", marginBottom: "20px" }}>Creates the Organization, primary Admin account, and assigns a subscription plan.</p>
 
         {success && (
-          <div style={{ background: "rgba(109,40,217,0.15)", border: "1px solid rgba(109,40,217,0.3)", color: "var(--cyan)", padding: "12px", borderRadius: "10px", marginBottom: "16px", fontWeight: 800, fontSize: "13px" }}>
-            {success}
+          <div style={{ background: "#ecfdf5", border: "1px solid #a7f3d0", color: "#065f46", padding: "14px 16px", borderRadius: "10px", marginBottom: "16px", fontSize: "13px" }}>
+            <div style={{ fontWeight: 800, marginBottom: "6px" }}>✅ {success}</div>
+            {createdCreds && (
+              <div style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "12.5px", color: "#0f172a" }}>
+                <div><strong>Organization:</strong> {createdCreds.orgName} {createdCreds.joinCode ? `(Join Code: ${createdCreds.joinCode})` : ""}</div>
+                <div><strong>Admin Login Email:</strong> {createdCreds.adminEmail}</div>
+                <div><strong>Admin Password:</strong> {createdCreds.adminPassword}</div>
+                <div style={{ marginTop: "8px" }}>
+                  <button
+                    type="button"
+                    onClick={() => onDone && onDone()}
+                    style={{ background: "linear-gradient(135deg, #6d28d9, #7c3aed)", border: "none", color: "#fff", padding: "7px 14px", borderRadius: "8px", fontWeight: 700, cursor: "pointer" }}
+                  >
+                    Go to Organizations →
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
